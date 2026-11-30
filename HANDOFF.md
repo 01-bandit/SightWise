@@ -9,12 +9,18 @@ Copies of this file: repo `HANDOFF.md` and claude.ai Project doc `claude/iterati
 - Proactive SightWise: hazards announced automatically while walking (beeps from range sensors, short phrases from the camera); "what's in front", reading (English + Urdu) and currency on request.
 - Report due **Dec 6** (user's template still not received: needed by Dec 4). Demo **Dec 10**, freeze **Dec 8**. Day-by-day plan: the Re-plan table in the plan.
 
-## Latest (19:30): frame is now a clip-on bar (D39–D41)
-- The user rejected the v2 full frame (cluttered, uncomfortable; he wears prescription glasses). **v3 = slim sensor bar that clamps onto his own glasses' top rim** (`cad/clipbar.py`, `cad/checks_v3.py`: all 8 checks pass, `--prove` 11/11). ToF sensors in pods on the glasses' arms behind the hinges; speakers in pods on the arms. Renders `cad/exports/v3_*.png`.
-- His glasses (from his photos, 2026-11-30): thin black metal full rim, lens ~48 x 36, bridge ~20, rim top ~13 mm above the pupils → `clipbar.FRAMES[0]`. HC-SR04 pins stand straight up: cut to 3 mm before soldering (envelope in `glasses.sensor_bodies`).
-- Camera ribbon length unknown (stock 20 cm vs 50 cm): both routes designed — direct ribbon (slack 65 mm) or CSI→HDMI adapter pod on the right arm + adapter inside the neck unit behind an HDMI window. Ribbon now: stock 15 cm in hand, 50 cm on order (2026-11-30) → 50 cm direct route is primary; backup = 15 cm to the arm adapter pod (126 mm needed, slack 24, checked in `checks_v3.py wiring`). Parts list ordered via his contact (see thread). He is collecting design references with `docs/design_reference_prompt.md`; restyle the bar from those before printing. Waiting on his OK to print.
-- **The Pi went offline at ~18:33 during `tools/probes/camera_modes.py`** (no ping). Ask him to check power/cable, then re-run the probe.
-- v2 (`glasses.py`, `checks_v2.py`) stays in the repo for reference; D32's frame is superseded.
+## Latest (2026-12-01 01:00): one-piece frame part + restyled neck unit (D42, D43)
+- **Design:** after the Gemini reference renders the user approved this plan (2026-11-30 ~23:00): ONE printed part on
+  a bought plastic frame (brow enclosure with both ToF pockets + wire tunnel + one cable out the left end; HC-SR04
+  housing over the nose bridge at 7°; camera housing at the right lens's top outer corner at 13°; ±4° shims/washers),
+  speaker pods on the arms, neck unit chamfered with rocker + button on top. Files: `cad/frame.py`, `cad/neck_unit.py`,
+  `cad/checks.py` (+ `checklib.py`), `cad/render_views.py`. **All 8 checks pass; `--prove` catches 12/12.**
+- **Old designs deleted** (headband v1, full frame v2, clip-on bar v3 + their exports, `~/Desktop/SightWise/Claude outputs/`),
+  as approved by the user. Git history keeps them.
+- **HARD RULE:** ask the user before ANY change (CLAUDE.md).
+- **Waiting on:** the user buys the plastic frame on Dec 1 → send the arm marking + front/top photos → re-run
+  `checks.py` with its real size → user's OK to print. The Pi is unreachable since ~18:30 Nov 30 (laptop Ethernet shows
+  no link): camera-mode probe still pending.
 
 ## Decisions taken on 2026-11-30 (D31–D38 in the plan)
 - **D31 C++:** sw-reflex in C++ = VL53L0X x2 driver (i2c-dev), HC-SR04 (libgpiod), arbiter, ALSA audio, ZMQ. Camera + YOLO stay Python for the demo; C++ NCNN detector is post-demo.

@@ -1,4 +1,12 @@
-"""SightWise v2 neck unit (D26): the v1 rear module, re-mounted at the nape.
+"""SightWise neck unit, restyled 2026-11-30 after the user's Gemini reference (D43).
+
+Look: a plain box with 3 mm 45° chamfers on every vertical edge and a chamfered 4 mm top cap.
+Rocker switch and shutdown button on TOP (reachable by feel), USB-C charge port on the outer face
+near the bottom, fan vents on the outer face, harness and camera ribbon on the sides/outer face.
+The GPS now sits INSIDE under the top (PLA does not block GPS signal; antenna faces up).
+Inside layout unchanged otherwise (Pi level / power level / battery level).
+
+History:
 
 Changes from rear_module.py (v1 headband):
   - no head saddle wings, band slots or top-strap loop: the head-side wall is flat and gets
@@ -39,11 +47,13 @@ WALL = 2.4
 BACK = 4.0                      # head-side wall: thick enough for the lid pegs
 W_IN, D_IN = 94.0, 40.5         # inside width (X) and depth (Y)
 FLOOR = WALL
-BAT_H, PWR_H, PI_H = 25.0, 26.0, 60.0
+BAT_H, PWR_H, PI_H = 25.0, 26.0, 78.0   # +18 at the top for the GPS + switch/button under the cap
 Z_PWR = FLOOR + BAT_H           # bottom of the power level
 Z_PI = Z_PWR + PWR_H            # bottom of the Pi level
 H = Z_PI + PI_H                 # top edge of the walls (lid sits here)
-LID = 2.4
+LID = 4.0                       # chamfered cap; 2.4 mm panel under the switch/button (snap-in limit)
+LID_PANEL = 2.4
+CHAMFER = 3.0
 W = W_IN + 2 * WALL
 Y_IN0, Y_IN1 = BACK, BACK + D_IN            # inner faces of head-side and outer walls
 D = Y_IN1 + WALL
@@ -73,14 +83,19 @@ def envelopes():
     e["fan"] = box(fx - FAN[0] / 2, fx + FAN[0] / 2, Y_IN1 - FAN[2], Y_IN1, fz - FAN[1] / 2, fz + FAN[1] / 2)
     e["pack+bms"] = box(-X_IN + 0.5, -X_IN + 0.5 + PACK[0], Y_IN0 + 0.4, Y_IN0 + 0.4 + PACK[1],
                         FLOOR, FLOOR + PACK[2] + 3.4)
-    e["charger"] = box(CHG_X - 1.0, CHG_X + CHARGER.t + CHARGER.top, CHG_Y - CHARGER.h / 2,
-                       CHG_Y + CHARGER.h / 2, FLOOR, FLOOR + CHARGER.w)
+    e["charger"] = box(CHG_X0, CHG_X0 + CHARGER.h, Y_IN1 - CHARGER.w, Y_IN1, FLOOR, FLOOR + CHARGER.t + CHARGER.top)
+    e["usbc_plug_chg"] = box(CHG_X0 + CHARGER.h / 2 - 6.5, CHG_X0 + CHARGER.h / 2 + 6.5, D, D + 20.0,
+                             FLOOR + 3.0 - 3.5, FLOOR + 3.0 + 3.5)              # charging plug from outside
     for name, b, x0 in (("xl4015", XL4015, XL_X0), ("pam8403", PAM8403, PAM_X0)):      # on the outer wall
         e[name] = box(x0, x0 + b.w, Y_IN1 - b.t - b.top, Y_IN1, Z_PWR + 1.5, Z_PWR + 1.5 + b.h)
     for name, b, x0 in (("ina219", INA219, INA_X0), ("perfboard", PERF, PERF_X0)):     # on the head-side wall
         e[name] = box(x0, x0 + b.w, Y_IN0, Y_IN0 + b.t + b.top, Z_PWR + 1.5, Z_PWR + 1.5 + b.h)
-    e["kcd1"] = box(X_IN - KCD1_DEPTH, X_IN, KCD1_YZ[0] - 7.5, KCD1_YZ[0] + 7.5, KCD1_YZ[1] - 10.5, KCD1_YZ[1] + 10.5)
-    e["button"] = box(X_IN - BUTTON_DEPTH, X_IN, BTN_YZ[0] - 7, BTN_YZ[0] + 7, BTN_YZ[1] - 7, BTN_YZ[1] + 7)
+    kx, ky = KCD1_XY                     # on top: long side along X
+    e["kcd1"] = box(kx - 10.5, kx + 10.5, ky - 7.5, ky + 7.5, H - KCD1_DEPTH, H)
+    bx, by = BTN_XY
+    e["button"] = box(bx - 7, bx + 7, by - 7, by + 7, H - BUTTON_DEPTH, H)
+    gx, gy = GPS_XY                      # under the top, antenna up
+    e["gps"] = box(gx - GPS.w / 2, gx + GPS.w / 2, gy - GPS.h / 2, gy + GPS.h / 2, H - 14.0, H)
     e["mic"] = box(MIC_XZ[0] - MIC.w / 2, MIC_XZ[0] + MIC.w / 2, Y_IN1 - 3.0, Y_IN1, MIC_XZ[1] - MIC.h / 2,
                    MIC_XZ[1] + MIC.h / 2)
     # Dupont jumpers on the 40-pin header (header 8.5 mm + housing 14 mm, along the top edge)
@@ -106,14 +121,15 @@ class _Perf:   # hand-cut perfboard for the I2C splice, ground bus, ECHO divider
 
 
 PERF = _Perf()
-CHG_X, CHG_Y = 30.0, Y_IN0 + 12.0          # charger board plane at X = CHG_X, centred at CHG_Y
+CHG_X0 = 24.5                              # charger flat on the floor beside the pack, USB-C out the outer face
 # Outer wall: XL4015 + PAM8403.  Head-side wall: INA219 + perfboard, in the gaps between the
 # two plugs that hang below the Pi (USB-C power at X≈33, audio at X≈-10).
 XL_X0, PAM_X0 = -X_IN + 1.0, 14.0
 INA_X0, PERF_X0 = -2.0, -45.0
-KCD1_YZ = (Y_IN0 + 27.0, Z_PWR + 13.0)      # power switch, +X wall (wearer's left), power level
-BTN_YZ = (Y_IN0 + 31.5, FLOOR + 12.0)       # shutdown button, +X wall, battery level
-MIC_XZ = (-25.0, H - 9.0)                   # mic on the outer wall, near the GPIO header
+KCD1_XY = (-10.0, Y_IN0 + 31.5)            # rocker on top, long side along X, outside the Pi's footprint in Y
+BTN_XY = (-32.0, Y_IN0 + 31.0)             # shutdown button on top, left of the rocker
+GPS_XY = (19.5, Y_IN0 + 16.5)              # GPS under the top, above the GPIO jumpers
+MIC_XZ = (20.0, H - 9.0)                   # mic on the outer wall, high (away from the fan and lid bosses)
 HARNESS_YZ = (Y_IN0 + 30.0, H - 12.0)       # harness hole on the +X wall
 CSI_UV = (45.0, 11.5)                       # Pi 4 CSI connector on the board (approx., from the drawing)
 FFC_Z = PI_Z0 + 13.0                        # ribbon height: level with the top of the CSI connector
@@ -160,11 +176,6 @@ def build_housing():
     hb = hb.cut(box(-W / 2 - 0.1, -X_IN + 0.1, Y_IN0 + STANDOFF + 1.2, Y_IN0 + STANDOFF + 18.5,
                     PI_Z0 + 1.0, PI_Z0 + 54.0))
 
-    # switch and button
-    ky, kz = KCD1_YZ
-    hb = hb.cut(box(X_IN - 0.1, W / 2 + 0.1, ky - KCD1_CUT[1] / 2, ky + KCD1_CUT[1] / 2,
-                    kz - KCD1_CUT[0] / 2, kz + KCD1_CUT[0] / 2))
-    hb = hb.cut(cyl_x(BUTTON_CUT, X_IN - 0.1, W / 2 + 0.1, BTN_YZ[0], BTN_YZ[1]))
 
     # mic: port hole through the outer wall + two side rails that hold the board against it
     mx, mz = MIC_XZ
@@ -173,14 +184,9 @@ def build_housing():
         x = mx + s * (MIC.w / 2 + FIT + 0.8)
         hb = hb.union(box(x - 0.8, x + 0.8, Y_IN1 - 3.5, Y_IN1, mz - MIC.h / 2, mz + MIC.h / 2))
 
-    # charger: two grooved ribs hold it upright; USB-C plug goes in through the floor
-    for s in (-1, 1):
-        y = CHG_Y + s * (CHARGER.h / 2 + FIT + 1.2)
-        rib = box(CHG_X - 3.0, CHG_X + 4.6, y - 1.2, y + 1.2, FLOOR, FLOOR + CHARGER.w)
-        groove = box(CHG_X - 0.2, CHG_X + 1.8, CHG_Y - CHARGER.h / 2 - FIT, CHG_Y + CHARGER.h / 2 + FIT,
-                     FLOOR, FLOOR + CHARGER.w + 1)
-        hb = hb.union(rib.cut(groove))
-    hb = hb.cut(box(CHG_X - 3.0, CHG_X + 6.0, CHG_Y - 6.5, CHG_Y + 6.5, -0.1, FLOOR + 0.1))
+    # charger: flat on the floor (foam tape), USB-C through the outer face near the bottom
+    hb = hb.cut(box(CHG_X0 + CHARGER.h / 2 - 6.5, CHG_X0 + CHARGER.h / 2 + 6.5, Y_IN1 - 0.1, D + 0.1,
+                    FLOOR + 3.0 - 3.5, FLOOR + 3.0 + 3.5))       # 13 x 7: room for the plug's overmould
 
     # velcro strap for the pack: two floor slots + a shallow channel underneath
     for y in (Y_IN0 + 3.0, Y_IN0 + PACK[1] - 3.0):
@@ -223,23 +229,45 @@ def build_housing():
     # two pegs on top of the head-side wall locate the lid there
     for x in (-30.0, 30.0):
         hb = hb.union(cyl_z(2.6, H - 0.1, H + 3.0, x, Y_IN0 / 2))
-    return hb
+    return _chamfer_vertical(hb)
+
+
+def _chamfer_vertical(shape, z0=-1.0, z1=None):
+    """Cut a 45° chamfer (CHAMFER mm) off the 4 outer vertical edges."""
+    z1 = H + LID + 5 if z1 is None else z1
+    for sx in (-1, 1):
+        for y_edge, sy in ((0.0, 1), (D, -1)):
+            x_e = sx * W / 2
+            tri = (cq.Workplane("XY").polyline([(x_e, y_edge), (x_e - sx * CHAMFER, y_edge), (x_e, y_edge + sy * CHAMFER)])
+                   .close().extrude(z1 - z0).translate((0, 0, z0)))
+            shape = shape.cut(tri)
+    return shape
 
 
 def build_lid():
+    """Top cap: 4 mm with 45° chamfered top edges; 2.4 mm panel under the switch and button."""
     z0 = H
-    lid = box(-W / 2, W / 2, 0, D, z0, z0 + LID)
+    lid = (cq.Workplane("XY").box(W, D, LID, centered=False).translate((-W / 2, 0, z0))
+           .faces(">Z").edges().chamfer(CHAMFER))
+    lid = _chamfer_vertical(lid, z0 - 1, z0 + LID + 1)
     for s in (-1, 1):
         lid = lid.cut(cyl_z(M3_CLEAR, z0 - 0.1, z0 + LID + 0.1, s * (X_IN - 3.5), Y_IN1 - 3.5))
     for x in (-30.0, 30.0):      # U-notches open to the edge (a closed hole left a 0.5 mm wall)
         lid = lid.cut(cyl_z(3.0, z0 - 0.1, z0 + LID + 0.1, x, Y_IN0 / 2))
         lid = lid.cut(box(x - 1.5, x + 1.5, -0.1, Y_IN0 / 2, z0 - 0.1, z0 + LID + 0.1))
-    # GPS pocket on top: walls around the board, antenna faces the sky, wires through the lid
-    gx0, gx1 = -GPS.w / 2 - FIT, GPS.w / 2 + FIT
-    gy0, gy1 = D / 2 - GPS.h / 2 - FIT + 2, D / 2 + GPS.h / 2 + FIT + 2
-    lid = lid.union(box(gx0 - 1.6, gx1 + 1.6, gy0 - 1.6, gy1 + 1.6, z0 + LID, z0 + LID + 6).cut(
-        box(gx0, gx1, gy0, gy1, z0 + LID - 0.1, z0 + LID + 7)))
-    lid = lid.cut(box(-5, 5, (gy0 + gy1) / 2 - 3, (gy0 + gy1) / 2 + 3, z0 - 0.1, z0 + LID + 0.1))
+    # rocker + button: recess from below to a 2.4 mm panel, then the panel cut-outs
+    kx, ky = KCD1_XY
+    bx, by = BTN_XY
+    lid = lid.cut(box(kx - 15.0, kx + 15.0, ky - 11.0, ky + 9.5, z0 - 0.1, z0 + LID - LID_PANEL))
+    lid = lid.cut(cyl_z(BUTTON_CUT + 6.0, z0 - 0.1, z0 + LID - LID_PANEL, bx, by))
+    lid = lid.cut(box(kx - KCD1_CUT[0] / 2, kx + KCD1_CUT[0] / 2, ky - KCD1_CUT[1] / 2, ky + KCD1_CUT[1] / 2,
+                      z0 - 0.1, z0 + LID + 0.1))
+    lid = lid.cut(cyl_z(BUTTON_CUT, z0 - 0.1, z0 + LID + 0.1, bx, by))
+    # GPS: holder clips under the cap (two rails), antenna 0.5 mm under the panel
+    gx, gy = GPS_XY
+    for s in (-1, 1):
+        x = gx + s * (GPS.w / 2 + FIT + 0.8)
+        lid = lid.union(box(x - 0.8, x + 0.8, gy - GPS.h / 2, gy + GPS.h / 2, z0 - 6.0, z0 + 0.01))
     return lid
 
 
@@ -253,7 +281,7 @@ def fit_report(housing):
         if v > 1.0:
             problems.append(f"{n} overlaps the housing by {v:.1f} mm³")
     allowed = {("pi4", "gpio_dupont"), ("pi4", "ffc")}
-    allowed |= {("hdmi_adapter", "ffc")}   # never both: the adapter route replaces the long ribbon   # these plug INTO the Pi, so they share its space
+    allowed |= {("hdmi_adapter", "ffc")}     # never both: the adapter route replaces the long ribbon
     for i, a in enumerate(names):
         for b in names[i + 1:]:
             if (a, b) in allowed or (b, a) in allowed:
@@ -267,13 +295,13 @@ def fit_report(housing):
 def main(out_dir="exports"):
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     housing, lid = build_housing(), build_lid()
-    print(f"neck unit: {W:.1f} wide x {H + LID:.1f} tall (+6 GPS pocket) x {D:.1f} deep")
+    print(f"neck unit: {W:.1f} wide x {H + LID:.1f} tall x {D:.1f} deep")
     problems = fit_report(housing)
     print("fit check:", "OK, every part clears the walls and each other" if not problems else "")
     for p in problems:
         print("  ", p)
-    export(housing, str(out / "v2_neck_housing"))
-    export(lid.translate((0, 0, -H)), str(out / "v2_neck_lid"))
+    export(housing, str(out / "neck_housing"))
+    export(lid.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, D, H + LID)), str(out / "neck_cap"))   # printed upside down
     return 1 if problems else 0
 
 

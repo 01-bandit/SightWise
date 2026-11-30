@@ -7,6 +7,10 @@ No calipers were available, so each number comes from a datasheet or a seller li
   "guess"    typical value for clones of this part; the CAD gives it extra room
 When a part arrives and differs, change the number here and re-run the CAD scripts:
 every pocket, hole and wall is computed from this table.
+
+Rule (user, 2026-11-30): never undersize. Where sources disagree, the LARGER value is used.
+Research 2026-11-30: Camera Module 3 product brief (RP-008151-DS-1, official drawing); HC-SR04
+datasheet 45 x 20 x 15 mm; VL53L0X purple boards listed as 25 x 10.7 and 25 x 13.3 mm (larger used).
 """
 from dataclasses import dataclass, field
 
@@ -38,21 +42,26 @@ PI4 = Board("Raspberry Pi 4B", 85.0, 56.0, 1.4, 16.0,
             src="Raspberry Pi mechanical drawing: 58 x 49 mm hole pattern, Ø2.7, 3.5 mm from the edges", sure="drawing")
 PI4_PORT_OVERHANG = 3.0     # USB/Ethernet stick out past the PCB edge
 
-CAM3 = Board("Camera Module 3", 25.0, 24.0, 1.0, 10.5,
-             # same holes as Camera Module 2: 21 mm apart, rows 12.5 mm apart, 2 mm from the top edge
-             holes=[(2.0, 22.0), (23.0, 22.0), (2.0, 9.5), (23.0, 9.5)], hole_d=2.2,
-             src="RPi product page 25x24x11.5; CM2 drawing (CM3 holes identical)", sure="drawing")
-CAM3_LENS_XY = (12.5, 14.5)   # lens centre from the lower-left corner (≈9.5 mm below the top edge)
-CAM3_LENS_BLOCK = 8.5         # square lens housing, side length
+CAM3 = Board("Camera Module 3", 25.0, 23.862, 1.0, 10.5,
+             # official drawing: Ø2.2 holes 2.0 mm in from the side edges (21 apart), top row 2.0 mm
+             # below the top edge, rows 12.5 mm apart; 25 x 23.862 x 11.5 mm overall
+             holes=[(2.0, 21.862), (23.0, 21.862), (2.0, 9.362), (23.0, 9.362)], hole_d=2.2,
+             src="Camera Module 3 product brief RP-008151-DS-1 (drawing, ±0.2 mm)", sure="drawing")
+CAM3_LENS_XY = (12.5, 14.0)   # lens centre from the lower-left corner; the brief's drawing puts it 9.4-10.8 mm
+                              # below the top edge, so the window is sized to cover 13.0-14.5 mm from the bottom
+CAM3_LENS_BLOCK = 10.8        # lens + focus housing, square (drawing: 10.8; earlier 8.5 was too small)
+CAM3_FOV = (66.0, 41.0)       # standard lens, horizontal x vertical (product brief)
 
-TOF = Board("GY-530 VL53L0X (purple)", 25.0, 12.5, 1.6, 2.0,
-            src="seller listing: 25.0 x 10.7 mm or 25.0 x 12.5 mm variants, M3 hole", sure="listing")
+TOF = Board("CJVL53L0XV2 / GY-530 VL53L0X (purple)", 25.5, 13.3, 1.6, 2.0,
+            src="listings: 25.0 x 10.7, 25 x 12.5, 25 x 13.3 mm (user's board has 2 mounting ears); larger used", sure="listing")
 TOF_HEADER_BACK = 24.0   # straight header + Dupont housing + wire bend behind the board
 
-HCSR04 = Board("HC-SR04", 45.0, 20.5, 1.6, 12.0,
-               src="ProtoSupplies: PCB 45 x 21, transducers Ø16 x 12", sure="listing")
+HCSR04 = Board("HC-SR04", 45.5, 21.0, 1.6, 12.0,
+               src="datasheet 45 x 20 x 15 mm overall; ProtoSupplies PCB 45 x 21, transducers Ø16 x 12", sure="listing")
 HCSR04_CAN_D = 16.0
-HCSR04_CAN_PITCH = 26.0  # centre-to-centre of the two transducers (guess: varies 25-27 between clones)
+HCSR04_CAN_PITCH = 26.0  # centre-to-centre of the two transducers (25-27 between clones; holes cover both ends)
+HCSR04_CRYSTAL = 4.0     # oscillator can between the transducers, height above the PCB front
+HCSR04_BACK = 3.0        # chips on the back of the PCB
 
 GPS = Board("GY-GPSV3-NEO-M8N", 36.0, 25.0, 1.6, 4.0, hole_d=3.0,
             src="TinyTronics: 36 x 25 mm, Ø3 holes", sure="listing")
@@ -69,8 +78,8 @@ INA219 = Board("INA219 CJMCU-219", 26.0, 23.0, 1.6, 10.0,
                src="clone boards 25-26 x 22-23 mm; terminal block ~10 mm tall", sure="guess")
 BMS = Board("HW-391 2S BMS (balanced)", 48.0, 20.0, 3.4, 0.0,
             src="listing: 48 x 20 x 3.4 mm balanced version", sure="listing")
-CHARGER = Board("2S Type-C 8.4V 2A charger", 25.0, 18.0, 1.6, 4.5,
-                src="robu.in R175189: 25 x 18 x 6 mm", sure="listing")
+CHARGER = Board("2S Type-C 8.4V 2A charger", 28.0, 18.0, 1.6, 4.5,
+                src="robu.in R175189: 25 x 18 x 6 mm; other listings 28 x 16.5 (larger of each used)", sure="listing")
 CHARGER_USBC = (9.5, 3.6)    # USB-C receptacle face; plug overmould needs ~13 x 7
 
 PACK = (70.0, 39.0, 20.0)    # 2x 18650 side by side + nickel strip + shrink wrap (L x W x T)

@@ -1,7 +1,7 @@
 # SightWise v3 — proactive glasses for the Dec 10 final demo
 
 Owner: Muhammad Hammad ur Rehman (sole developer this iteration)
-Status: v5 (2026-11-30 19:30 PKT). Frame changed to a clip-on sensor bar for the user's own glasses (D39-D41), designed and validated; waiting on the user's glasses size marking/photos and review before printing. Earlier status v4 (18:45): Phase 0 done; CAD v2 (printed glasses frame + neck unit) designed and digitally validated, waiting for the user's review before the single print. Re-planned against Dec 6 / Dec 8 / Dec 10 (see "Re-plan (2026-11-30)"). Parts still to buy.
+Status: v6 (2026-12-01 01:00 PKT). One-piece frame part on a bought plastic frame (D42) + restyled neck unit (D43), designed and validated (checks.py all pass, --prove 12/12); old designs deleted. Waiting on the bought frame (Dec 1) and the user's OK to print. Earlier status v5 (19:30): Frame changed to a clip-on sensor bar for the user's own glasses (D39-D41), designed and validated; waiting on the user's glasses size marking/photos and review before printing. Earlier status v4 (18:45): Phase 0 done; CAD v2 (printed glasses frame + neck unit) designed and digitally validated, waiting for the user's review before the single print. Re-planned against Dec 6 / Dec 8 / Dec 10 (see "Re-plan (2026-11-30)"). Parts still to buy.
 Created: 2026-11-24 · Demo: 2026-12-10 (final, no changes after)
 Companion doc (architecture + learning path): https://claude.ai/artifact/JmGnnTVAxU3WgegN3GnYwt
 
@@ -361,6 +361,9 @@ Verified when: the report is submitted on Dec 6 with measured results, and an in
 | D40 | ToF placement (supersedes D33's pockets) | ToF L/R in small pods clamped onto the glasses' temple arms just behind the hinges; pocket turned 20° out on the arm because the arms splay ~6-15° inward-facing at the front → 5-14° outward on the head (checked on 5 head/frame cases) | Keeps the bar narrow; "at the hinges" as in D27 |
 | D41 | Speakers (updates D28) | Speaker pods clamp onto the glasses' arms (1.2 mm inner wall), cup on the outer side looking at the head, slid to ~22 mm in front of the ear canal (25-27 mm from it). Assumes the arms hang ~2.5 mm off the skin in front of the ear | No temples of our own any more |
 
+| D42 | Glasses (supersedes D32, D39-D41) | ONE printed part on a bought plastic frame (Gemini reference, user 2026-11-30): brow enclosure on the top rim (133 x 20 mm, 15 mm above the rim) holding both ToF pockets at its ends (level, 11° out, boards slide in from the top) and a wire tunnel with the Y-splits, ONE cable out of the left end (11 sensor wires: 3V3, 5V, GND, SDA, SCL, XSHUT1/2, INT1/2, TRIG, ECHO; ECHO divider stays in the neck unit; + 4 speaker wires = 15 of 16 pins); HC-SR04 housing over the nose bridge built in at 7° down (Ø18 holes for the Ø16 cans); camera housing at the right lens's top outer corner at 13° down (12 x 13.5 window for the 10.8 lens block). ±4° via shim strips on the HC pads / washers on the camera standoffs. No rear lip (it hit the forehead): foam tape + 2 zip ties + the band hold it. Speaker pods clip on the arms. Printed upside down; 45° wedges on the housings. Part dimensions re-researched (Camera Module 3 brief; HC-SR04 datasheet; VL53L0X listings), larger value wins | User: Gemini render, "never undersize", fixed angles + shims, delete old versions |
+| D43 | Neck unit look | Chamfered (3 mm) box with a chamfered 4 mm cap; rocker + 12 mm button on the cap, GPS inside under the cap, charger flat on the floor with USB-C through the outer face; 98.8 x 135.4 x 46.9 mm. Camera ribbon slot in the outer wall + optional HDMI window kept | User: Gemini neck-unit render |
+
 ## Not yet specified
 
 - Phase 2: answered 2026-11-30: printed frame (D32), 1.70 m user (D33), soldered harness (D34). The wiring canvas's headband artboard is stale. No calipers or tape: part dimensions from `cad/parts.py`, head sizes from `cad/anthro.py`. Open: user's review of the v2 renders before printing.
@@ -382,7 +385,7 @@ Verified when: the report is submitted on Dec 6 with measured results, and an in
 | --- | --- |
 | 0 Setup and baseline | Done 2026-11-30 (git, deploy, baseline 316/416 ms on 5 V/3 A, requirements-pi.txt) |
 | 1 Risk probes | Not started |
-| 2 Frame CAD + print | v2 full frame rejected by the user; v3 clip-on bar done + validated 2026-11-30; waiting on glasses marking/photos, review, print |
+| 2 Frame CAD + print | D42 one-piece part + D43 neck unit validated 2026-12-01 (all checks pass, prove 12/12); waiting on the bought frame + OK to print |
 | 3 Perception core | Not started |
 | 4 sw-reflex (C++) | Not started |
 | 5 Voice tiers | Not started |

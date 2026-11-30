@@ -1,146 +1,133 @@
-from picamera2 import Picamera2
-import cv2
+"""Raspberry Pi Camera Module 3 handler (plan step 3.1, decision D8).
+
+Two modes:
+  * a 1280x720 stream for detection: the sensor runs its 2304x1296 binned mode (full field of
+    view, up to 56 fps) and the camera's own ISP scales it to 720p, so the CPU never touches the
+    12 MP image. Measured on the Pi (docs/probes_camera.md, 2026-11-30): capture 72 -> 5 ms.
+  * capture_still(): one full-resolution 4608x2592 frame with a fresh autofocus, for reading
+    (OCR) and currency, then straight back to the stream.
+
+Colour order: Picamera2's "RGB888" format is stored as B,G,R in memory (Picamera2 manual,
+"Pixel formats"), which is exactly OpenCV's BGR. The old code converted it with COLOR_RGB2BGR,
+which SWAPPED red and blue before YOLO and the currency model (an orange blanket came out blue,
+see docs/probes_camera.md). Frames are now returned as they come: already BGR.
+"""
 import time
+
+import cv2
+from picamera2 import Picamera2
+
+STREAM_SIZE = (1280, 720)       # what the detector sees (it letterboxes to 416/512 anyway)
+SENSOR_MODE = (2304, 1296)      # IMX708 2x2 binned mode: full field of view, 56 fps max
+STILL_SIZE = (4608, 2592)       # full resolution, for OCR and currency
+AF_CONTINUOUS, AF_AUTO = 2, 1   # libcamera AfMode values: 2 = keep refocusing, 1 = focus once on request
 
 
 class CameraHandler:
-    """
-    Raspberry Pi Camera Module V3 handler.
+    """Camera Module 3: 720p stream for detection, full-res still on request.
 
-    The camera stays active, but inference is NOT continuous.
-    Other modules can request the latest frame when needed.
+    The camera stays running; other modules ask for the latest frame (get_frame) or a still
+    (capture_still) when they need one.
     """
 
     def __init__(self):
         self.camera = None
         self.is_running = False
-
-        # Full camera resolution
-        self.width = 4608
-        self.height = 2592
+        self.width, self.height = STREAM_SIZE
+        self._still_config = None
 
     def initialize(self):
-        """Initialize and start the Pi Camera."""
-
+        """Start the 720p stream with continuous autofocus."""
         if self.is_running:
             print("[CAMERA] Camera already running.")
             return True
-
         try:
             print("[CAMERA] Initializing Pi Camera V3...")
-
             self.camera = Picamera2()
-
-            config = self.camera.create_preview_configuration(
-                main={
-                    "size": (self.width, self.height),
-                    "format": "RGB888"
-                }
+            # video configuration: tuned for a steady stream (several buffers, no stalls)
+            config = self.camera.create_video_configuration(
+                main={"size": STREAM_SIZE, "format": "RGB888"},       # RGB888 = B,G,R bytes = OpenCV BGR
+                sensor={"output_size": SENSOR_MODE, "bit_depth": 10},  # pick the binned full-FOV mode
+                buffer_count=4,
             )
-
             self.camera.configure(config)
-
-            # Continuous autofocus
-            self.camera.set_controls({
-                "AfMode": 2,
-                "AfRange": 2
-            })
-
+            # the still configuration is prepared once; capture_still() switches to it and back
+            self._still_config = self.camera.create_still_configuration(
+                main={"size": STILL_SIZE, "format": "RGB888"})
+            self.camera.set_controls({"AfMode": AF_CONTINUOUS, "AfRange": 2, "FrameRate": 30.0})
             self.camera.start()
-
-            # Give the camera a moment to stabilize
-            time.sleep(2)
-
+            time.sleep(1.0)        # let exposure and focus settle
             self.is_running = True
-
-            print(
-                f"[CAMERA] Camera started: "
-                f"{self.width}x{self.height}"
-            )
-
+            print(f"[CAMERA] Camera started: {self.width}x{self.height} stream, full-res stills on request")
             return True
-
         except Exception as e:
-            print(f"[CAMERA ERROR] Failed to initialize camera:")
+            print("[CAMERA ERROR] Failed to initialize camera:")
             print(e)
-
             self.camera = None
             self.is_running = False
-
             return False
 
     def get_frame(self):
-        """
-        Capture the current camera frame.
-
-        Returns:
-            OpenCV BGR frame or None
-        """
-
+        """Latest 1280x720 frame as an OpenCV BGR array (no conversion needed), or None."""
         if not self.is_running or self.camera is None:
             print("[CAMERA] Camera is not running.")
             return None
-
         try:
-            frame = self.camera.capture_array()
-
-            # Picamera2 gives RGB888.
-            # OpenCV / YOLO expect BGR.
-            frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
-
-            return frame
-
+            return self.camera.capture_array("main")
         except Exception as e:
-            print(f"[CAMERA ERROR] Failed to capture frame:")
+            print("[CAMERA ERROR] Failed to capture frame:")
             print(e)
             return None
 
-    def get_frame_for_display(self, max_width=1280):
+    def capture_still(self):
+        """One full-resolution BGR frame with a fresh autofocus (for OCR and currency), or None.
+
+        Picamera2 restores the stream's original controls when it switches back, so autofocus is
+        set to "focus once" before every still and back to continuous afterwards (without this,
+        the second still waited ~26 s for an autofocus cycle that could not start).
         """
-        Capture a frame and resize it for VNC/display.
-
-        This does NOT change the actual camera resolution.
-        """
-
-        frame = self.get_frame()
-
-        if frame is None:
+        if not self.is_running or self.camera is None:
+            print("[CAMERA] Camera is not running.")
+            return None
+        try:
+            self.camera.set_controls({"AfMode": AF_AUTO})
+            self.camera.autofocus_cycle()           # blocks until focused (~0.4 s measured)
+            frame = self.camera.switch_mode_and_capture_array(self._still_config, "main")
+            self.camera.set_controls({"AfMode": AF_CONTINUOUS})
+            return frame
+        except Exception as e:
+            print("[CAMERA ERROR] Failed to capture still:")
+            print(e)
+            try:
+                self.camera.set_controls({"AfMode": AF_CONTINUOUS})
+            except Exception:
+                pass
             return None
 
+    def get_frame_for_display(self, max_width=1280):
+        """A frame for VNC/display, shrunk if wider than max_width (the stream is already 1280)."""
+        frame = self.get_frame()
+        if frame is None:
+            return None
         height, width = frame.shape[:2]
-
         if width > max_width:
             scale = max_width / width
-
-            new_width = int(width * scale)
-            new_height = int(height * scale)
-
-            frame = cv2.resize(
-                frame,
-                (new_width, new_height),
-                interpolation=cv2.INTER_AREA
-            )
-
+            frame = cv2.resize(frame, (int(width * scale), int(height * scale)), interpolation=cv2.INTER_AREA)
         return frame
 
     def release(self):
         """Stop and release the camera."""
-
         if self.camera is not None:
-
             try:
                 self.camera.stop()
             except Exception:
                 pass
-
             try:
                 self.camera.close()
             except Exception:
                 pass
-
         self.camera = None
         self.is_running = False
-
         print("[CAMERA] Camera released.")
 
     def __del__(self):

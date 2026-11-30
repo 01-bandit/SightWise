@@ -1,4 +1,4 @@
-"""Preview renders (PNG) of the CAD parts, so the design can be checked without FreeCAD.
+"""Drawing helpers for preview renders (PNG) of CAD parts, used by render_views.py.
 
 Each part is turned into triangles (tessellated), shaded by how much each triangle faces
 a fixed light, and drawn with matplotlib from a few camera angles.
@@ -48,39 +48,3 @@ def sheet(parts, views, path, suptitle):
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
-
-
-if __name__ == "__main__":
-    which = sys.argv[1] if len(sys.argv) > 1 else "front"
-    out = Path("exports"); out.mkdir(exist_ok=True)
-    if which == "front":
-        import front_pod as f
-        from preview_dummies import front_dummies
-        housing, cradles = f.build_housing(), f.build_cradles()
-        grey, blue = (0.80, 0.82, 0.86), (0.35, 0.55, 0.95)
-        parts = [(housing, grey)]
-        for name, m in f.MOUNTS.items():
-            parts.append((f.placed(cradles[name], m, m.a_start), blue))
-        parts += front_dummies()
-        views = [(15, -60, "front-left"), (15, -120, "front-right"), (20, 60, "back (head side)"), (0, 0, "side, from wearer's right")]
-        sheet(parts, views, out / "front_pod_views.png", "Front pod at the starting angles (grey = housing, blue = holders, green = boards)")
-        hb = [(housing, grey)]
-        sheet(hb, [(25, -55, "housing only, front"), (25, 125, "housing only, back"), (90, -90, "top view")],
-              out / "front_pod_housing.png", "Front pod housing (printed upright, bottom on the bed)")
-
-
-def rear():
-    import rear_module as r
-    housing, lid = r.build_housing(), r.build_lid()
-    grey, orange, green = (0.80, 0.82, 0.86), (0.95, 0.65, 0.35), (0.30, 0.70, 0.40)
-    colours = {"pi4": green, "fan": (0.3, 0.3, 0.35), "pack+bms": (0.35, 0.55, 0.95)}
-    env = [(s, colours.get(n, orange)) for n, s in r.envelopes().items()]
-    out = Path("exports")
-    sheet([(housing, grey)] + env, [(20, -60, "outer side"), (20, 120, "head side"), (90, -90, "top, lid off")],
-          out / "rear_module_inside.png", "Rear module with every part's envelope (lid off)")
-    sheet([(housing, grey), (lid, (0.70, 0.74, 0.80))], [(20, -60, "outer side"), (20, 120, "head side (saddle wings)"),
-          (25, 30, "+X side: switch, button, harness")], out / "rear_module_views.png", "Rear module, closed")
-
-
-if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "rear":
-    rear()
