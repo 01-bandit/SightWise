@@ -67,10 +67,11 @@ class Frame:
     lens_cz: float = 2.0  # lens centre height relative to the pupils
 
 
-# FRAMES[0] is the user's own pair, read from his photos of 2026-11-30 (HC-SR04 = 45 mm and a bottle cap
-# as rulers): thin black metal full rim, lens ~48 x 36, bridge ~20, rim top ~13 mm above the pupils.
-FRAMES = (Frame("user's thin metal ~48-20-140", 48, 20, 140, 36, 1.8, 2.0, 1.6, 3.0, lens_cz=-5.0),
-          Frame("plastic 52-18-140", 52, 18, 140, 40, 4.5, 4.5, 3.5, 6.5),
+# FRAMES[0] is the design case: the cheap plastic frame the user will buy only for SightWise (size
+# unknown, typical 52-18-140). The user's own thin metal pair (read from his photos, 2026-11-30) stays as a
+# size reference; the thick plastic frame is the other extreme the clamp must still grip.
+FRAMES = (Frame("bought plastic ~52-18-140", 52, 18, 140, 40, 4.5, 4.5, 3.5, 6.5),
+          Frame("user's thin metal ~48-20-140 (size ref)", 48, 20, 140, 36, 1.8, 2.0, 1.6, 3.0, lens_cz=-5.0),
           Frame("thick plastic 55-19-145", 55, 19, 145, 44, 6.5, 7.5, 5.0, 9.0))
 RIM_Y = (12.0, None)              # rim back face 12 mm in front of the corneas (vertex distance)
 

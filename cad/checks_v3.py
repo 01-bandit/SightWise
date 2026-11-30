@@ -82,7 +82,7 @@ def _arm_splay(fr, head, clear=ARM_AIR):
 
 
 def fit(cases=None, push=0.0):
-    cases = cases or [(anthro.MEDIUM, fr) for fr in cb.FRAMES] + [(anthro.SMALL, cb.FRAMES[0]), (anthro.LARGE, cb.FRAMES[1])]
+    cases = cases or [(anthro.MEDIUM, fr) for fr in cb.FRAMES] + [(anthro.SMALL, cb.FRAMES[0]), (anthro.LARGE, cb.FRAMES[0])]
     probs = []
     for h, fr in cases:
         tag = f"{h.name} head + {fr.name}"
