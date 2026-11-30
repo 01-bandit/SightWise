@@ -94,6 +94,10 @@ def envelopes():
     # camera ribbon inside: straight out of the CSI connector to the outer-wall slot
     cx, _ = pi_to_xz(*CSI_UV)
     e["ffc"] = box(cx - 8.5, cx + 8.5, Y_IN0 + STANDOFF + PI4.t + 4.0, Y_IN1, FFC_Z - 0.6, FFC_Z + 0.6)
+    # optional CSI-to-HDMI adapter (fallback route): flat on its own shelf-free spot in front of the
+    # Pi's jacks, receptacle through the outer wall's HDMI window
+    e["hdmi_adapter"] = box(HDMI_X - 12.5, HDMI_X + 12.5, Y_IN1 - 17.5, Y_IN1, HDMI_Z - 4.0, HDMI_Z + 4.0).union(
+        box(HDMI_X - 7.5, HDMI_X + 7.5, Y_IN1 - 1.0, D, HDMI_Z - 3.0, HDMI_Z + 3.0))     # board + receptacle in the window
     return e
 
 
@@ -113,6 +117,7 @@ MIC_XZ = (-25.0, H - 9.0)                   # mic on the outer wall, near the GP
 HARNESS_YZ = (Y_IN0 + 30.0, H - 12.0)       # harness hole on the +X wall
 CSI_UV = (45.0, 11.5)                       # Pi 4 CSI connector on the board (approx., from the drawing)
 FFC_Z = PI_Z0 + 13.0                        # ribbon height: level with the top of the CSI connector
+HDMI_X, HDMI_Z = -24.0, PI_Z0 + 36.0        # optional CSI-HDMI adapter: receptacle window in the outer wall
 
 
 def build_housing():
@@ -203,6 +208,9 @@ def build_housing():
     for x in (cx - 11.5, cx + 11.5):
         hb = hb.cut(box(x - 1.2, x + 1.2, Y_IN1 - 0.1, D + 0.1, FFC_Z - 1.2, FFC_Z + 1.2))
 
+    # HDMI window for the optional CSI-to-HDMI extension (tape over it if the direct ribbon is used)
+    hb = hb.cut(box(HDMI_X - 8.0, HDMI_X + 8.0, Y_IN1 - 0.1, D + 0.1, HDMI_Z - 3.5, HDMI_Z + 3.5))
+
     # lid fixing: two screw bosses at the outer corners (45° underside, prints without support)
     for s in (-1, 1):
         cx, cy = s * (X_IN - 3.5), Y_IN1 - 3.5
@@ -244,7 +252,8 @@ def fit_report(housing):
         v = housing.intersect(env[n]).val().Volume()
         if v > 1.0:
             problems.append(f"{n} overlaps the housing by {v:.1f} mm³")
-    allowed = {("pi4", "gpio_dupont"), ("pi4", "ffc")}   # these plug INTO the Pi, so they share its space
+    allowed = {("pi4", "gpio_dupont"), ("pi4", "ffc")}
+    allowed |= {("hdmi_adapter", "ffc")}   # never both: the adapter route replaces the long ribbon   # these plug INTO the Pi, so they share its space
     for i, a in enumerate(names):
         for b in names[i + 1:]:
             if (a, b) in allowed or (b, a) in allowed:

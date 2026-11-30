@@ -64,16 +64,19 @@ class Frame:
     rim_t: float         # rim thickness front-back
     arm_t: float         # temple arm thickness
     arm_h: float         # temple arm height
+    lens_cz: float = 2.0  # lens centre height relative to the pupils
 
 
-FRAMES = (Frame("thin metal 50-17-135", 50, 17, 135, 36, 2.5, 2.5, 1.8, 3.5),
+# FRAMES[0] is the user's own pair, read from his photos of 2026-11-30 (HC-SR04 = 45 mm and a bottle cap
+# as rulers): thin black metal full rim, lens ~48 x 36, bridge ~20, rim top ~13 mm above the pupils.
+FRAMES = (Frame("user's thin metal ~48-20-140", 48, 20, 140, 36, 1.8, 2.0, 1.6, 3.0, lens_cz=-5.0),
           Frame("plastic 52-18-140", 52, 18, 140, 40, 4.5, 4.5, 3.5, 6.5),
           Frame("thick plastic 55-19-145", 55, 19, 145, 44, 6.5, 7.5, 5.0, 9.0))
 RIM_Y = (12.0, None)              # rim back face 12 mm in front of the corneas (vertex distance)
 
 
 def rim_top(fr: Frame):
-    return 2.0 + fr.lens_h / 2 + fr.rim_w          # lens centre ~2 mm above the pupils
+    return fr.lens_cz + fr.lens_h / 2 + fr.rim_w
 
 
 def hinge_x(fr: Frame):
@@ -86,9 +89,10 @@ def glasses_solid(fr: Frame, splay=4.0):
     out = None
     for s in (-1, 1):
         cx = s * (fr.bridge / 2 + fr.lens_w / 2)
+        zc = fr.lens_cz
         outer = box(cx - fr.lens_w / 2 - fr.rim_w, cx + fr.lens_w / 2 + fr.rim_w, y0, y1,
-                    2.0 - fr.lens_h / 2 - fr.rim_w, rim_top(fr))
-        inner = box(cx - fr.lens_w / 2, cx + fr.lens_w / 2, y0 - 1, y1 + 1, 2.0 - fr.lens_h / 2, 2.0 + fr.lens_h / 2)
+                    zc - fr.lens_h / 2 - fr.rim_w, rim_top(fr))
+        inner = box(cx - fr.lens_w / 2, cx + fr.lens_w / 2, y0 - 1, y1 + 1, zc - fr.lens_h / 2, zc + fr.lens_h / 2)
         ring = outer.cut(inner)
         out = ring if out is None else out.union(ring)
         # end piece + temple arm (straight, splayed outwards, ear bend ignored)
@@ -98,7 +102,7 @@ def glasses_solid(fr: Frame, splay=4.0):
         arm = arm.rotate((0, 0, 0), (0, 0, 1), s * splay).translate((hx, y0 + fr.rim_t / 2, 0))
         out = out.union(arm).union(box(min(hx, s * (hinge_x(fr) - 4)), max(hx, s * (hinge_x(fr) - 4)),
                                        y0, y1, z_arm - fr.arm_h / 2, z_arm + fr.arm_h / 2))
-    out = out.union(box(-fr.bridge / 2 - 1, fr.bridge / 2 + 1, y0, y1, 8.0, 12.0))
+    out = out.union(box(-fr.bridge / 2 - 1, fr.bridge / 2 + 1, y0, y1, fr.lens_cz + 6.0, fr.lens_cz + 9.0))
     return out
 
 
@@ -272,6 +276,25 @@ def speaker_pod_local():
     return clamp.union(arm).union(cup), (x_cup0, cup_c)
 
 
+# CSI-to-HDMI extension adapter (fallback if the long camera ribbon is too short): board ~25 x 20 mm,
+# HDMI-A receptacle 15 x 6 mm on one short edge. The pod holds it upright along the right arm;
+# the camera's own ribbon (stock 20 cm) reaches it from the bar's right end.
+HDMI_BOARD = (25.0, 20.0, 1.6, 6.5)      # length (along the arm), height, PCB, tallest part incl. receptacle
+HDMI_U = 30.0                            # adapter pod position behind the hinge (mm)
+
+
+def hdmi_pod_local():
+    """Arm clamp + a sleeve on the outer side, open at both ends (FFC in at the front, HDMI out at the back)."""
+    clamp, xo = _arm_clamp(-30.0, -4.0)
+    L, H, t, top = HDMI_BOARD
+    w_in = t + top + 0.8                         # inside width across (x)
+    x0 = xo - 0.4
+    sleeve = box(x0, x0 + w_in + 3.2, -32.0, -2.0, -H / 2 - 2.0, H / 2 + 2.0)
+    sleeve = sleeve.cut(box(x0 + 1.6, x0 + 1.6 + w_in, -33.0, -1.0, -H / 2 - 0.4, H / 2 + 0.4))
+    board = box(x0 + 1.6 + 0.4, x0 + 1.6 + 0.4 + t + top, -2.0 - 1.0 - L, -3.0, -H / 2, H / 2)
+    return clamp.union(sleeve), board
+
+
 def pod_on_arm(shape, fr: Frame, side, u, splay=4.0):
     """Local pod (built for the right arm) → head coordinates on the given arm, u mm behind the hinge."""
     (x, y, z), ang = arm_pose(fr, side, u, splay)
@@ -287,7 +310,7 @@ ARM_SPLAY_TYPICAL = 9.0         # glasses arms splay out ~6-15° (fit check); th
 TOF_POD_YAW = g.TOF_YAW + ARM_SPLAY_TYPICAL   # so the pocket is turned 20° out on the arm → ~11° out on the head        # pod positions behind the hinge (mm); both slide freely along the arm
 
 
-def assembly(fr=FRAMES[1], angles=None, splay=4.0, spk_u=SPK_U):
+def assembly(fr=FRAMES[0], angles=None, splay=4.0, spk_u=SPK_U):
     angles = angles or {k: m.a_start for k, m in g.MOUNTS.items()}
     parts = {"bar": bar_to_head(build_bar(), fr), "cover": bar_to_head(build_cover(), fr)}
     cr, sb = g.build_cradles(), g.sensor_bodies()
@@ -301,6 +324,9 @@ def assembly(fr=FRAMES[1], angles=None, splay=4.0, spk_u=SPK_U):
         parts[f"tof_{n}"] = pod_on_arm(tof_pod_board_local(), fr, s, TOF_U, splay)
         sp, _ = speaker_pod_local()
         parts[f"spkpod_{n}"] = pod_on_arm(sp, fr, s, spk_u, splay)
+    hp, hb = hdmi_pod_local()
+    parts["hdmipod_R"] = pod_on_arm(hp, fr, 1, HDMI_U, splay)
+    parts["hdmi_board"] = pod_on_arm(hb, fr, 1, HDMI_U, splay)
     return parts
 
 
@@ -321,6 +347,8 @@ def print_parts():
         sp, _ = speaker_pod_local()
         q = sp if s > 0 else sp.mirror("YZ")
         out[f"spkpod_{n}"] = drop(q.rotate((0, 0, 0), (0, 1, 0), 90 * s))          # cup face down
+    hp, _ = hdmi_pod_local()
+    out["hdmipod_R"] = drop(hp.rotate((0, 0, 0), (1, 0, 0), -90))               # arm axis vertical: slot + sleeve print as shafts
     return out
 
 

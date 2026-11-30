@@ -96,7 +96,7 @@ def clipbar(fr_index=1):
              for n, s in asm.items()]
     glasses = (cb.glasses_solid(fr), (0.55, 0.35, 0.25))
     r.sheet(parts + [glasses], [(10, 115, "front-left"), (5, 90, "front"), (20, 40, "front-right"), (0, 0, "side")],
-            OUT / "v3_clipbar_views.png", f"Clip-on sensor bar on the user's glasses ({fr.name}, brown)")
+            OUT / "v3_clipbar_views.png", f"Clip-on sensor bar on your glasses ({fr.name}, brown); HDMI-adapter pod on the right arm is optional")
     head = anthro.head_solid(anthro.MEDIUM)
     r.sheet([(head, SKIN), glasses] + parts, [(10, 120, "front-left"), (0, 0, "side"), (90, -90, "top")],
             OUT / "v3_clipbar_on_head.png", "On the medium head model")
@@ -104,7 +104,7 @@ def clipbar(fr_index=1):
 
 def clipbar_closeup():
     import clipbar as cb, glasses as g
-    fr = cb.FRAMES[1]
+    fr = cb.FRAMES[0]
     asm = cb.assembly(fr)
     dark, grey = (0.20, 0.22, 0.25), (0.45, 0.47, 0.52)
     bar = [(asm["bar"], dark), (asm["cover"], (0.28, 0.30, 0.34)), (asm["clamp_L"], grey), (asm["clamp_R"], grey)]

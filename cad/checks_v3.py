@@ -55,6 +55,10 @@ def collisions(mounts=None, shift=0.0):
         v = vol(pod, cb.tof_pod_board_local())
         if v > 0.3:
             probs.append(f"ToF board does not fit its pod ({v:.1f} mm³)")
+    hp, hb = cb.hdmi_pod_local()
+    v = vol(hp, hb)
+    if v > 0.3:
+        probs.append(f"HDMI adapter board does not fit its pod ({v:.1f} mm³)")
     v = vol(bar, cover)
     if v > 0.5:
         probs.append(f"cover overlaps the bar by {v:.1f} mm³")
@@ -77,7 +81,7 @@ def _arm_splay(fr, head, clear=ARM_AIR):
 
 
 def fit(cases=None, push=0.0):
-    cases = cases or [(anthro.MEDIUM, fr) for fr in cb.FRAMES] + [(anthro.SMALL, cb.FRAMES[1]), (anthro.LARGE, cb.FRAMES[1])]
+    cases = cases or [(anthro.MEDIUM, fr) for fr in cb.FRAMES] + [(anthro.SMALL, cb.FRAMES[0]), (anthro.LARGE, cb.FRAMES[1])]
     probs = []
     for h, fr in cases:
         tag = f"{h.name} head + {fr.name}"
@@ -108,7 +112,7 @@ def fit(cases=None, push=0.0):
                 probs.append(f"{tag}: {n} hits the glasses outside its channel")
         gap = asm["bar"].val().distance(cran.val())
         # pods on the arms: must clear the head; speaker slid to sit 22 mm in front of the ear canal
-        for n in ("tofpod_L", "tofpod_R"):
+        for n in ("tofpod_L", "tofpod_R", "hdmipod_R"):
             if vol(asm[n], head) > 0.05:
                 probs.append(f"{tag}: {n} hits the head")
         x_side = anthro.head_half_width(h, h.tragion_y)
@@ -142,11 +146,11 @@ def fit(cases=None, push=0.0):
 
 
 # ======================================================================= 3
-def fov(extra_blocker=None, fr=cb.FRAMES[1], max_dist=300.0):
+def fov(extra_blocker=None, fr=cb.FRAMES[0], max_dist=300.0):
     sp = _arm_splay(fr, anthro.MEDIUM) or 4.0
     asm = cb.assembly(fr, splay=sp)
     head = anthro.head_solid(anthro.MEDIUM)
-    static = [asm[k] for k in ("bar", "cover", "clamp_L", "clamp_R", "tofpod_L", "tofpod_R", "spkpod_L", "spkpod_R")]
+    static = [asm[k] for k in ("bar", "cover", "clamp_L", "clamp_R", "tofpod_L", "tofpod_R", "spkpod_L", "spkpod_R", "hdmipod_R")]
     static += [cb.glasses_solid(fr, sp), head]
     if extra_blocker is not None:
         static.append(extra_blocker)
@@ -194,7 +198,7 @@ def fov(extra_blocker=None, fr=cb.FRAMES[1], max_dist=300.0):
 
 
 # ======================================================================= 4
-def wiring(neck_drop=0.0, fr=cb.FRAMES[1], verbose=True):
+def wiring(neck_drop=0.0, fr=cb.FRAMES[0], verbose=True):
     h = anthro.MEDIUM
     sp = _arm_splay(fr, h) or 4.0
     dz = cb.rim_top(fr) + cb.CLAMP_PLATE
@@ -311,7 +315,7 @@ CHECKS = {"collisions": collisions, "fit": fit, "fov": fov, "wiring": wiring, "p
 
 
 def prove():
-    blocker = cq.Workplane("XY").box(30, 4, 30).translate((g.X_CAM, g.Y_P + 25, g.Z_P + cb.rim_top(cb.FRAMES[1]) + cb.CLAMP_PLATE - 10))
+    blocker = cq.Workplane("XY").box(30, 4, 30).translate((g.X_CAM, g.Y_P + 25, g.Z_P + cb.rim_top(cb.FRAMES[0]) + cb.CLAMP_PLATE - 10))
     slab = (cq.Workplane("XY").box(20, 20, 4).translate((10, 10, 2)).union(cq.Workplane("XY").box(4, 4, 30).translate((2, 2, 15)))
             .union(cq.Workplane("XY").box(40, 40, 3).translate((22, 22, 31.5))))
     thin = cq.Workplane("XY").box(40, 0.6, 20).translate((20, 0.3, 10)).union(cq.Workplane("XY").box(40, 10, 2).translate((20, 5, 1)))
@@ -321,7 +325,7 @@ def prove():
         ("collisions", lambda: collisions(mounts=bad), "camera tilted to 60°"),
         ("collisions", lambda: collisions(shift=3.0), "cradles moved 3 mm sideways"),
         ("fit", lambda: fit([(anthro.MEDIUM, chunky)]), "glasses with a 12 mm thick rim"),
-        ("fit", lambda: fit([(anthro.MEDIUM, cb.FRAMES[1])], push=12.0), "bar pushed 12 mm back into the forehead"),
+        ("fit", lambda: fit([(anthro.MEDIUM, cb.FRAMES[0])], push=12.0), "bar pushed 12 mm back into the forehead"),
         ("fov", lambda: fov(extra_blocker=blocker), "a plate 25 mm in front of the camera"),
         ("wiring", lambda: wiring(neck_drop=80.0, verbose=False), "neck unit 8 cm lower"),
         ("printability", lambda: printability({"shelf_on_post": slab}, verbose=False), "40 mm shelf with no support"),

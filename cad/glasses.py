@@ -131,6 +131,9 @@ def build_cradles():
 def sensor_bodies(can_pitch=27.0):
     """Board + parts of each tilting sensor, in cradle coordinates (worst-case clone sizes)."""
     hb = box(-HCSR04.w / 2, HCSR04.w / 2, -0.8, 0.8, -HCSR04.h / 2, HCSR04.h / 2)
+    # the 4 header pins stand straight up from the top edge (user's photos): cut them to 3 mm and
+    # solder the wires bent back, which leaves ~5 mm above the board edge, 10 mm wide
+    hb = hb.union(box(-5.0, 5.0, -1.5, 1.5, HCSR04.h / 2, HCSR04.h / 2 + 5.0))
     for s in (-1, 1):
         hb = hb.union(cyl_y(HCSR04_CAN_D, 0.8, 0.8 + HCSR04.top, s * can_pitch / 2, 0))
     lx, lz = fp.CAM3_LENS_XY
