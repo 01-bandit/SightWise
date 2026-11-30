@@ -7,6 +7,11 @@ walking. **Report due Dec 6, 2026. Final demo Dec 10, 2026 (freeze Dec 8).** Sol
 **Read `HANDOFF.md` first** (current state, open questions, next action). Full plan + decision log D1–D38 (re-plan table dated 2026-11-30):
 `plans/pending/sightwise-v3-demo.md`. Wire lengths: `docs/wiring_lengths.md` (CAD v2, from `cad/checks_v2.py wiring`).
 
+## HARD RULE (user, 2026-11-30): ask before ANY change
+- Ask Hammad and wait for an explicit yes before changing anything: code, CAD, docs, plan, files on the
+  Pi, deleting or moving files, commits. If you need information, ask first and record the answer here.
+  Plans, questions, analysis and running read-only checks are fine without asking.
+
 ## How the user wants to work (always)
 - Explain every line of code you write: why it exists and what it does to the system. Reteach fundamentals with
   resources (YouTube, articles, papers). He learns by doing and wants under-the-hood detail and the math.
