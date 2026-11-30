@@ -26,6 +26,7 @@ from parts import FIT, M3_CLEAR, M3_TAP
 OUT = Path("exports")
 vol, to_mesh = c2.vol, c2.to_mesh
 FOAM = 1.5
+STOCK_FFC = 150.0      # the ribbon that came with the camera (user, 2026-11-30)
 FFC_LEN, FFC_SLACK_MIN, NECK_TOP = c2.FFC_LEN, c2.FFC_SLACK_MIN, c2.NECK_TOP
 
 
@@ -223,6 +224,13 @@ def wiring(neck_drop=0.0, fr=cb.FRAMES[0], verbose=True):
                  total, f"slack {slack:+.0f} mm (need ≥ {FFC_SLACK_MIN:.0f})"))
     if slack < FFC_SLACK_MIN:
         probs.append(f"camera FFC needs {total:.0f} of {FFC_LEN:.0f} mm: slack {slack:.0f} < {FFC_SLACK_MIN:.0f}")
+    # backup route: the stock 15 cm ribbon only has to reach the CSI-HDMI adapter pod on the right arm
+    (ax, ay, az), _ = cb.arm_pose(fr, 1, cb.HDMI_U + 2.0, sp)
+    to_pod = in_bar + 1.25 * poly(exit_r, np.array([ax + 8.0, ay, az])) + 8.0   # x1.25: the twist + drop
+    rows.append(("Stock FFC → HDMI pod", "backup route: in bar + bar end → adapter pod on the right arm",
+                 to_pod, f"15 cm ribbon, slack {STOCK_FFC - to_pod:+.0f} mm (need ≥ 15)"))
+    if STOCK_FFC - to_pod < 15.0:
+        probs.append(f"stock 15 cm FFC can't reach the HDMI adapter pod: needs {to_pod:.0f} mm")
     hole = c2.neck_place((nu.X_IN + nu.WALL, nu.HARNESS_YZ[0], nu.HARNESS_YZ[1]), top_z)
     exit_l = np.array([-(cb.X_MID - 2), 22.0, cb.Z_HI + 2.5 + dz])
     to_neck = poly(exit_l, np.array([side_x(-1, 0.0, 8), 0.0, exit_l[2]]), above_ear(-1), behind_ear(-1), hole)
@@ -248,7 +256,7 @@ def wiring(neck_drop=0.0, fr=cb.FRAMES[0], verbose=True):
     if verbose:
         print(f"  bar bottom {dz:.1f} mm above the eyes; neck unit top {top_z:.0f} mm below eye level")
         for name, how, L, note in rows:
-            cut = FFC_LEN if "FFC" in name else math.ceil(L * 1.15 / 50.0) * 50
+            cut = (STOCK_FFC if "Stock" in name else FFC_LEN) if "FFC" in name else math.ceil(L * 1.15 / 50.0) * 50
             print(f"  {name:18s} {L:5.0f} mm  (cut {cut:.0f})  {how}  {note}")
     wiring.rows = rows
     return probs
