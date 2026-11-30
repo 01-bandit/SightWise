@@ -1,0 +1,358 @@
+# SightWise v3 — proactive glasses for the Dec 10 final demo
+
+Owner: Muhammad Hammad ur Rehman (sole developer this iteration)
+Status: v3 (2026-11-25 19:00). Gate answered; waiting on parts purchase + form-factor choice before CAD and Phase 0.
+Created: 2026-11-24 · Demo: 2026-12-10 (final, no changes after)
+Companion doc (architecture + learning path): https://claude.ai/artifact/JmGnnTVAxU3WgegN3GnYwt
+
+## Goal
+
+While the user walks, SightWise warns them about obstacles and hazards without being asked:
+beeps from the range sensors, short spoken phrases from the camera. "What's in front of me?",
+reading (English + Urdu) and currency still work on request, with a much better voice.
+Everything fits in a 3D-printed headband (front sensor pod + rear module) running on battery.
+
+## Success criteria (measured, not felt)
+
+| Path | Target |
+| --- | --- |
+| Range obstacle → beep | p95 < 100 ms |
+| Camera hazard → start of spoken phrase | p95 < 500 ms |
+| "What's in front of me?" → start of answer | p95 < 1.5 s |
+| Walk test (fixed indoor route) | 0 missed stairs/doors in 3 runs; ≤ 2 false alerts/min; ≤ 1 repeat of the same object per 8 s |
+| Endurance | 60 min on battery, alerts on, no crash, `vcgencmd get_throttled` = 0x0 |
+| Reading | English page read correctly on demo pages; Urdu page read with the accuracy measured in P1.4 (reported honestly) |
+
+## How work flows (every phase)
+
+Each phase runs the same five stages:
+1. **Plan:** confirm the phase's open questions are answered (see "Not yet specified").
+2. **Implement:** I write code into the laptop repo; you deploy to the Pi with `tools/deploy.sh`.
+3. **Test:** unit tests on Fedora (`pytest`), hardware/latency scripts on the Pi (you run, paste output).
+4. **Cross-check:** an independent review of the phase's diff plus checking results against the success criteria.
+5. **Next:** update the Progress table, commit, tag if it's a checkpoint.
+
+---
+
+## Phases
+
+### Phase 0: Setup and baseline (Nov 25)
+Verified when: the repo is in git, deploys to the Pi with one command, and the "before" latency table exists.
+Files to touch: `.gitignore`, `requirements-pi.txt`, `tools/deploy.sh`, `tools/latency_probe.py`, `plans/`
+
+#### Step 0.1: Git repo and cleanup (Size: S)
+- Acceptance: repo initialised in the laptop folder; first commit = the code as copied from the Pi; second commit deletes `.bak`/`.save`/`.before_*` files and empty stubs; big data (`*.osm.pbf`, `*.graphml`, `cache/`, `pi_images/`, `val/`) in `.gitignore`.
+- Verification: `git log --oneline` shows both commits; `git status` clean.
+- Files: `.gitignore`
+- Test seams: none (housekeeping)
+- Blocked by: none
+
+#### Step 0.2: Real requirements + deploy script (Size: S)
+- Acceptance: `requirements-pi.txt` lists only what the code imports, pinned to the Pi's versions (opencv-python 5.0.0.93, ultralytics 8.4.172, vosk 0.3.45, ncnn, pyzmq 26.4.0, picamera2 0.3.37…); `tools/deploy.sh` rsyncs laptop → Pi excluding venv/data/cache.
+- Verification: `./tools/deploy.sh --dry-run` lists only code files.
+- Files: `requirements-pi.txt`, `tools/deploy.sh`
+- Test seams: dry-run output
+- Blocked by: 0.1
+
+#### Step 0.3: Baseline latency probe (Size: S)
+- Acceptance: `tools/latency_probe.py` times camera capture, detector, describe, TTS start for the CURRENT code; writes `docs/baseline.md`.
+- Verification (Pi): `venv/bin/python tools/latency_probe.py --seconds 60` → table with p50/p95 per stage.
+- Files: `tools/latency_probe.py`, `docs/baseline.md`
+- Test seams: probe output
+- Blocked by: 0.2
+
+### Phase 1: Risk probes — fail fast (Nov 25–26)
+Verified when: every risky dependency has a measured yes/no, and the plan is adjusted where a probe failed.
+Files to touch: `tools/probes/*`, `docs/probes.md`
+
+#### Step 1.1: C++ VL53L0X read on the Pi (Size: M)
+- Acceptance: a minimal C++ program (port of the Pololu VL53L0X driver to Linux i2c-dev) prints distances from the existing ToF at ≥ 20 Hz.
+- Verification (Pi): `./build/tof_probe` prints mm values matching `tof_test.py` within ±30 mm.
+- Files: `reflex/src/vl53l0x.{h,cpp}`, `reflex/tools/tof_probe.cpp`, `reflex/CMakeLists.txt`
+- Test seams: side-by-side with the Python reading
+- Blocked by: 0.2
+- **Fallback trigger:** not reading by end of Nov 28 → sensors stay in Python (Adafruit lib), C++ keeps only arbiter + audio (decision D7).
+
+#### Step 1.2: Offline neural voice speed (Size: S)
+- Acceptance: measure time-to-first-audio and real-time factor on the Pi for Kokoro-82M (int8 ONNX), Piper en (medium), Piper ur (Fasih + Aegis).
+- Verification (Pi): `venv/bin/python tools/probes/tts_bench.py` → table; pick the offline English voice = fastest one with RTF < 1.0 (Kokoro preferred).
+- Files: `tools/probes/tts_bench.py`
+- Test seams: bench table
+- Blocked by: 0.2
+
+#### Step 1.3: Camera mode switching (Size: S)
+- Acceptance: stream at 1280×720 full field of view; full-res still (4608×2592) with autofocus cycle; measure switch-and-capture time and stream CPU use vs the current 12 MP loop.
+- Verification (Pi): `venv/bin/python tools/probes/camera_modes.py` → CPU %, fps, still time.
+- Files: `tools/probes/camera_modes.py`
+- Test seams: probe output
+- Blocked by: 0.2
+
+#### Step 1.4: Urdu OCR on your real pages (Size: S)
+- Acceptance: Tesseract `urd` + `eng` on 3 photos of your demo pages (taken with the CM3 full-res still); script auto-detect (Latin vs Arabic) correct on all; character accuracy estimated.
+- Verification (Pi): `venv/bin/python tools/probes/ocr_urdu.py data/ocr_samples/*.jpg`
+- Files: `tools/probes/ocr_urdu.py`
+- Test seams: printed text vs ground truth
+- Blocked by: 1.3, `sudo apt install tesseract-ocr-urd`
+
+#### Step 1.5: RAM budget with everything loaded (Size: XS)
+- Acceptance: RSS of detector + Vosk + navigation graph + TTS together < 2.5 GB.
+- Verification (Pi): `venv/bin/python tools/probes/ram_budget.py`
+- Files: `tools/probes/ram_budget.py`
+- Blocked by: 0.2
+
+**Checkpoint A (end Nov 27):** probes reviewed together, plan updated, commit + tag `probes-done`.
+
+### Phase 2: Frame CAD v1 and print (Nov 25–28)
+Verified when: v1 front pod + rear module are printed and every board fits.
+Files to touch: `cad/*.py`, `cad/exports/*.step|*.stl`, `docs/wiring_lengths.md`
+
+#### Step 2.0: Fit-test coupon (Size: S)
+- Acceptance: a thin plate (~15 min print) with every board's hole pattern and outline, plus HC-SR04 barrel bezels and the strap slot; confirms dimensions before the full print.
+- Verification: each board drops onto its pattern and screws in; deviations recorded in `cad/measured.yaml`.
+- Files: `cad/coupon.py`, `cad/measured.yaml`
+- Blocked by: missing part dimensions (amp, buck, BMS, charger, battery holder, INA219, fan, 2 speakers, strap)
+
+#### Step 2.1: Parametric parts library (Size: M)
+- Acceptance: one CadQuery file of measured part envelopes (Pi 4, CM3, 2× VL53L0X, HC-SR04, GPS + antenna, PAM8403, XL4015, BMS, charger, 2×18650 pack, INA219, fan, 2 speakers) with 0.4 mm clearance, slotted mounting holes (±1 mm) and room for Dupont headers (14 mm).
+- Verification: `python cad/parts.py --check` prints every part envelope; renders preview PNGs.
+- Files: `cad/parts.py`
+- Blocked by: 2.0 (printer: 256 × 256 × 256 mm, PLA, STL)
+
+#### Step 2.2: Front sensor pod with angle slots (Size: M)
+- Acceptance: camera mount 15–20° down; HC-SR04 level; ToF #1 15° down; ToF #2 60–70° down; each mount has detent slots 0/15/30/45/60/70°; strap slots; cable exit.
+- Verification: `python cad/front_pod.py` → STEP + STL + section renders; you check renders.
+- Files: `cad/front_pod.py`
+- Blocked by: 2.1
+
+#### Step 2.3: Rear module (Size: M)
+- Acceptance: Pi 4 on standoffs with vent slots (+ optional 30 mm fan mount), battery bay, BMS/charger/buck/amp/USB card bays, USB-C charge port opening, GPS antenna on top, mic port, strap slots.
+- Verification: `python cad/rear_module.py` → STEP + STL + renders.
+- Files: `cad/rear_module.py`
+- Blocked by: 2.1
+
+#### Step 2.4: Wire lengths + print (Size: S)
+- Acceptance: `docs/wiring_lengths.md` lists every cable run (front pod ↔ rear, speaker), including camera ribbon length to buy; parts sent to print.
+- Verification: printed parts in hand; boards test-fitted.
+- Blocked by: 2.2, 2.3
+
+### Phase 3: Proactive perception core, Python (Nov 25–28)
+Verified when: on the Pi, walking past objects produces de-duplicated hazard events in the log at the target rate.
+Files to touch: `hardware/camera.py`, `modules/perception/{detector,tracker,world_model,hazard}.py`, `config.py`, `tests/unit/*`
+
+#### Step 3.1: Camera modes (Size: S)
+- Acceptance: `CameraHandler` streams 1280×720 (full FoV) into a single-slot latest-frame buffer; `capture_still()` does autofocus + full-res still and returns to the stream.
+- Verification: `pytest tests/unit/test_camera_buffer.py`; Pi: `tools/probes/camera_modes.py` numbers match 1.3.
+- Blocked by: 1.3
+
+#### Step 3.2: Detector wrapper + class map (Size: S)
+- Acceptance: one detector for indoor/outdoor (merges Car/car, Speed Breaker/speed_breaker); returns boxes with class, side, box height; hazard class weights from D2.
+- Verification: `pytest tests/unit/test_class_map.py`
+- Blocked by: 0.2
+
+#### Step 3.3: Tracker (Size: M)
+- Acceptance: SORT-style tracker (Kalman + IoU matching) gives stable IDs across frames; closing speed from box-height growth.
+- Verification: `pytest tests/unit/test_tracker.py` (synthetic boxes: ID kept through 3 missed frames, new ID for new object).
+- Blocked by: 3.2
+
+#### Step 3.4: World model + hazard scorer (Size: M)
+- Acceptance: per-track class, side, distance (ToF inside its cone, pinhole estimate outside), closing speed, score S; emits events above threshold with per-object cooldown (8 s) and hysteresis.
+- Verification: `pytest tests/unit/test_hazard.py`; Pi: `venv/bin/python -m modules.perception.run --log` shows events.
+- Blocked by: 3.3
+
+#### Step 3.5: Mode persistence (Size: XS)
+- Acceptance: last indoor/outdoor mode saved to `data/state.json`, loaded and announced at boot.
+- Verification: `pytest tests/unit/test_state.py`
+- Blocked by: 3.2
+
+### Phase 4: sw-reflex (C++): range sensors, arbiter, audio (Nov 26–30)
+Verified when: obstacle → beep p95 < 100 ms on the Pi, and Python events/speech play through the arbiter by priority.
+Files to touch: `reflex/src/*`, `reflex/CMakeLists.txt`, `ipc/protocol.py`, `ipc/reflex_client.py`
+
+#### Step 4.1: Sensor threads (Size: M)
+- Acceptance: VL53L0X ×2 (XSHUT boot sequence, #1 → 0x30) and HC-SR04 (libgpiod edge timestamps) each in a thread, median-filtered, writing latest-value mailboxes. (Only ToF #1 testable until P8.)
+- Verification (Pi): `./build/sw-reflex --sensors-only` prints all live sensors at target rate.
+- Blocked by: 1.1
+
+#### Step 4.2: Arbiter + audio thread (Size: M)
+- Acceptance: priorities P0 beep > P1 hazard > P2 info; interruption; stale-drop (> 1 s); ALSA playback with a lock-free queue; audio device from config.
+- Verification: `ctest` unit tests for the arbiter queue; Pi: `./build/sw-reflex --selftest` plays beep, P1 clip interrupting a P2 clip.
+- Blocked by: 4.1
+
+#### Step 4.3: ZeroMQ protocol (Size: S)
+- Acceptance: Python → reflex: `alert{priority, clip|wav_path, ttl}`, `mute`, `quiet_mode`; reflex → Python: `range{sensor, mm, t}` for the world model.
+- Verification: `pytest tests/unit/test_protocol.py` (round trip); Pi: `tools/probes/zmq_ping.py` < 5 ms.
+- Blocked by: 4.2
+
+#### Step 4.4: Latency measurement (Size: S)
+- Acceptance: obstacle-to-beep measured with the sensor timestamp → ALSA write timestamp log.
+- Verification (Pi): `./build/sw-reflex --latency-log 60` → p95 < 100 ms.
+- Blocked by: 4.3
+
+**Checkpoint B (end Nov 30):** perception + reflex talking; commit + tag `core-v1`.
+
+### Phase 5: Voice output tiers (Nov 27–Dec 1)
+Verified when: alerts play from pre-recorded studio clips, free text uses cloud voice online and the offline neural voice offline.
+Files to touch: `modules/speech/{phrases,tts}.py`, `tools/generate_clips.py`, `data/clips/{en,ur}/*.wav`
+
+#### Step 5.1: Phrase catalog (Size: S)
+- Acceptance: every spoken phrase in one file, English + Urdu (class × side × distance, system messages); IDs used everywhere instead of raw strings.
+- Verification: `pytest tests/unit/test_phrases.py` (every ID has en + ur; no missing classes).
+- Blocked by: 3.2
+
+#### Step 5.2: Clip generation on the laptop (Size: S)
+- Acceptance: `tools/generate_clips.py` renders all catalog phrases with the chosen cloud voice to 22.05 kHz mono WAV, loudness-normalised.
+- Verification: `python tools/generate_clips.py --check` → count matches catalog; you listen to 10 random clips.
+- Blocked by: 5.1, cloud account (gate Q2)
+
+#### Step 5.3: Runtime TTS with tiers (Size: M)
+- Acceptance: `speak(text, lang)` → cloud streaming if online (sentence-by-sentence), else offline neural (choice from 1.2), else espeak-ng; output goes to sw-reflex as P2.
+- Verification: `pytest tests/unit/test_tts_fallback.py` (forced offline/online); Pi: time-to-first-audio measured in both modes.
+- Blocked by: 1.2, 4.3
+
+### Phase 6: Reading and currency (Nov 29–Dec 2)
+Verified when: "read text" reads an English and an Urdu demo page correctly, and currency uses the full-res still.
+Files to touch: `modules/ocr/reader.py`, `modules/currency/detector.py`, `core/command_router.py`
+
+#### Step 6.1: OCR pipeline (Size: M)
+- Acceptance: full-res still → page detection on a downscaled copy → crop full-res region → script detect → Tesseract eng or urd → spoken sentence by sentence in that language.
+- Verification: `pytest tests/unit/test_ocr_script.py` (sample images); Pi: read 3 demo pages, accuracy logged.
+- Blocked by: 1.4, 3.1, 5.3
+
+#### Step 6.2: Currency on full-res still (Size: S)
+- Acceptance: currency uses `capture_still()`; compare accuracy full frame vs centre crop on 5 notes; keep the better one.
+- Verification (Pi): `venv/bin/python test_currency_detector.py --still`
+- Blocked by: 3.1
+
+### Phase 7: Commands and integration (Nov 30–Dec 2)
+Verified when: the whole system runs as two services with all commands working while alerts keep firing.
+Files to touch: `main.py`, `core/command_router.py`, `core/conversation.py`, `systemd/*.service`
+
+#### Step 7.1: Router updates (Size: S)
+- Acceptance: navigation no longer blocks scan/alerts; "what's in front" answers from the world model; voice "goodbye" never stops the safety layer (gate Q6).
+- Verification: `pytest tests/unit/test_router.py`
+- Blocked by: 3.4
+
+#### Step 7.2: Slim main + services (Size: M)
+- Acceptance: `main.py` = orchestrator only (no display loop); `sw-reflex.service` + `sw-main.service`, auto-restart in 2 s; old `sightwise.service` removed.
+- Verification (Pi): `systemctl status sw-reflex sw-main` active; kill -9 sw-main → beeps continue.
+- Blocked by: 4.3, 7.1
+
+### Phase 8: Hardware bring-up and assembly (Nov 28–Dec 3)
+Verified when: all sensors read at target rates from inside the printed frame, on battery.
+Files to touch: `docs/wiring_lengths.md`, `config.py`
+
+#### Step 8.1: Bench wiring (Size: M)
+- Acceptance: ToF #2, HC-SR04 (divider checked with a multimeter first), Pi jack → PAM8403 → 2 speakers, INA219, fan and shutdown button, per wiring diagram v3 (final).
+- Verification (Pi): `i2cdetect -y 1` shows 0x29 + 0x30 after boot; `./build/sw-reflex --sensors-only` shows all three; `aplay -l` shows the USB card.
+- Blocked by: 4.1
+
+#### Step 8.2: Battery chain (Size: S)
+- Acceptance: XL4015 set to 5.1 V with multimeter before connecting; Pi on battery under full load.
+- Verification (Pi): 15 min load test, `vcgencmd get_throttled` = 0x0.
+- Blocked by: none (needs parts)
+
+#### Step 8.3: Assembly + CAD v2 (Size: M)
+- Acceptance: everything in frame v1; list of fit problems → CAD v2 → reprint if needed.
+- Verification: photos + fit list in `docs/assembly.md`.
+- Blocked by: 2.4, 8.1, 8.2
+
+### Phase 9: System testing (Dec 2–4)
+Verified when: every success criterion has a measured number.
+Files to touch: `tools/walk_test.py`, `docs/results.md`
+
+#### Step 9.1: Latency suite (Size: S)
+- Verification (Pi): `venv/bin/python tools/latency_suite.py` → all three latency targets.
+- Blocked by: 7.2
+
+#### Step 9.2: Walk tests + tuning (Size: M)
+- Acceptance: 3 runs on a fixed indoor route + 1 outdoor; log missed hazards, false alerts/min, repeats; tune angles, thresholds, cooldowns between runs.
+- Verification: `tools/walk_test.py --summarise logs/` → numbers in `docs/results.md`.
+- Blocked by: 8.3, 9.1
+
+#### Step 9.3: Endurance and heat (Size: S)
+- Verification: 60 min on battery with alerts on; temperature, throttling, crashes logged.
+- Blocked by: 8.3
+
+### Phase 10: Report and cross-check (Dec 4–7)
+Verified when: the report is submitted on Dec 6 with measured results, and an independent review finds no open blocker.
+
+- 10.0 FYP report on your template: architecture, design decisions, results tables from Phase 9, limitations. Draft Dec 4, final Dec 6. (Size: M)
+
+- 10.1 Independent code review of the full diff since Phase 0 (separate reviewer agent), fixes applied. (Size: M)
+- 10.2 Results vs success criteria table; anything missed gets a fix or an honest note. (Size: S)
+- 10.3 Companion doc + README updated to match what shipped. (Size: S)
+
+### Phase 11: Freeze, rehearse, next (Dec 8–9, demo Dec 10)
+- 11.1 Code freeze, tag `demo-final`, services enabled at boot. (Size: XS)
+- 11.2 Two full rehearsals on the demo route; backup demo video recorded. (Size: S)
+- 11.3 "Next" list written (post-demo ideas: C++ NCNN detector + NMS-free YOLO26 + core pinning, Urdu commands, small VLM for on-demand descriptions, IMU for head-motion compensation). (Size: XS)
+
+---
+
+## Decision log
+
+| # | Decision | Chosen option | Why |
+| --- | --- | --- | --- |
+| D1 | Architecture | Layered: reflex (range) + perception (camera) + voice → world model → single alert arbiter | Proactive without spam; one owner of the speaker |
+| D2 | Proactive classes | Outdoor: vehicles, people, poles, potholes, speed breakers, fences, trees, bins, benches. Indoor: stairs (top), doors, people, furniture. Zebra/traffic lights = info. Small items only on request | Alert fatigue; harm + body-scale + obstacle-vs-info tests |
+| D3 | Startup mode | Last-used, announced at boot; voice switch | GPS indoor/outdoor guess unreliable; wrong model silently misses hazards |
+| D4 | Navigation | Never blocks alerts or scan | Safety layer must not be disabled by a task |
+| D5 | Language | English commands/alerts; Urdu reading aloud; phrase catalog bilingual | Vosk is English-only; Urdu commands out of scope |
+| D6 | C++ scope | sw-reflex only (range sensors, arbiter, audio); detector stays Python (measured overhead 18–25 ms/frame) | C++ only where it measurably helps |
+| D7 | C++ fallback | If the C++ VL53L0X driver isn't reading by Nov 26, sensors stay in Python; C++ keeps arbiter + audio | Protects the demo date (pending gate Q5) |
+| D8 | Camera | 1280×720 stream for detection; full-res still for OCR and currency, then back to stream | 12 MP continuous capture was the main waste |
+| D9 | Reading language | Auto-detect script (Latin vs Arabic), Tesseract eng/urd | No extra command for the user |
+| D10 | Voice | Tier 1 pre-recorded studio clips for alerts (rendered once on the laptop); tier 2 cloud neural when online (optional, off for demo); tier 3 offline neural (Kokoro/Piper; Piper Urdu); espeak-ng last resort | Best quality where it matters, works offline |
+| D11 | VLM | Not used for the demo; future work | Too slow (seconds per image) and RAM-heavy on Pi 4 |
+| D12 | Code | Laptop repo is master, git, deployed by rsync; sole developer | One source of truth |
+| D13 | Frame | Headband: front sensor pod + rear module; adjustable angle slots | Weight balance, heat away from forehead, tune angles without reprint |
+| D15 | Report | Due Dec 6 on your template; walk tests must finish Dec 4 so results are real | Report deadline is before the demo |
+| D16 | C++ NCNN detector / NMS-free YOLO26 | Deferred to the post-demo list | Needs retraining both models on YOLO26; measured Python overhead is only 18–25 ms/frame, so the gain is mostly RAM, not latency |
+| D17 | Voice "goodbye" | Ends the conversation, never stops the safety layer | Background speech must not disable alerts |
+| D18 | Internet | Offline-first: alert clips pre-rendered on the laptop; live cloud voice optional and off for the demo | University internet is unstable |
+| D19 | Audio | USB sound card dropped; Pi 3.5 mm jack (TRS: tip L, ring R, sleeve GND) → PAM8403 → 2 speakers, stereo, one per ear | Pi jack can't drive 8 Ω (current speaker too quiet); stereo gives directional alerts |
+| D20 | Power additions | 3A fuse → INA219 (I2C 0x40) → KCD1 switch between BMS P+ and XL4015; software shutdown below ~6.8 V | XL4015 needs ~1.5 V headroom; Pi has no ADC |
+| D21 | Cooling | Stick-on heatsink + 30 mm 5 V fan switched by GPIO17 (NPN + 1N4148, dtoverlay=gpio-fan,gpiopin=17,temp=60000) | Passive cooling throttles under YOLO in PLA; fan off when cool keeps ears free |
+| D22 | Shutdown button | GPIO27 (pin 13) ↔ GND (pin 34), dtoverlay=gpio-shutdown,gpio_pin=27 | Cutting power risks SD corruption |
+| D23 | Parts | Plain XL4015 (no display), PAM8403 mini (no knob), genuine 25R/HG2 cells spot-welded 2S | Size and safety |
+| D25 | Speakers + grounds | 2 new matched 20 mm 8 Ω 1 W speakers (current one retired). Fan emitter → XL4015 OUT−; INA219 + harness GND on a rear perfboard ground bus | User's choice (2026-11-27); all 8 header GND pins already used |
+| D24 | FOV | Camera + at least one range sensor tilted down; angles chosen with the FOV simulator (start: cam 20°, HC-SR04 0°, ToF#1 15°, ToF#2 65°) | No cane: floor hazards must be covered |
+| D14 | Sensor angles (start) | HC-SR04 level; ToF #1 15° down; camera 15–20° down; ToF #2 60–70° down | No cane → must cover head height and floor drop-offs |
+
+| D26 | Frame (supersedes D13) | Glasses-mounted sensor pod + neck unit worn high at the nape (Pi, battery chain, PAM8403, fan, mic, GPS, shutdown button, switch). Pod clips onto an existing pair of glasses/sunglasses or a printed frame (open question). Retainer strap behind the head from the headlamp band already on the list | User, 2026-11-30: keeps ~70 g on the head instead of ~330 g; matches "smart glasses"; camera at eye level. Headband CAD v1 (`cad/front_pod.py`, `cad/rear_module.py`) superseded but its holder/slot code is reused |
+| D27 | Sensor layout (supersedes D14, D24) | Along the brow bar: ToF left + ToF right at the hinges, level, tilted 10–12° outward (25° cones meet in the middle; ~1.2 m side guard at head level). HC-SR04 forward, 5–8° down (head/chest obstacles 0.5–3.5 m; beam's lower edge at ~23° meets the ground at ~3.8 m, past alert range). Camera forward, ~12° down (ground visible from ~2.4 m, head height still in view). Camera within ~20 mm of the bridge. Adjustable tilt slots kept | User + Claude, 2026-11-30. Head-level collisions are the most common hazard cane users can't detect (Manduchi & Kurniawan 2011). HC-SR04 pointed at the ground (33–39° for 2–2.5 m) was rejected: with no IMU, a ±5° head nod moves the reading ~0.4 m vs ~0.28 m for a 15 cm step, and smooth floors reflect the ping away (false drop-offs) |
+| D28 | Speakers (supersedes the placement in D19/D25) | One 20 mm 8 Ω 1 W speaker per temple arm in a printed open-ear pod, 1–2 cm in front of the ear canal; PAM8403 stays in the neck unit; 4 speaker wires added to the harness (now 12 sensor + 4 speaker + camera FFC) | Ears stay open for traffic sounds; loud enough at 2 cm; directional L/R alerts |
+| D29 | Parts | No new items beyond the existing shopping list (no IMU, no 2nd HC-SR04, no 1 m FFC). The 50 cm camera FFC must reach the neck unit: route bridge → temple → behind the ear → nape (~41 cm budget), so the neck unit sits high at the nape | User, 2026-11-30 |
+| D30 | Known limitation | Ground drop-offs / steps closer than ~2.4 m are not covered by any range sensor; the camera detects stairs (indoor) and potholes/speed breakers (outdoor) from ~2.4 m. "No cane" assumption dropped: SightWise is a secondary aid used with a white cane; state this in the report | Follows from D27 + D29 |
+
+## Not yet specified
+
+- Phase 2: form factor changed 2026-11-30 to glasses pod + neck unit (D26–D30). The wiring canvas's headband artboard is stale. No calipers: dimensions come from `cad/parts.py` (datasheets/listings). Open: existing glasses vs printed frame; head size.
+- Phase 2: caliper measurements of every part after purchase (list in companion doc); head circumference; final sensor angles.
+- Single print only (256 mm, PLA, STL): design with slotted holes, foam pads, generous clearance; no fit-test coupon.
+- Phase 5: Azure Speech account approved (used on laptop only to render clips).
+- Phase 6: script of the Urdu demo pages (Nastaliq or Naskh) — answered by probe 1.4 on real photos.
+- Phase 1.2 → 5.3: offline English voice (Kokoro vs Piper) — answered by the benchmark, not a question.
+- Phase 8: fog until the printed frame exists (cable routing details).
+
+## Always / Never
+
+- Always: measure before and after every change that claims a speed-up; keep the reflex layer running whatever else fails; every spoken string comes from the phrase catalog; every phase ends with a commit.
+- Never (before Dec 10): Urdu voice commands; VLMs; porting the detector to C++; training new detection models; handwriting OCR; a phone app; features not in this plan.
+
+## Progress
+
+| Phase | Status |
+| --- | --- |
+| 0 Setup and baseline | Not started |
+| 1 Risk probes | Not started |
+| 2 Frame CAD v1 + print | Waiting on parts purchase, measurements, form-factor choice |
+| 3 Perception core | Not started |
+| 4 sw-reflex (C++) | Not started |
+| 5 Voice tiers | Not started |
+| 6 Reading + currency | Not started |
+| 7 Commands + integration | Not started |
+| 8 Hardware + assembly | Not started |
+| 9 System testing | Not started |
+| 10 Report + cross-check | Not started |
+| 11 Freeze, rehearse, next | Not started |
