@@ -1,43 +1,48 @@
 # Baseline latency (current code, before v3 changes)
 
-- Date: 2026-11-30 17:18
+- Date: 2026-11-30 17:41
 - Host: SightWise · Python 3.13.5
-- Loop length per mode: 60 s · throttled at end: throttled=0x50000
+- Loop length per mode: 60 s · throttled at end: throttled=0x0
 - Inherited numbers for comparison (test images, not the camera): indoor 416 NCNN 182 ms, outdoor 512 NCNN 257 ms end-to-end.
 
 ## indoor
 
-- Model: `models/indoor/exports/indoor_v2a_416_fp16_ncnn_model` · load + warm-up 11.2 s
+- Model: `models/indoor/exports/indoor_v2a_416_fp16_ncnn_model` · load + warm-up 7.9 s
 - Camera frame: (2592, 4608, 3) · missed frames: 0
-- Throughput: 1.82 frames/s (from p50 frame time)
-- RSS after loop: 559 MB · SoC 48.2 → 50.6 °C
+- Throughput: 3.17 frames/s (from p50 frame time)
+- RSS after loop: 562 MB · SoC 50.6 → 59.9 °C
 - Last summary: "I cannot see any objects clearly."
 
 | stage | n | p50 ms | p95 ms | max ms |
 |---|---|---|---|---|
-| capture | 114 | 228.0 | 230.8 | 231.6 |
-| detect | 114 | 321.3 | 330.7 | 355.0 |
-| describe | 114 | 0.0 | 0.0 | 0.0 |
-| frame | 114 | 548.6 | 557.0 | 570.4 |
+| capture | 189 | 119.9 | 127.3 | 134.2 |
+| detect | 189 | 196.2 | 209.9 | 295.4 |
+| describe | 189 | 0.0 | 0.0 | 0.0 |
+| frame | 189 | 315.5 | 333.5 | 417.2 |
 
 ## outdoor
 
-- Model: `models/outdoor/exports/outdoor_512_fp32_ncnn_model` · load + warm-up 4.0 s
+- Model: `models/outdoor/exports/outdoor_512_fp32_ncnn_model` · load + warm-up 2.4 s
 - Camera frame: (2592, 4608, 3) · missed frames: 0
-- Throughput: 1.47 frames/s (from p50 frame time)
-- RSS after loop: 565 MB · SoC 51.1 → 54.0 °C
-- Last summary: "I can see pothole on left, close."
+- Throughput: 2.41 frames/s (from p50 frame time)
+- RSS after loop: 566 MB · SoC 58.9 → 62.8 °C
+- Last summary: "I cannot see any objects clearly."
 
 | stage | n | p50 ms | p95 ms | max ms |
 |---|---|---|---|---|
-| capture | 90 | 227.2 | 229.7 | 240.7 |
-| detect | 90 | 452.0 | 461.5 | 465.1 |
-| describe | 90 | 0.0 | 0.0 | 0.0 |
-| frame | 90 | 678.7 | 689.8 | 693.6 |
+| capture | 145 | 115.9 | 118.2 | 120.6 |
+| detect | 145 | 299.4 | 306.1 | 321.6 |
+| describe | 145 | 0.0 | 0.0 | 0.0 |
+| frame | 145 | 415.6 | 423.1 | 437.4 |
 
 ## Audio
 
 | stage | n | p50 ms | p95 ms | max ms |
 |---|---|---|---|---|
-| tts_first_audio (espeak-ng) | 10 | 19.5 | 247.0 | 247.0 |
-| aplay_50ms_clip | 10 | 139.6 | 168.6 | 168.6 |
+| tts_first_audio (espeak-ng) | 10 | 19.8 | 197.3 | 197.3 |
+| aplay_50ms_clip | 10 | 138.0 | 140.5 | 140.5 |
+
+> **Power note:** this run is on a 5 V / 3 A wall adapter, `throttled=0x0` before and after. The earlier run on the
+> laptop's USB-A port (under-voltage + throttling, `0x50000`) is kept in `baseline_laptop_usb.md`: every stage was
+> ~1.4-1.9x slower there, so a weak supply alone nearly halves the frame rate. The battery chain (XL4015 at 5.1 V)
+> must be checked with `vcgencmd get_throttled` under full load in Phase 8.
