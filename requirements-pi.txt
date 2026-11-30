@@ -1,0 +1,23 @@
+# Packages SightWise imports, pinned to what the Pi runs (pip freeze, 2026-11-30).
+# The Pi venv uses --system-site-packages: picamera2, numpy, torch and libcamera come from
+# Raspberry Pi OS (apt); the rest from pip. Install on a fresh Pi with:
+#   python3 -m venv --system-site-packages venv && venv/bin/pip install -r requirements-pi.txt
+# System packages needed too: tesseract-ocr (+ tesseract-ocr-urd for Urdu), espeak-ng, alsa-utils.
+Adafruit-Blinka==9.2.0
+adafruit-circuitpython-vl53l0x==3.6.19
+ncnn==1.0.20260526
+networkx==3.2.1
+numpy==2.2.4
+onnxruntime==1.30.0
+opencv-python==5.0.0.93
+osmium==4.3.1
+osmnx==2.1.1
+picamera2==0.3.37      # apt: python3-picamera2
+pynmea2==1.19.0
+pyserial==3.5
+pytesseract==0.3.13
+pyzmq==26.4.0
+shapely==2.2.0
+torch==2.6.0           # apt build on the Pi reports 2.6.0+debian
+ultralytics==8.4.172
+vosk==0.3.45
