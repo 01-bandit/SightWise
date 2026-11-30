@@ -1,3 +1,11 @@
+# SightWise v3 — wire lengths
+
+> **Current frame: clip-on bar (D39), numbers from `cad/checks_v3.py wiring` (2026-11-30 19:30).**
+> Camera FFC 437 mm of 500 (slack 63 mm, need 60: neck unit top edge at the hairline) · HC-SR04 313 mm (cut 40 cm) ·
+> ToF R 423 mm (cut 50 cm) · ToF L 327 mm (cut 40 cm) · right speaker 344 mm (cut 40 cm, runs down with the FFC and
+> round the neck unit to the +X hole) · left speaker 187 mm (cut 25 cm). The FFC leaves the bar's right end, runs beside
+> the head, over and behind the right ear, down to the neck unit. The v2 table below is kept for reference.
+
 # SightWise v3 — wire lengths (CAD v2: glasses + neck unit, D26/D32)
 
 Computed by `cad/checks_v2.py wiring` from the CAD coordinates and the medium head model

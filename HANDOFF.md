@@ -1,4 +1,4 @@
-# SightWise v3 — handoff (2026-11-30 18:45 PKT) — for Claude Code on the laptop
+# SightWise v3 — handoff (2026-11-30 19:30 PKT) — for Claude Code on the laptop
 
 Read this first, then `CLAUDE.md` (working rules, commands) and `plans/pending/sightwise-v3-demo.md`
 (plan, **Re-plan (2026-11-30)** table, decisions D1–D38).
@@ -8,6 +8,12 @@ Copies of this file: repo `HANDOFF.md` and claude.ai Project doc `claude/iterati
 ## Goal and dates
 - Proactive SightWise: hazards announced automatically while walking (beeps from range sensors, short phrases from the camera); "what's in front", reading (English + Urdu) and currency on request.
 - Report due **Dec 6** (user's template still not received: needed by Dec 4). Demo **Dec 10**, freeze **Dec 8**. Day-by-day plan: the Re-plan table in the plan.
+
+## Latest (19:30): frame is now a clip-on bar (D39–D41)
+- The user rejected the v2 full frame (cluttered, uncomfortable; he wears prescription glasses). **v3 = slim sensor bar that clamps onto his own glasses' top rim** (`cad/clipbar.py`, `cad/checks_v3.py`: all 8 checks pass, `--prove` 11/11). ToF sensors in pods on the glasses' arms behind the hinges; speakers in pods on the arms. Renders `cad/exports/v3_*.png`.
+- Waiting on: the marking inside his glasses' arm (e.g. 52□18-140) + 3 photos with a card for scale, then his OK to print.
+- **The Pi went offline at ~18:33 during `tools/probes/camera_modes.py`** (no ping). Ask him to check power/cable, then re-run the probe.
+- v2 (`glasses.py`, `checks_v2.py`) stays in the repo for reference; D32's frame is superseded.
 
 ## Decisions taken on 2026-11-30 (D31–D38 in the plan)
 - **D31 C++:** sw-reflex in C++ = VL53L0X x2 driver (i2c-dev), HC-SR04 (libgpiod), arbiter, ALSA audio, ZMQ. Camera + YOLO stay Python for the demo; C++ NCNN detector is post-demo.
@@ -27,13 +33,13 @@ Copies of this file: repo `HANDOFF.md` and claude.ai Project doc `claude/iterati
 - Parts NOT bought yet. Report template not received.
 
 ## Open questions for the user
-1. Review the v2 renders: OK to print? (frame 162 mm wide incl. hinge forks; 116 g on the head with the band).
+1. Glasses arm marking + photos (for the clip), then OK to print the v3 clip-on bar.
 2. Parts purchase date (blocks Phase 8 assembly from Dec 3).
 3. Report template (needed by Dec 4).
 4. Optional hedge: a 1 m camera FFC (~Rs 300-500) would remove the tightest constraint (D36). D29 says no new parts, so only if he agrees.
 
 ## Next action (in order, each with the user's go-ahead)
-1. User reviews renders → slice `cad/exports/v2_plate_all_parts.stl` in PrusaSlicer (PLA, 0.2 mm, 2-3 walls, 10-15 % infill, no supports needed) → print.
+1. User approves v3 → slice `cad/exports/v3_plate_all_parts.stl` in PrusaSlicer (PLA, 0.2 mm, 2-3 walls, 10-15 % infill, no supports needed) → print.
 2. Phase 1 probes on the Pi (camera modes, TTS bench, RAM, Urdu OCR) and Phase 3.1-3.2 (720p stream + still, class map).
 3. sw-reflex C++ (Phase 4, D31).
 4. Then the Re-plan table day by day.

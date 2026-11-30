@@ -1,7 +1,7 @@
 # SightWise v3 — proactive glasses for the Dec 10 final demo
 
 Owner: Muhammad Hammad ur Rehman (sole developer this iteration)
-Status: v4 (2026-11-30 18:45 PKT). Phase 0 done; CAD v2 (printed glasses frame + neck unit) designed and digitally validated, waiting for the user's review before the single print. Re-planned against Dec 6 / Dec 8 / Dec 10 (see "Re-plan (2026-11-30)"). Parts still to buy.
+Status: v5 (2026-11-30 19:30 PKT). Frame changed to a clip-on sensor bar for the user's own glasses (D39-D41), designed and validated; waiting on the user's glasses size marking/photos and review before printing. Earlier status v4 (18:45): Phase 0 done; CAD v2 (printed glasses frame + neck unit) designed and digitally validated, waiting for the user's review before the single print. Re-planned against Dec 6 / Dec 8 / Dec 10 (see "Re-plan (2026-11-30)"). Parts still to buy.
 Created: 2026-11-24 · Demo: 2026-12-10 (final, no changes after)
 Companion doc (architecture + learning path): https://claude.ai/artifact/JmGnnTVAxU3WgegN3GnYwt
 
@@ -357,6 +357,10 @@ Verified when: the report is submitted on Dec 6 with measured results, and an in
 | D37 | Single print, validated digitally | `cad/checks_v2.py`: collisions over every tilt/splay, head fit on 3 heads, FOV rays, wiring lengths, printability (watertight, overhang > 45° unless bridge ≤ 20 mm or hole/slot ≤ 3.5 mm, walls ≥ 1.0 mm, bed contact), one-plate packing, tolerances, mass. `--prove` feeds each a broken design (13 cases) and all are caught. All 12 parts fit one 256 mm plate (used to y = 199 mm) | One print attempt, no test coupon |
 | D38 | Mass on the head | ~116 g (79 g printed at an assumed 55 % fill + 36 g parts), centre of mass 7 mm in front of the eyes, so without the band almost all of it sits on the nose. The elastic band and brow foam carry it like a headlamp. Print with 2-3 walls and 10-15 % infill to save ~20 g | Honest limitation for the report; comfort to be checked on Dec 3 |
 
+| D39 | Frame (supersedes D32) | **Clip-on sensor bar on the user's own prescription glasses**: bar 96 x 36 mm (112 mm incl. band loops, +2 mm cover), HC-SR04 over the nose + camera beside it in tilting holders (camera range now 0-25°), 2 screw-on U clamps that grip the top rim over each lens (14 mm channel, foam + M3x20 jaw screw: rims 2-8 mm thick, ≤ 10 mm tall), elastic band through the bar's end loops + brow foam carry the weight. ~76 g added (v2: 116 g). `cad/clipbar.py`, checks `cad/checks_v3.py` (all pass, `--prove` 11/11) | User, 2026-11-30: the full frame "looks cluttered and uncomfortable", he wears glasses; parts list frozen |
+| D40 | ToF placement (supersedes D33's pockets) | ToF L/R in small pods clamped onto the glasses' temple arms just behind the hinges; pocket turned 20° out on the arm because the arms splay ~6-15° inward-facing at the front → 5-14° outward on the head (checked on 5 head/frame cases) | Keeps the bar narrow; "at the hinges" as in D27 |
+| D41 | Speakers (updates D28) | Speaker pods clamp onto the glasses' arms (1.2 mm inner wall), cup on the outer side looking at the head, slid to ~22 mm in front of the ear canal (25-27 mm from it). Assumes the arms hang ~2.5 mm off the skin in front of the ear | No temples of our own any more |
+
 ## Not yet specified
 
 - Phase 2: answered 2026-11-30: printed frame (D32), 1.70 m user (D33), soldered harness (D34). The wiring canvas's headband artboard is stale. No calipers or tape: part dimensions from `cad/parts.py`, head sizes from `cad/anthro.py`. Open: user's review of the v2 renders before printing.
@@ -378,7 +382,7 @@ Verified when: the report is submitted on Dec 6 with measured results, and an in
 | --- | --- |
 | 0 Setup and baseline | Done 2026-11-30 (git, deploy, baseline 316/416 ms on 5 V/3 A, requirements-pi.txt) |
 | 1 Risk probes | Not started |
-| 2 Frame CAD v2 + print | CAD v2 done + validated 2026-11-30; waiting on user review, parts, print |
+| 2 Frame CAD + print | v2 full frame rejected by the user; v3 clip-on bar done + validated 2026-11-30; waiting on glasses marking/photos, review, print |
 | 3 Perception core | Not started |
 | 4 sw-reflex (C++) | Not started |
 | 5 Voice tiers | Not started |

@@ -85,3 +85,32 @@ def fov_side():
 if __name__ == "__main__":
     for f in (glasses, plate, neck, fov_side):
         f()
+
+
+def clipbar(fr_index=1):
+    import anthro, clipbar as cb
+    fr = cb.FRAMES[fr_index]
+    asm = cb.assembly(fr)
+    col = {"bar": (0.20, 0.22, 0.25), "cover": (0.28, 0.30, 0.34)}
+    parts = [(s, col.get(n, (0.45, 0.47, 0.52) if n.startswith(("clamp", "tofpod", "spkpod", "cradle")) else GREEN))
+             for n, s in asm.items()]
+    glasses = (cb.glasses_solid(fr), (0.55, 0.35, 0.25))
+    r.sheet(parts + [glasses], [(10, 115, "front-left"), (5, 90, "front"), (20, 40, "front-right"), (0, 0, "side")],
+            OUT / "v3_clipbar_views.png", f"Clip-on sensor bar on the user's glasses ({fr.name}, brown)")
+    head = anthro.head_solid(anthro.MEDIUM)
+    r.sheet([(head, SKIN), glasses] + parts, [(10, 120, "front-left"), (0, 0, "side"), (90, -90, "top")],
+            OUT / "v3_clipbar_on_head.png", "On the medium head model")
+
+
+def clipbar_closeup():
+    import clipbar as cb, glasses as g
+    fr = cb.FRAMES[1]
+    asm = cb.assembly(fr)
+    dark, grey = (0.20, 0.22, 0.25), (0.45, 0.47, 0.52)
+    bar = [(asm["bar"], dark), (asm["cover"], (0.28, 0.30, 0.34)), (asm["clamp_L"], grey), (asm["clamp_R"], grey)]
+    bar += [(asm[k], GREEN) for k in ("sensor_hcsr04", "sensor_camera")] + [(asm[k], grey) for k in ("cradle_hcsr04", "cradle_camera")]
+    r.sheet(bar, [(8, 90, "front"), (28, 115, "front-left, from above"), (-30, 100, "from below: the two rim clamps")],
+            OUT / "v3_bar_closeup.png", "Sensor bar 112 x 38 mm incl. band loops (dark = bar + cover, grey = holders/clamps)")
+    pods = cb.tof_pod_local()[0].translate((-25, 0, 0)), cb.speaker_pod_local()[0].translate((25, 0, 0))
+    r.sheet([(pods[0], grey), (pods[1], grey)], [(20, 60, "ToF pod (left) and speaker pod (right)"), (20, -120, "from the head side")],
+            OUT / "v3_pods.png", "Temple-arm pods: slot for the arm + M3 set screw + foam")
