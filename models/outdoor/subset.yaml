@@ -1,0 +1,23 @@
+path: C:\Users\hamma\Desktop\FYP\Sightwise\quantization\results\outdoor
+train: C:\Users\hamma\Desktop\FYP\Sightwise\datasets\outdoor_data\train\images
+val: C:\Users\hamma\Desktop\FYP\Sightwise\quantization\results\outdoor\val_subset.txt
+nc: 18
+names:
+  0: Car
+  1: Poles
+  2: Speed Breaker
+  3: Traffic Lights
+  4: bench
+  5: bicycle
+  6: bus
+  7: car
+  8: door
+  9: fence
+  10: motorcycle
+  11: person
+  12: pothole
+  13: speed_breaker
+  14: trash_bin
+  15: tree
+  16: truck
+  17: zebra_crossing

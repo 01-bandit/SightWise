@@ -1,0 +1,31 @@
+# --- Python build/run leftovers ---
+__pycache__/
+*.pyc
+venv/
+.venv/
+.pytest_cache/
+
+# --- Map data: big, and rebuilt from OpenStreetMap on demand ---
+*.osm.pbf
+*.graphml
+*.pkl
+data/*.db
+cache/
+
+# --- Model weights and evaluation images ---
+# They stay on disk and deploy.sh still copies them to the Pi;
+# git only tracks the small metadata next to them (yaml, json, md, txt).
+models/**/exports/
+models/**/pi_images/
+models/currency/*.pt
+models/vosk-model-*/
+runs/
+
+# --- CAD exports are regenerated from cad/*.py ---
+cad/exports/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store

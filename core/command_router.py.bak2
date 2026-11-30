@@ -1,0 +1,313 @@
+import re
+
+
+class CommandRouter:
+    """
+    Routes typed user commands to the correct SightWise module.
+
+    Current development version:
+        User types command
+        System processes command
+        Response is printed
+
+    Later:
+        Typed command -> Vosk STT
+        Printed response -> TTS + speaker
+    """
+
+    def __init__(
+        self,
+        vision_manager,
+        camera,
+        outdoor_detector,
+        indoor_detector,
+        currency_detector,
+        ocr_reader
+    ):
+        self.vision = vision_manager
+        self.camera = camera
+        self.outdoor_detector = outdoor_detector
+        self.indoor_detector = indoor_detector
+        self.currency_detector = currency_detector
+        self.ocr_reader = ocr_reader
+
+    def route(self, command):
+        """
+        Process one user command.
+
+        Returns:
+            Response string
+        """
+
+        if not command:
+            return "I did not hear a command."
+
+        command = command.lower().strip()
+
+        print(f"\n[COMMAND] {command}")
+
+        # ==========================================
+        # 1. LOCATION MODE SWITCHING
+        # ==========================================
+
+        if self.is_outdoor_command(command):
+            return self.handle_outdoor_mode()
+
+        if self.is_indoor_command(command):
+            return self.handle_indoor_mode()
+
+        # ==========================================
+        # 2. CURRENCY
+        # ==========================================
+
+        if self.is_currency_command(command):
+            return self.handle_currency()
+
+        # ==========================================
+        # 3. OCR
+        # ==========================================
+
+        if self.is_ocr_command(command):
+            return self.handle_ocr()
+
+        # ==========================================
+        # 4. OBJECT DETECTION
+        # ==========================================
+
+        if self.is_scan_command(command):
+            return self.handle_scan()
+
+        # ==========================================
+        # 5. UNKNOWN COMMAND
+        # ==========================================
+
+        return (
+            "I do not understand that command. "
+            "Please say outside, inside, scan, "
+            "read text, or identify currency."
+        )
+
+    # ==================================================
+    # COMMAND MATCHING
+    # ==================================================
+
+    def can_handle(self, command):
+        """True if this is a mode, currency, OCR or scan command."""
+        command = command.lower().strip()
+        return (
+            self.is_outdoor_command(command)
+            or self.is_indoor_command(command)
+            or self.is_currency_command(command)
+            or self.is_ocr_command(command)
+            or self.is_scan_command(command)
+        )
+
+    @staticmethod
+    def _has_phrase(command, phrases):
+        """Whole-word match, so 'read' does not match 'ready'."""
+        return any(
+            re.search(r"\b" + re.escape(phrase) + r"\b", command)
+            for phrase in phrases
+        )
+
+    def is_outdoor_command(self, command):
+        commands = [
+            "i am outside",
+            "i'm outside",
+            "outside",
+            "go outside",
+            "switch to outdoor",
+            "outdoor mode",
+            "outdoor",
+            "yes i am outside"
+        ]
+
+        return command in commands
+
+    def is_indoor_command(self, command):
+        commands = [
+            "i am inside",
+            "i'm inside",
+            "inside",
+            "go inside",
+            "switch to indoor",
+            "indoor mode",
+            "indoor",
+            "yes i am inside"
+        ]
+
+        return command in commands
+
+    def is_currency_command(self, command):
+        phrases = [
+            "currency",
+            "currency note",
+            "identify currency",
+            "identify the currency",
+            "identify note",
+            "identify the currency note",
+            "what currency",
+            "what note",
+            "tell me what currency note this is",
+            "tell me what note this is"
+        ]
+
+        return self._has_phrase(command, phrases)
+
+    def is_ocr_command(self, command):
+        phrases = [
+            "read text",
+            "read the text",
+            "read this",
+            "scan text",
+            "read",
+            "ocr",
+            "what does this say",
+            "what is written"
+        ]
+
+        return self._has_phrase(command, phrases)
+
+    def is_scan_command(self, command):
+        phrases = [
+            "scan",
+            "scan what is in front of me",
+            "what is in front of me",
+            "what do you see",
+            "describe what you see",
+            "detect objects",
+            "what is in front",
+            "what is ahead",
+            "what is around me",
+            "what is in here",
+            "describe around",
+            "describe my surroundings",
+            "tell me what you see",
+            "scan surroundings",
+            "object detection"
+        ]
+
+        return self._has_phrase(command, phrases)
+
+    # ==================================================
+    # MODE HANDLERS
+    # ==================================================
+
+    def handle_outdoor_mode(self):
+        print("[ROUTER] Switching to outdoor mode...")
+
+        if not self.vision.set_location_mode("outdoor"):
+            return "I could not switch to outdoor mode."
+
+        model = self.vision.load_detection_model()
+
+        if model is None:
+            return "I could not load the outdoor detection model."
+
+        return "Outdoor mode activated."
+
+    def handle_indoor_mode(self):
+        print("[ROUTER] Switching to indoor mode...")
+
+        if not self.vision.set_location_mode("indoor"):
+            return "I could not switch to indoor mode."
+
+        model = self.vision.load_detection_model()
+
+        if model is None:
+            return "I could not load the indoor detection model."
+
+        return "Indoor mode activated."
+
+    # ==================================================
+    # VISION HANDLERS
+    # ==================================================
+
+    def handle_scan(self):
+        print("[ROUTER] Processing scan request...")
+
+        location_mode = self.vision.get_location_mode()
+
+        if location_mode is None:
+            return (
+                "Please tell me whether you are "
+                "inside or outside first."
+            )
+
+        # Make sure the correct detection model is loaded.
+        model = self.vision.load_detection_model()
+
+        if model is None:
+            return "I could not load the detection model."
+
+        # Capture ONLY the current frame.
+        print("[ROUTER] Capturing current camera frame...")
+        frame = self.camera.get_frame()
+
+        if frame is None:
+            return "I could not capture an image from the camera."
+
+        print(f"[ROUTER] Location mode: {location_mode}")
+
+        if location_mode == "outdoor":
+
+            descriptions = (
+                self.outdoor_detector.detect_and_describe(
+                    frame,
+                    model
+                )
+            )
+
+            response = self.outdoor_detector.get_summary(
+                descriptions
+            )
+
+        else:
+
+            descriptions = (
+                self.indoor_detector.detect_and_describe(
+                    frame,
+                    model
+                )
+            )
+
+            response = self.indoor_detector.get_summary(
+                descriptions
+            )
+
+        return response
+
+    def handle_currency(self):
+        print("[ROUTER] Processing currency request...")
+
+        model = self.vision.load_currency_model()
+
+        if model is None:
+            return "I could not load the currency model."
+
+        print("[ROUTER] Capturing current camera frame...")
+        frame = self.camera.get_frame()
+
+        if frame is None:
+            return "I could not capture an image from the camera."
+
+        return self.currency_detector.detect_and_describe(
+            frame,
+            model
+        )
+
+    def handle_ocr(self):
+        print("[ROUTER] Processing OCR request...")
+
+        if not self.vision.prepare_ocr():
+            return "I could not prepare the OCR system."
+
+        print("[ROUTER] Capturing current camera frame...")
+        frame = self.camera.get_frame()
+
+        if frame is None:
+            return "I could not capture an image from the camera."
+
+        text = self.ocr_reader.read(frame)
+
+        return self.ocr_reader.get_response(text)

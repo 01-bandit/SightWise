@@ -1,0 +1,32 @@
+path: C:\Users\hamma\Desktop\FYP\Sightwise\quantization\results\indoor_v2a
+train: C:\Users\hamma\Desktop\FYP\Sightwise\datasets\indoor_v2\images\train
+val: C:\Users\hamma\Desktop\FYP\Sightwise\quantization\results\indoor_v2a\val_subset.txt
+nc: 27
+names:
+  0: person
+  1: door
+  2: window
+  3: stairs
+  4: chair
+  5: table
+  6: stool
+  7: medicine_box
+  8: medicine_strip
+  9: cupboard
+  10: wardrobe
+  11: light_switch
+  12: bottle
+  13: travel_bag
+  14: refrigerator
+  15: knife
+  16: remote_control
+  17: sofa
+  18: bed
+  19: toilet
+  20: wash_basin
+  21: power_socket
+  22: smartphone
+  23: laptop
+  24: water_dispenser
+  25: school_bag
+  26: charging_adapter
