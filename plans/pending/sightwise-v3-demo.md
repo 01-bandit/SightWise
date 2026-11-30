@@ -1,7 +1,7 @@
 # SightWise v3 — proactive glasses for the Dec 10 final demo
 
 Owner: Muhammad Hammad ur Rehman (sole developer this iteration)
-Status: v3 (2026-11-25 19:00). Gate answered; waiting on parts purchase + form-factor choice before CAD and Phase 0.
+Status: v4 (2026-11-30 18:45 PKT). Phase 0 done; CAD v2 (printed glasses frame + neck unit) designed and digitally validated, waiting for the user's review before the single print. Re-planned against Dec 6 / Dec 8 / Dec 10 (see "Re-plan (2026-11-30)"). Parts still to buy.
 Created: 2026-11-24 · Demo: 2026-12-10 (final, no changes after)
 Companion doc (architecture + learning path): https://claude.ai/artifact/JmGnnTVAxU3WgegN3GnYwt
 
@@ -31,6 +31,29 @@ Each phase runs the same five stages:
 3. **Test:** unit tests on Fedora (`pytest`), hardware/latency scripts on the Pi (you run, paste output).
 4. **Cross-check:** an independent review of the phase's diff plus checking results against the success criteria.
 5. **Next:** update the Progress table, commit, tag if it's a checkpoint.
+
+## Re-plan (2026-11-30): what is left, against the real dates
+
+Today is Mon Nov 30. Report Dec 6 (template not received yet), freeze Dec 8, demo Dec 10. Every dated
+phase below this section is older than this table; this table wins.
+
+| Day | Work (owner) | Done when |
+|---|---|---|
+| Mon Nov 30 | Phase 0 (done). CAD v2 + validation (done). | Baseline committed; `checks_v2.py` all pass and `--prove` catches 13/13 |
+| Tue Dec 1 | **You:** review renders, buy parts (nothing below can be assembled without them), start the single print (~1 plate). **Me:** Phase 1 probes on the Pi (camera modes, TTS bench, RAM, Urdu OCR); Phase 3.1-3.2 (720p stream + still, merged class map) | Probe table in `docs/probes.md`; capture < 20 ms/frame |
+| Wed Dec 2 | **Me:** sw-reflex in C++ (D31): VL53L0X driver on i2c-dev, HC-SR04 on libgpiod, arbiter + ALSA audio, ZMQ. Phase 3.3-3.4 tracker + hazard scorer | `sw-reflex --sensors-only` reads the ToF on the bench; beep p95 < 100 ms |
+| Thu Dec 3 | **You:** assemble frame + harness (soldered), battery chain at 5.1 V. **Me:** Phase 5 phrase catalog + offline clips (Piper/Kokoro, no cloud), Phase 6 reading/currency on the still, Phase 7 router + two services | All sensors read from inside the printed frame on battery; commands work while alerts fire |
+| Fri Dec 4 | Phase 9: latency suite, 3 indoor walk runs + 1 outdoor, 30-60 min endurance | `docs/results.md` with every success-criterion number (data freeze for the report) |
+| Sat Dec 5 | Phase 10: report draft on your template (needs the template by Dec 4), independent code review | Draft sent to you |
+| Sun Dec 6 | Report final + submit | Submitted |
+| Mon Dec 7 | Fixes from walk tests and review; rehearsal 1 | |
+| Tue Dec 8 | **Freeze**: tag `demo-final`, services enabled at boot | `git tag demo-final` |
+| Wed Dec 9 | Rehearsal 2, backup demo video | Video saved |
+| Thu Dec 10 | Demo | |
+
+Cut to fit the dates: cloud TTS tier (D10 tier 2) dropped entirely; Urdu reading kept only if probe 1.4 passes;
+navigation only made non-blocking (no new features); tracker = IoU + Kalman, no re-ID; C++ detector (D16) stays
+post-demo unless Dec 7 is free. The biggest schedule risk is the parts purchase, then the single print.
 
 ---
 
@@ -325,9 +348,18 @@ Verified when: the report is submitted on Dec 6 with measured results, and an in
 | D29 | Parts | No new items beyond the existing shopping list (no IMU, no 2nd HC-SR04, no 1 m FFC). The 50 cm camera FFC must reach the neck unit: route bridge → temple → behind the ear → nape (~41 cm budget), so the neck unit sits high at the nape | User, 2026-11-30 |
 | D30 | Known limitation | Ground drop-offs / steps closer than ~2.4 m are not covered by any range sensor; the camera detects stairs (indoor) and potholes/speed breakers (outdoor) from ~2.4 m. "No cane" assumption dropped: SightWise is a secondary aid used with a white cane; state this in the report | Follows from D27 + D29 |
 
+| D31 | C++ scope (supersedes D6, D7) | C++ wherever it saves pipeline time: **sw-reflex = VL53L0X x2 (own driver on i2c-dev, XSHUT readdressing), HC-SR04 (libgpiod edge timestamps), arbiter, ALSA audio, ZeroMQ**. Camera capture + YOLO stay Python for the demo (picamera2 + Ultralytics NCNN); a C++ NCNN detector is the first post-demo item | User, 2026-11-30. Baseline: with the 12 MP capture gone, Python overhead is ~18-25 ms of a ~200 ms frame, while sensors + audio are on the latency-critical beep path (target p95 < 100 ms), where Python's GIL and aplay start-up (138 ms p50) hurt most |
+| D32 | Frame (resolves D26's open question) | **Full printed frame**, sports-glasses style: brow bar (162 x 46 x 26 mm) with the sensors, straight temples that splay -4…+16° on an M3 pivot + lock slot, headlamp elastic band through the temple tips, 3 swappable nose saddles (S/M/L) printed together, speaker pods that slide ±13 mm along the temples, foam brow pad. No calipers/tape: designed for an average adult and adjustable over a small-medium-large range (ANSUR II, Dodgson 2004, Pheasant; sources in `cad/anthro.py`), checked on 3 head models | User asked for a full frame and has no measuring tools. Adjustability + one-print validation replaces measurements |
+| D33 | Sensor angles for a 1.70 m user (supersedes the angles in D27) | Eye height 0.932 x 1700 = 1584 mm, sensor row ~1604 mm. **Camera 13° down** (ground from 2.42 m, slot 0-30°), **HC-SR04 7° down** (beam's lower edge reaches the ground at 3.97 m, past the 3.5 m alert range; slot -10…+25°), **ToF level, 11° outward, fixed pockets** (25° cone, ≤ 1.2 m: ±5° of pitch moves the beam ≤ 10 cm; foam shims if needed) | Recomputed from the user's height; fixed ToF pockets save ~20 mm of width |
+| D34 | Pod wiring | Soldered 26-28 AWG, 16 wires (12 sensor + 4 speaker; right speaker routed across the duct) to ONE 16-pin connector at the neck unit; camera FFC separate. Lengths in `docs/wiring_lengths.md` | User, 2026-11-30 |
+| D35 | Camera position | Camera sits 28 mm right of the nose bridge (the HC-SR04 needs the 51 mm bay over the nose); left/right in phrases is computed from the camera, the 1.6° offset at 1 m is negligible | Width budget of a ~150 mm frame |
+| D36 | Camera FFC route + neck unit | FFC along the INSIDE of the right temple, leaves above the ear, enters the neck unit through an outer-wall slot straight in front of the CSI connector (no internal fold). Path 435 mm of 500, slack 65 mm (60 needed for head turning) → **the neck unit is worn with its top edge at the nape hairline, at most 10 mm lower**. Neck unit = v1 rear module without saddle/band, hung on a cord | `checks_v2.py wiring`; the first route (via the right wall) left only 39 mm of slack |
+| D37 | Single print, validated digitally | `cad/checks_v2.py`: collisions over every tilt/splay, head fit on 3 heads, FOV rays, wiring lengths, printability (watertight, overhang > 45° unless bridge ≤ 20 mm or hole/slot ≤ 3.5 mm, walls ≥ 1.0 mm, bed contact), one-plate packing, tolerances, mass. `--prove` feeds each a broken design (13 cases) and all are caught. All 12 parts fit one 256 mm plate (used to y = 199 mm) | One print attempt, no test coupon |
+| D38 | Mass on the head | ~116 g (79 g printed at an assumed 55 % fill + 36 g parts), centre of mass 7 mm in front of the eyes, so without the band almost all of it sits on the nose. The elastic band and brow foam carry it like a headlamp. Print with 2-3 walls and 10-15 % infill to save ~20 g | Honest limitation for the report; comfort to be checked on Dec 3 |
+
 ## Not yet specified
 
-- Phase 2: form factor changed 2026-11-30 to glasses pod + neck unit (D26–D30). The wiring canvas's headband artboard is stale. No calipers: dimensions come from `cad/parts.py` (datasheets/listings). Open: existing glasses vs printed frame; head size.
+- Phase 2: answered 2026-11-30: printed frame (D32), 1.70 m user (D33), soldered harness (D34). The wiring canvas's headband artboard is stale. No calipers or tape: part dimensions from `cad/parts.py`, head sizes from `cad/anthro.py`. Open: user's review of the v2 renders before printing.
 - Phase 2: caliper measurements of every part after purchase (list in companion doc); head circumference; final sensor angles.
 - Single print only (256 mm, PLA, STL): design with slotted holes, foam pads, generous clearance; no fit-test coupon.
 - Phase 5: Azure Speech account approved (used on laptop only to render clips).
@@ -344,9 +376,9 @@ Verified when: the report is submitted on Dec 6 with measured results, and an in
 
 | Phase | Status |
 | --- | --- |
-| 0 Setup and baseline | Not started |
+| 0 Setup and baseline | Done 2026-11-30 (git, deploy, baseline 316/416 ms on 5 V/3 A, requirements-pi.txt) |
 | 1 Risk probes | Not started |
-| 2 Frame CAD v1 + print | Waiting on parts purchase, measurements, form-factor choice |
+| 2 Frame CAD v2 + print | CAD v2 done + validated 2026-11-30; waiting on user review, parts, print |
 | 3 Perception core | Not started |
 | 4 sw-reflex (C++) | Not started |
 | 5 Voice tiers | Not started |

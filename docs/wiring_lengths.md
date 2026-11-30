@@ -1,29 +1,34 @@
-# SightWise v3 — wire lengths (from CAD v1)
+# SightWise v3 — wire lengths (CAD v2: glasses + neck unit, D26/D32)
 
-Basis: head circumference 57 cm (adult average; measure yours with a tape just above the
-eyebrows and tell me — every number below scales with it), front pod 71 mm wide, rear
-module 99 mm wide. Path along the band = half the circumference minus half of each part.
-Every length includes ~15 % slack for strain relief. Cut long, trim at assembly.
+Computed by `cad/checks_v2.py wiring` from the CAD coordinates and the medium head model
+(`cad/anthro.py`), with the neck unit hanging on its cord so that its **top edge is at the nape
+hairline** (about 78 mm below eye level). "Cut" = path length + 15 % slack, rounded up to 5 cm.
+Re-run the check if any dimension changes; the numbers below are its output on 2026-11-30.
 
-| Run | From → to | Wires | Length to cut | Notes |
-|---|---|---|---|---|
-| Front↔rear harness | front pod left-wall exit → rear module +X wall Ø9 hole | 12 (3.3V, GND, SDA, SCL, XSHUT1, XSHUT2, INT1, INT2, 5V, GND, TRIG, ECHO) | **35 cm** | Band path ≈ 20 cm + 6 cm inside the pod + 8 cm inside the rear module. Braided sleeve, label both ends. |
-| Camera ribbon | camera (front pod) → Pi CSI connector | 15-pin 1.0 mm FFC | **50 cm** (as on the shopping list) | Needs ≈ 37 cm; fold the extra flat in the rear module, never crease it. |
-| Left speaker | PAM8403 L± (rear outer wall) → left ear pocket | 2 | **25 cm** | Exits the rear module's +X wall Ø5 hole. Twist the pair. |
-| Right speaker | PAM8403 R± → right ear pocket | 2 | **25 cm** | Exits the −X wall Ø5 hole. Never tie L− or R− to GND. |
-| Mic (I2S) | SPH0645 (outer wall, top) → Pi header | 6 | **8 cm** | Must stay under 10 cm. |
-| GPS | lid pocket → Pi header | 4 | **12 cm** | Through the lid's 10 × 6 slot; leave a loop so the lid can open. |
-| Pi power | XL4015 OUT → Pi USB-C | 2 | **10 cm**, thick (20–22 AWG) | Right-angle USB-C plug: the port points down into the power level. |
-| Audio | Pi 3.5 mm jack → PAM8403 in | 3 | **12 cm** | Right-angle 3.5 mm plug (already on the list). |
-| Battery chain | BMS P+ → fuse → INA219 → KCD1 → XL4015 IN | 22 AWG silicone | 4 × **8 cm** | All inside the rear module. |
-| Charger | charger OUT → BMS P+/P− | 2 | **8 cm** | |
-| Fan | XL4015 5V / transistor → fan | 2 | **10 cm** | |
-| Shutdown button | GPIO27 / pin 34 → button (+X wall, low) | 2 | **12 cm** | |
+| Run | Path | Wires | Path length | Cut | Notes |
+|---|---|---|---|---|---|
+| Camera FFC | camera → inside the bar behind the cradles → right hinge → **inside** face of the right temple → leaves the temple above the ear (92 mm behind the hinge) → behind the ear → over the top of the neck unit → outer-wall slot → Pi CSI | 15-pin 1.0 mm FFC | **435 mm** | 500 (the one on the list) | Slack 65 mm. Turning the head 60° left moves the right ear ~30 mm further from the nape and a 30° nod adds ~15 mm, so 60 mm is the minimum. **The neck unit may sit at most 10 mm lower than "top edge at the hairline"**, or the ribbon goes tight. One 45° fold behind the camera; no fold inside the neck unit. |
+| ToF R | pocket top → duct on top of the bar → left end → left temple → behind the left ear → neck unit +X hole | 6 of the 16 | 423 mm | **50 cm** | Shares 3.3 V, GND, SDA, SCL with ToF L (spliced in the duct). |
+| ToF L | pocket top → duct → left temple → nape | 6 of the 16 | 309 mm | **40 cm** | |
+| HC-SR04 | top-plate slot → duct → left temple → nape | 4 of the 16 (5 V, GND, TRIG, ECHO) | 346 mm | **40 cm** | ECHO divider stays in the neck unit (perfboard). |
+| Right speaker | pod → forward along the right temple → duct → left temple → nape | 2 of the 16 | 533 mm | **65 cm** | Goes the long way so all 16 wires use ONE connector: the glasses unplug with one plug + the FFC. Twist the pair. |
+| Left speaker | pod → left temple tip → nape | 2 of the 16 | 206 mm | **25 cm** | |
+| Inside the neck unit (unchanged from v1) | | | | | Mic 8 cm (keep < 10), GPS 12 cm, Pi power 10 cm (20-22 AWG), audio 12 cm, battery chain 4 × 8 cm, charger 8 cm, fan 10 cm, shutdown button 12 cm. |
 
-## Inside the front pod: solder, don't plug
-The tilting holders leave no room for straight Dupont plugs on the ToF boards: a header plus
-Dupont housing sticks out 24 mm behind the board, and at 15° or 65° it would hit the back plate
-or the shelf. Solder thin silicone wires (26–28 AWG) straight to the ToF and HC-SR04 pads,
-heat-shrink them, and put ONE 12-pin connector (Dupont or JST-XH) just outside the pod's left
-wall, so the pod still unplugs from the harness. Plugs on a moving head also work loose, so
-soldered joints are more reliable here anyway.
+## Harness build (soldered, D34)
+- 26-28 AWG silicone wire, soldered straight onto the ToF and HC-SR04 pads, heat-shrink on every joint.
+  The shared ToF lines (3.3 V, GND, SDA, SCL) are spliced inside the duct, so the bundle on the temple
+  is 12 sensor wires + 4 speaker wires = 16.
+- The 16 wires run in the duct, then along the left temple (3 zip-tie points), then free behind the ear
+  in braided sleeve or heat-shrink, into the neck unit's +X Ø9 hole. Two zip-tie slots beside the hole take
+  the pull, then a short pigtail ends in the **16-pin (2 x 8) connector** inside the neck unit.
+- Label both ends of every wire (masking tape + pen) before you close anything.
+
+## Camera FFC rules (why the route looks like this)
+- A flat ribbon can bend across its face (like a page turning) but **not** sideways in its own plane.
+  That is why it rides on its edge (16 mm tall) behind the cradles and on the temple's inner face: every
+  turn there is a "page turn". It must leave the temple *before* the ear bend for the same reason.
+- One gentle 45° fold behind the camera turns it from "coming down out of the camera" to "running along
+  the bar". Fold once, flatten with a finger, never crease it again.
+- It leaves the Pi's CSI connector straight outwards through the 16.8 x 2 mm slot in the neck unit's
+  outer wall (below the fan); two zip-tie holes beside the slot clamp it.
