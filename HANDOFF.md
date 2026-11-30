@@ -11,7 +11,8 @@ Copies of this file: repo `HANDOFF.md` and claude.ai Project doc `claude/iterati
 
 ## Latest (19:30): frame is now a clip-on bar (D39–D41)
 - The user rejected the v2 full frame (cluttered, uncomfortable; he wears prescription glasses). **v3 = slim sensor bar that clamps onto his own glasses' top rim** (`cad/clipbar.py`, `cad/checks_v3.py`: all 8 checks pass, `--prove` 11/11). ToF sensors in pods on the glasses' arms behind the hinges; speakers in pods on the arms. Renders `cad/exports/v3_*.png`.
-- Waiting on: the marking inside his glasses' arm (e.g. 52□18-140) + 3 photos with a card for scale, then his OK to print.
+- His glasses (from his photos, 2026-11-30): thin black metal full rim, lens ~48 x 36, bridge ~20, rim top ~13 mm above the pupils → `clipbar.FRAMES[0]`. HC-SR04 pins stand straight up: cut to 3 mm before soldering (envelope in `glasses.sensor_bodies`).
+- Camera ribbon length unknown (stock 20 cm vs 50 cm): both routes designed — direct ribbon (slack 65 mm) or CSI→HDMI adapter pod on the right arm + adapter inside the neck unit behind an HDMI window. Waiting on his answer and OK to print.
 - **The Pi went offline at ~18:33 during `tools/probes/camera_modes.py`** (no ping). Ask him to check power/cable, then re-run the probe.
 - v2 (`glasses.py`, `checks_v2.py`) stays in the repo for reference; D32's frame is superseded.
 
