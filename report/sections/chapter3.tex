@@ -83,7 +83,6 @@ The design decisions behind this structure:
 \section{Hardware Design and Selection}
 \label{sec:hw-selection}
 
-\FloatBarrier
 \subsection{Form Factor}
 
 FYP-1 assumed a head-mounted unit. Weighing the parts showed that putting the battery and computer on the head would
@@ -92,7 +91,6 @@ and the Raspberry Pi, the 2-cell battery pack, the power electronics, the microp
 at the back of the neck. An 11-wire cable and the camera ribbon connect the two. The parts are fitted by an electronics
 shop to a written specification and wiring diagram (Appendix~\ref{app:wiring}).
 
-\FloatBarrier
 \subsection{Sensor Layout and Coverage}
 
 Figure~\ref{fig:coverage} shows what each sensor sees for a user 1.70~m tall (sensors about 1.60~m above the ground).
@@ -124,7 +122,6 @@ $\pm5^\circ$ changes the flat-floor reading by about $+0.27/-0.20$~m, similar to
 consecutive filtered readings. Smooth tiles can reflect the ping away so that no echo returns; a missing echo is treated as
 ``unknown'' and never as a drop.
 
-\FloatBarrier
 \subsection{Range Sensor Selection}
 
 The mid-evaluation panel suggested LiDAR for 360$^\circ$ obstacle detection. Table~\ref{tab:sensors} compares the
@@ -152,13 +149,11 @@ height and floor level ahead; a spinning LiDAR on the head would add weight and 
 combines narrow, light sensors aimed where the risks are with the camera, which sees the whole frontal view and estimates
 distance from geometry (Section~\ref{sec:algo-distance}).
 
-\FloatBarrier
-\needspace{16\baselineskip}  % keep the heading with its table instead of alone at a page bottom
 \subsection{Compute Selection}
 
 Table~\ref{tab:compute} compares the boards considered for the neck unit.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{Compute board options}
 \label{tab:compute}
@@ -173,7 +168,6 @@ Pi 4 + Coral USB TPU & Edge TPU, 4 TOPS & +2~W & +60 & Rejected: needs full INT8
 \end{tabularx}
 \end{table}
 
-\FloatBarrier
 \subsection{Power and Cooling}
 
 Two 18650 lithium cells in series (7.4~V nominal, about 18.5~Wh for 2500~mAh cells) feed a 2-cell protection board, a
@@ -184,7 +178,6 @@ before the Pi is connected. At an estimated average of 6.5~W with 88\% converter
 $18.5 \times 0.88 / 6.5 \approx 2.5$~h (estimate), well above the 60-minute requirement. A heatsink and a 30~mm fan switched
 by GPIO17 at 60~$^\circ$C keep the processor below its throttling point; without a heatsink it reached 79.3~$^\circ$C under load.
 
-\FloatBarrier
 \subsection{Alternatives Considered}
 \label{sec:alternatives}
 
