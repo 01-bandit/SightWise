@@ -9,6 +9,7 @@ processor.
 
 \section{Architectural Design}
 
+\FloatBarrier
 \subsection{Box-and-Line Overview}
 
 Figure~\ref{fig:boxline} shows the main parts. The glasses carry the sensors; the neck box carries the computer,
@@ -16,13 +17,14 @@ battery, microphone and GPS. In software, a \emph{reflex layer} written in C++ o
 output, and a \emph{perception and voice layer} written in Python runs the camera models, the voice commands and the
 on-request features. The Python layer never plays audio itself; it sends alert requests to the reflex layer.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{box_and_line_v3.png}
   \caption{Box-and-line overview of Sight Wise v3}
   \label{fig:boxline}
 \end{figure}
 
+\FloatBarrier
 \subsection{Runtime Architecture}
 \label{sec:runtime}
 
@@ -30,14 +32,14 @@ The architecture style is \emph{layered with an event-driven core}: a lower, tim
 upper, best-effort layer (perception and voice) that talk through messages. Figure~\ref{fig:arch} maps the modules to
 processes and threads.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{architecture_v3.png}
   \caption{Runtime architecture: processes, threads and messages on the Raspberry Pi~4}
   \label{fig:arch}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{Processes and threads}
 \label{tab:threads}
@@ -81,6 +83,7 @@ The design decisions behind this structure:
 \section{Hardware Design and Selection}
 \label{sec:hw-selection}
 
+\FloatBarrier
 \subsection{Form Factor}
 
 FYP-1 assumed a head-mounted unit. Weighing the parts showed that putting the battery and computer on the head would
@@ -89,11 +92,12 @@ and the Raspberry Pi, the 2-cell battery pack, the power electronics, the microp
 at the back of the neck. An 11-wire cable and the camera ribbon connect the two. The parts are fitted by an electronics
 shop to a written specification and wiring diagram (Appendix~\ref{app:wiring}).
 
+\FloatBarrier
 \subsection{Sensor Layout and Coverage}
 
 Figure~\ref{fig:coverage} shows what each sensor sees for a user 1.70~m tall (sensors about 1.60~m above the ground).
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{sensor_coverage.png}
   \caption{Sensor angles and coverage, side view and top view, drawn to scale}
@@ -120,13 +124,14 @@ $\pm5^\circ$ changes the flat-floor reading by about $+0.27/-0.20$~m, similar to
 consecutive filtered readings. Smooth tiles can reflect the ping away so that no echo returns; a missing echo is treated as
 ``unknown'' and never as a drop.
 
+\FloatBarrier
 \subsection{Range Sensor Selection}
 
 The mid-evaluation panel suggested LiDAR for 360$^\circ$ obstacle detection. Table~\ref{tab:sensors} compares the
 options against what a head-worn device can carry. Values are typical figures from the manufacturers' datasheets;
 prices are approximate list prices at the time of writing.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{Range sensor options for a head-worn device}
 \label{tab:sensors}
@@ -147,7 +152,11 @@ height and floor level ahead; a spinning LiDAR on the head would add weight and 
 combines narrow, light sensors aimed where the risks are with the camera, which sees the whole frontal view and estimates
 distance from geometry (Section~\ref{sec:algo-distance}).
 
+\FloatBarrier
+\needspace{16\baselineskip}  % keep the heading with its table instead of alone at a page bottom
 \subsection{Compute Selection}
+
+Table~\ref{tab:compute} compares the boards considered for the neck unit.
 
 \begin{table}[H]
 \centering
@@ -164,6 +173,7 @@ Pi 4 + Coral USB TPU & Edge TPU, 4 TOPS & +2~W & +60 & Rejected: needs full INT8
 \end{tabularx}
 \end{table}
 
+\FloatBarrier
 \subsection{Power and Cooling}
 
 Two 18650 lithium cells in series (7.4~V nominal, about 18.5~Wh for 2500~mAh cells) feed a 2-cell protection board, a
@@ -174,6 +184,7 @@ before the Pi is connected. At an estimated average of 6.5~W with 88\% converter
 $18.5 \times 0.88 / 6.5 \approx 2.5$~h (estimate), well above the 60-minute requirement. A heatsink and a 30~mm fan switched
 by GPIO17 at 60~$^\circ$C keep the processor below its throttling point; without a heatsink it reached 79.3~$^\circ$C under load.
 
+\FloatBarrier
 \subsection{Alternatives Considered}
 \label{sec:alternatives}
 
@@ -202,11 +213,12 @@ Sight Wise follows a procedural, event-driven design: voice commands start on-re
 events start alert pipelines. The FYP-1 activity diagrams, data flow diagrams and system-level diagrams still describe
 the on-request features; new diagrams describe the proactive features.
 
+\FloatBarrier
 \subsection{Activity Diagrams}
 
 Figure~\ref{fig:act-proactive} shows the new proactive hazard loop, which runs for every camera frame.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.62\textwidth]{activity_proactive.png}
   \caption{Activity diagram: proactive hazard detection (new in FYP-2)}
@@ -217,7 +229,7 @@ The on-request activity diagrams from FYP-1 are kept, with two changes: OCR and 
 still instead of a stream frame, and the scene answer reads the tracker's current objects instead of running a separate
 detection.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \begin{minipage}{0.24\textwidth}\centering\includegraphics[width=\textwidth]{act_detection.png}\\ \small (a) Object detection\end{minipage}\hfill
   \begin{minipage}{0.24\textwidth}\centering\includegraphics[width=\textwidth]{act_ocr.png}\\ \small (b) OCR\end{minipage}\hfill
@@ -227,6 +239,7 @@ detection.
   \label{fig:act-fyp1}
 \end{figure}
 
+\FloatBarrier
 \subsection{Data Flow Diagrams}
 
 The context diagram (Figure~\ref{fig:dfd0}) shows Sight Wise with its external entities. Figures~\ref{fig:dfd1} and
@@ -234,56 +247,58 @@ The context diagram (Figure~\ref{fig:dfd0}) shows Sight Wise with its external e
 the alert process directly, without a voice command (Figure~\ref{fig:arch}). The family browser is optional and disabled
 in the demonstration build.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.55\textwidth]{dfd0.png}
   \caption{Data flow diagram, level 0 (context)}
   \label{fig:dfd0}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{dfd1.png}
   \caption{Data flow diagram, level 1 (system processes)}
   \label{fig:dfd1}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.6\textwidth]{dfd2.png}
   \caption{Data flow diagram, level 2 (navigation process)}
   \label{fig:dfd2}
 \end{figure}
 
+\FloatBarrier
 \subsection{Sequence Diagrams}
 
 Figure~\ref{fig:seq-proactive} shows the two proactive paths. The camera path crosses both processes; the range path stays
 inside \texttt{sw-reflex}, which is why it can meet the 100~ms target.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{sequence_proactive.png}
   \caption{Sequence diagram: proactive camera hazard and range beep}
   \label{fig:seq-proactive}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.8\textwidth]{sequence_system.png}
   \caption{System-level sequence diagram of the on-request commands (from FYP-1)}
   \label{fig:seq-system}
 \end{figure}
 
+\FloatBarrier
 \subsection{State Transition Diagrams}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.95\textwidth]{state_floor_monitor.png}
   \caption{State transition diagram of the floor monitor (new in FYP-2)}
   \label{fig:state-floor}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.6\textwidth]{state_system.png}
   \caption{System-level state transition diagram (from FYP-1)}
@@ -295,7 +310,7 @@ inside \texttt{sw-reflex}, which is why it can meet the 100~ms target.
 Sight Wise has no database of user data. Models, maps and voice clips are files on the SD card, loaded once at start-up;
 everything else lives in memory for a fraction of a second.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{Data entities}
 \label{tab:data}
@@ -325,7 +340,7 @@ Figure~\ref{fig:domain} shows the domain model from FYP-1. FYP-2 adds four entit
 across frames) has a class and a position; the \emph{Hazard Scorer} turns tracks into \emph{Hazard Events}; and every
 spoken or beeped output is an \emph{Alert} with a priority and a time-to-live, owned by the \emph{Arbiter}.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.85\textwidth]{domain_model.png}
   \caption{Domain model (from FYP-1; FYP-2 additions described in the text)}

@@ -22,7 +22,7 @@ and belts, detect obstacles but say nothing about what the obstacle is \citep{da
 Camera-based smart glasses describe the scene and read text but rarely warn about collisions, and most rely
 on a phone or the cloud. Table~\ref{tab:existing} compares the products closest to Sight Wise.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{Comparison of Sight Wise with existing commercial solutions}
 \label{tab:existing}
@@ -131,7 +131,8 @@ device stays fully offline. It remains optional future work.
 \subsection{Module 8: Speech Recognition and Speech Output}
 Vosk \citep{vosk, povey2011kaldi} recognises English voice commands offline. Every alert and system message comes
 from a phrase catalogue and is pre-rendered once on a laptop with the Piper neural voice \citep{piper}, so alerts
-sound clear and start instantly; free text such as OCR output uses eSpeak NG \citep{espeakng}.
+sound clear and start instantly. Free text such as OCR output and scene answers is spoken with the same Piper voice,
+synthesised sentence by sentence on the device; eSpeak NG \citep{espeakng} is kept only as a fallback.
 
 \section{Changes Since FYP-1 and Response to Evaluation Feedback}
 \label{sec:feedback}
@@ -139,7 +140,7 @@ sound clear and start instantly; free text such as OCR output uses eSpeak NG \ci
 Table~\ref{tab:feedback} lists every remark from the FYP-1 evaluation and the FYP-2 mid evaluation and where this
 report answers it.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{Evaluator remarks and how they were addressed}
 \label{tab:feedback}

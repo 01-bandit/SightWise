@@ -246,7 +246,7 @@
 		\par{\fontsize{17}{17}\selectfont \textbf{\@degreemonth, \@degreeyear}}\par
 	}
 	\end{center}
-  	\null\vfill
+  	\vfill % was \null\vfill: the \null spilled onto an empty page 2
 	\clearpage
 		
 

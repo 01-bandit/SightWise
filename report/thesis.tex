@@ -1,4 +1,7 @@
-\documentclass{fast-nuces-bs}
+% oneside: no blank page before each chapter (book defaults to twoside + openright), and
+% \raggedbottom instead of \flushbottom, which stretched the space between paragraphs and headings
+% to make every page end at the same line.
+\documentclass[oneside,openany]{fast-nuces-bs}
 
 \usepackage{mathptmx}% Times Roman font
 \usepackage[T1]{fontenc}
@@ -19,7 +22,16 @@
 \usepackage{xurl}
 \usepackage{xltabular}    % tabularx that can break across pages (long test-case table)
 % babel resets \bibname to "Bibliography" at \begin{document}; keep "References" (FYP-1 comment 3)
-\addto\captionsenglish{\renewcommand{\bibname}{References}}        % long URLs and paths break at any character instead of running into the margin
+\addto\captionsenglish{\renewcommand{\bibname}{References}}
+\raggedbottom
+% Figures/tables float to the next spot with room ([!htbp]) instead of being forced here ([H]), which
+% left half-empty pages; placeins keeps every float inside its own section so it never drifts past
+% the next heading.
+\usepackage[section]{placeins}
+\usepackage{needspace}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
 
 % Numbered citations [1]: the class loads natbib in author-year mode, and long names such as
 % "World Health Organization 2019" cannot be hyphenated, which pushed lines past the margin.
@@ -64,7 +76,7 @@
 
 % One heading name everywhere: the class sets \bibname to "References", and the ToC entry is
 % added on the same page as the heading (FYP-1 comment 3: ToC said References, page said Bibliography).
-\cleardoublepage
+\clearpage
 \phantomsection
 \addcontentsline{toc}{chapter}{References}
 \bibliographystyle{plainnat}
