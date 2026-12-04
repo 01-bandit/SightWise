@@ -17,6 +17,7 @@ pynmea2==1.19.0
 pyserial==3.5
 pytesseract==0.3.13
 pyzmq==26.4.0
+scipy==1.15.3           # tracker: Hungarian matching (linear_sum_assignment)
 shapely==2.2.0
 torch==2.6.0           # apt build on the Pi reports 2.6.0+debian
 ultralytics==8.4.172
