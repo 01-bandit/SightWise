@@ -1,0 +1,495 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2480" height="3508" viewBox="0 0 2480 3508">
+<defs><marker id="arr" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="20" refY="12" orient="auto"><path d="M0,0 L24,12 L0,24 z" fill="#333"/></marker></defs>
+<rect x="0" y="0" width="2480" height="3508" rx="0" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+<text x="40" y="80" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="54" font-weight="bold" text-anchor="start" fill="#111">SightWise smart glasses - wiring and mounting diagram</text>
+<text x="40" y="130" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="start" fill="#444">For the fitting shop  |  v3, 3 Dec 2026  |  Raspberry Pi 4  |  All pin numbers are PHYSICAL header pins (1-40)  |  Full text: shop_spec.md</text>
+<text x="2440" y="80" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="end" fill="#444">Contact: Muhammad Hammad ur Rehman</text>
+<rect x="40" y="160" width="2400" height="54" rx="8" fill="#1f3b57" stroke="#1f3b57" stroke-width="2"/>
+<text x="64" y="198" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="30" font-weight="bold" text-anchor="start" fill="#fff">1. WIRING  -  every wire, both ends  (colour = suggested wire colour)</text>
+<rect x="880" y="250" width="720" height="1290" rx="16" fill="#e8f3e8" stroke="#2e7d32" stroke-width="3"/>
+<text x="1240" y="285" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="middle" fill="#1b5e20">RASPBERRY PI 4  -  40-pin header</text>
+<text x="1240" y="1500" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="middle" fill="#1b5e20">Odd pins = inner row, even pins = board-edge row.</text>
+<text x="1240" y="1526" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="middle" fill="#1b5e20">Pin 1 (square pad) is the end FARTHEST from the USB ports.</text>
+<rect x="1165" y="300" width="150" height="1164" rx="6" fill="#222" stroke="#222" stroke-width="2"/>
+<rect x="1178" y="313" width="34" height="34" fill="#ff7f0e" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="337" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">1</text>
+<text x="1161" y="328" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#111">3V3</text>
+<text x="1161" y="352" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#ff7f0e">Mic 3V -&gt;</text>
+<circle cx="1285" cy="330" r="17" fill="#d62728" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="337" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">2</text>
+<text x="1319" y="328" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111">5V</text>
+<text x="1319" y="352" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#d62728">&lt;- GPS VCC</text>
+<circle cx="1195" cy="388" r="17" fill="#1f77b4" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="395" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">3</text>
+<text x="1161" y="386" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#111">GPIO2 SDA</text>
+<text x="1161" y="410" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#1f77b4">ToF1+ToF2+INA219 SDA -&gt;</text>
+<circle cx="1285" cy="388" r="17" fill="#d62728" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="395" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">4</text>
+<text x="1319" y="386" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111">5V</text>
+<text x="1319" y="410" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#d62728">&lt;- Glasses 5V (HC-SR04)</text>
+<circle cx="1195" cy="446" r="17" fill="#c9a400" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="453" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">5</text>
+<text x="1161" y="444" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#111">GPIO3 SCL</text>
+<text x="1161" y="468" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#c9a400">ToF1+ToF2+INA219 SCL -&gt;</text>
+<circle cx="1285" cy="446" r="17" fill="#222222" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="453" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">6</text>
+<text x="1319" y="444" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111">GND</text>
+<text x="1319" y="468" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#222222">&lt;- Mic GND</text>
+<circle cx="1195" cy="504" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="511" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">7</text>
+<text x="1161" y="502" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#999">GPIO4</text>
+<circle cx="1285" cy="504" r="17" fill="#a0522d" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="511" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">8</text>
+<text x="1319" y="502" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111">GPIO14 TXD</text>
+<text x="1319" y="526" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#a0522d">&lt;- GPS RX</text>
+<circle cx="1195" cy="562" r="17" fill="#222222" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="569" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">9</text>
+<text x="1161" y="560" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#111">GND</text>
+<text x="1161" y="584" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#222222">Glasses GND (all 3) -&gt;</text>
+<circle cx="1285" cy="562" r="17" fill="#008080" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="569" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">10</text>
+<text x="1319" y="560" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111">GPIO15 RXD</text>
+<text x="1319" y="584" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#008080">&lt;- GPS TX</text>
+<circle cx="1195" cy="620" r="17" fill="#e6550d" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="627" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">11</text>
+<text x="1161" y="618" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#111">GPIO17</text>
+<text x="1161" y="642" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#e6550d">Fan transistor (1k) -&gt;</text>
+<circle cx="1285" cy="620" r="17" fill="#006400" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="627" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">12</text>
+<text x="1319" y="618" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111">GPIO18</text>
+<text x="1319" y="642" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#006400">&lt;- Mic BCLK</text>
+<circle cx="1195" cy="678" r="17" fill="#3182bd" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="685" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">13</text>
+<text x="1161" y="676" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#111">GPIO27</text>
+<text x="1161" y="700" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#3182bd">Shutdown button -&gt;</text>
+<circle cx="1285" cy="678" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="685" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">14</text>
+<text x="1319" y="676" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#999">GND</text>
+<circle cx="1195" cy="736" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="743" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">15</text>
+<text x="1161" y="734" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#999">GPIO22</text>
+<circle cx="1285" cy="736" r="17" fill="#2ca02c" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="743" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">16</text>
+<text x="1319" y="734" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111">GPIO23</text>
+<text x="1319" y="758" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#2ca02c">&lt;- HC-SR04 TRIG</text>
+<circle cx="1195" cy="794" r="17" fill="#ff7f0e" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="801" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">17</text>
+<text x="1161" y="792" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#111">3V3</text>
+<text x="1161" y="816" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#ff7f0e">Glasses 3V3 (ToFs) + INA219 -&gt;</text>
+<circle cx="1285" cy="794" r="17" fill="#8c564b" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="801" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">18</text>
+<text x="1319" y="792" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111">GPIO24</text>
+<text x="1319" y="816" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#8c564b">&lt;- HC-SR04 ECHO via divider</text>
+<circle cx="1195" cy="852" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="859" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">19</text>
+<text x="1161" y="850" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#999">GPIO10</text>
+<circle cx="1285" cy="852" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="859" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">20</text>
+<text x="1319" y="850" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#999">GND</text>
+<circle cx="1195" cy="910" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="917" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">21</text>
+<text x="1161" y="908" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#999">GPIO9</text>
+<circle cx="1285" cy="910" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="917" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">22</text>
+<text x="1319" y="908" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#999">GPIO25</text>
+<circle cx="1195" cy="968" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="975" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">23</text>
+<text x="1161" y="966" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#999">GPIO11</text>
+<circle cx="1285" cy="968" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="975" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">24</text>
+<text x="1319" y="966" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#999">GPIO8</text>
+<circle cx="1195" cy="1026" r="17" fill="#222222" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="1033" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">25</text>
+<text x="1161" y="1024" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#111">GND</text>
+<text x="1161" y="1048" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#222222">GPS GND + INA219 GND -&gt;</text>
+<circle cx="1285" cy="1026" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="1033" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">26</text>
+<text x="1319" y="1024" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#999">GPIO7</text>
+<circle cx="1195" cy="1084" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="1091" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">27</text>
+<text x="1161" y="1082" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#999">ID_SD</text>
+<text x="1161" y="1106" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#999">do not use -&gt;</text>
+<circle cx="1285" cy="1084" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="1091" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">28</text>
+<text x="1319" y="1082" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#999">ID_SC</text>
+<text x="1319" y="1106" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#999">&lt;- do not use</text>
+<circle cx="1195" cy="1142" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="1149" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">29</text>
+<text x="1161" y="1140" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#999">GPIO5</text>
+<circle cx="1285" cy="1142" r="17" fill="#222222" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="1149" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">30</text>
+<text x="1319" y="1140" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111">GND</text>
+<text x="1319" y="1164" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#222222">&lt;- Divider 2.2k bottom</text>
+<circle cx="1195" cy="1200" r="17" fill="#7f7f7f" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="1207" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">31</text>
+<text x="1161" y="1198" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#111">GPIO6</text>
+<text x="1161" y="1222" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#7f7f7f">ToF2 (RIGHT) GPIO1 -&gt;</text>
+<circle cx="1285" cy="1200" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="1207" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">32</text>
+<text x="1319" y="1198" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#999">GPIO12</text>
+<circle cx="1195" cy="1258" r="17" fill="#bbb" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="1265" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">33</text>
+<text x="1161" y="1256" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#999">GPIO13</text>
+<circle cx="1285" cy="1258" r="17" fill="#222222" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="1265" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">34</text>
+<text x="1319" y="1256" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111">GND</text>
+<text x="1319" y="1280" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#222222">&lt;- Shutdown button</text>
+<circle cx="1195" cy="1316" r="17" fill="#b8860b" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="1323" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">35</text>
+<text x="1161" y="1314" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#111">GPIO19</text>
+<text x="1161" y="1338" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#b8860b">Mic LRCL -&gt;</text>
+<circle cx="1285" cy="1316" r="17" fill="#e377c2" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="1323" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">36</text>
+<text x="1319" y="1314" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111">GPIO16</text>
+<text x="1319" y="1338" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#e377c2">&lt;- ToF2 (RIGHT) XSHUT</text>
+<circle cx="1195" cy="1374" r="17" fill="#17becf" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="1381" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">37</text>
+<text x="1161" y="1372" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#111">GPIO26</text>
+<text x="1161" y="1396" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#17becf">ToF1 (LEFT) GPIO1 -&gt;</text>
+<circle cx="1285" cy="1374" r="17" fill="#4b0082" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="1381" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">38</text>
+<text x="1319" y="1372" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111">GPIO20</text>
+<text x="1319" y="1396" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#4b0082">&lt;- Mic DOUT</text>
+<circle cx="1195" cy="1432" r="17" fill="#222222" stroke="#fff" stroke-width="3"/>
+<text x="1195" y="1439" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">39</text>
+<text x="1161" y="1430" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#111">GND</text>
+<text x="1161" y="1454" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#222222">Mic SEL -&gt;</text>
+<circle cx="1285" cy="1432" r="17" fill="#9467bd" stroke="#fff" stroke-width="3"/>
+<text x="1285" y="1439" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">40</text>
+<text x="1319" y="1430" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#111">GPIO21</text>
+<text x="1319" y="1454" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#9467bd">&lt;- ToF1 (LEFT) XSHUT</text>
+<rect x="40" y="240" width="810" height="1310" rx="16" fill="#fffaf0" stroke="#c77700" stroke-width="3" stroke-dasharray="14,8"/>
+<text x="60" y="280" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="start" fill="#c77700">ON THE GLASSES</text>
+<rect x="60" y="300" width="770" height="280" rx="10" fill="#f7f7fb" stroke="#333" stroke-width="2.5"/>
+<text x="78" y="338" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="start" fill="#111">HC-SR04 ultrasonic</text>
+<text x="814" y="338" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="end" fill="#555" font-style="italic">nose bridge, 42 deg down</text>
+<rect x="78" y="362" width="38" height="22" rx="4" fill="#d62728"/>
+<text x="128" y="380" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">VCC</text>
+<text x="235" y="380" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 4 (5V)</text>
+<rect x="78" y="406" width="38" height="22" rx="4" fill="#222222"/>
+<text x="128" y="424" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">GND</text>
+<text x="235" y="424" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 9 (GND)</text>
+<rect x="78" y="450" width="38" height="22" rx="4" fill="#2ca02c"/>
+<text x="128" y="468" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">TRIG</text>
+<text x="235" y="468" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 16 (GPIO23), direct</text>
+<rect x="78" y="494" width="38" height="22" rx="4" fill="#8c564b"/>
+<text x="128" y="512" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">ECHO</text>
+<text x="235" y="512" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; 1.5k -&gt; pin 18 (GPIO24), see box 3B</text>
+<text x="78" y="552" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#b00020">ECHO is 5 V: NEVER wire it straight to the Pi.</text>
+<rect x="60" y="598" width="770" height="334" rx="10" fill="#f7f7fb" stroke="#333" stroke-width="2.5"/>
+<text x="78" y="636" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="start" fill="#111">VL53L0X #1  LEFT</text>
+<text x="814" y="636" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="end" fill="#555" font-style="italic">left hinge, level, 11 deg out</text>
+<rect x="78" y="660" width="38" height="22" rx="4" fill="#ff7f0e"/>
+<text x="128" y="678" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">VIN</text>
+<text x="235" y="678" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 17 (3V3), shared</text>
+<rect x="78" y="704" width="38" height="22" rx="4" fill="#222222"/>
+<text x="128" y="722" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">GND</text>
+<text x="235" y="722" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 9 (GND), shared</text>
+<rect x="78" y="748" width="38" height="22" rx="4" fill="#1f77b4"/>
+<text x="128" y="766" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">SDA</text>
+<text x="235" y="766" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 3 (SDA), shared</text>
+<rect x="78" y="792" width="38" height="22" rx="4" fill="#c9a400"/>
+<text x="128" y="810" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">SCL</text>
+<text x="235" y="810" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 5 (SCL), shared</text>
+<rect x="78" y="836" width="38" height="22" rx="4" fill="#9467bd"/>
+<text x="128" y="854" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">XSHUT</text>
+<text x="235" y="854" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 40 (GPIO21)  REQUIRED</text>
+<rect x="78" y="880" width="38" height="22" rx="4" fill="#17becf"/>
+<text x="128" y="898" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">GPIO1</text>
+<text x="235" y="898" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 37 (GPIO26)</text>
+<rect x="60" y="950" width="770" height="402" rx="10" fill="#f7f7fb" stroke="#333" stroke-width="2.5"/>
+<text x="78" y="988" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="start" fill="#111">VL53L0X #2  RIGHT</text>
+<text x="814" y="988" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="end" fill="#555" font-style="italic">right hinge, level, 11 deg out</text>
+<rect x="78" y="1012" width="38" height="22" rx="4" fill="#ff7f0e"/>
+<text x="128" y="1030" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">VIN</text>
+<text x="235" y="1030" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 17 (3V3), shared</text>
+<rect x="78" y="1056" width="38" height="22" rx="4" fill="#222222"/>
+<text x="128" y="1074" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">GND</text>
+<text x="235" y="1074" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 9 (GND), shared</text>
+<rect x="78" y="1100" width="38" height="22" rx="4" fill="#1f77b4"/>
+<text x="128" y="1118" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">SDA</text>
+<text x="235" y="1118" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 3 (SDA), shared</text>
+<rect x="78" y="1144" width="38" height="22" rx="4" fill="#c9a400"/>
+<text x="128" y="1162" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">SCL</text>
+<text x="235" y="1162" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 5 (SCL), shared</text>
+<rect x="78" y="1188" width="38" height="22" rx="4" fill="#e377c2"/>
+<text x="128" y="1206" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">XSHUT</text>
+<text x="235" y="1206" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 36 (GPIO16)  REQUIRED</text>
+<rect x="78" y="1232" width="38" height="22" rx="4" fill="#7f7f7f"/>
+<text x="128" y="1250" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">GPIO1</text>
+<text x="235" y="1250" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 31 (GPIO6)</text>
+<text x="78" y="1290" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#b00020">Both XSHUT wires needed or only one ToF works.</text>
+<text x="78" y="1320" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#b00020">Nothing covering the ToF windows.</text>
+<rect x="60" y="1370" width="770" height="112" rx="10" fill="#f7f7fb" stroke="#333" stroke-width="2.5"/>
+<text x="78" y="1408" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="start" fill="#111">Camera Module 3</text>
+<text x="814" y="1408" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="end" fill="#555" font-style="italic">next to bridge, 13 deg down</text>
+<text x="78" y="1444" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">15-pin ribbon (30-50 cm) -&gt; Pi CAMERA port.</text>
+<text x="78" y="1470" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">Contacts face the HDMI ports. Lens must not see the frame.</text>
+<rect x="1630" y="240" width="810" height="1310" rx="16" fill="#f0f6ff" stroke="#1f5fa8" stroke-width="3" stroke-dasharray="14,8"/>
+<text x="1650" y="280" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="start" fill="#1f5fa8">IN THE NECK BOX</text>
+<rect x="1650" y="300" width="770" height="334" rx="10" fill="#f7f7fb" stroke="#333" stroke-width="2.5"/>
+<text x="1668" y="338" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="start" fill="#111">SPH0645 I2S microphone</text>
+<text x="2404" y="338" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="end" fill="#555" font-style="italic">wires &lt; 10 cm</text>
+<rect x="1668" y="362" width="38" height="22" rx="4" fill="#ff7f0e"/>
+<text x="1718" y="380" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">3V</text>
+<text x="1825" y="380" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 1 (3V3)</text>
+<rect x="1668" y="406" width="38" height="22" rx="4" fill="#222222"/>
+<text x="1718" y="424" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">GND</text>
+<text x="1825" y="424" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 6 (GND)</text>
+<rect x="1668" y="450" width="38" height="22" rx="4" fill="#006400"/>
+<text x="1718" y="468" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">BCLK</text>
+<text x="1825" y="468" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 12 (GPIO18)</text>
+<rect x="1668" y="494" width="38" height="22" rx="4" fill="#b8860b"/>
+<text x="1718" y="512" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">LRCL</text>
+<text x="1825" y="512" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 35 (GPIO19)</text>
+<rect x="1668" y="538" width="38" height="22" rx="4" fill="#4b0082"/>
+<text x="1718" y="556" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">DOUT</text>
+<text x="1825" y="556" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 38 (GPIO20)</text>
+<rect x="1668" y="582" width="38" height="22" rx="4" fill="#222222"/>
+<text x="1718" y="600" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">SEL</text>
+<text x="1825" y="600" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 39 (GND)</text>
+<rect x="1650" y="652" width="770" height="246" rx="10" fill="#f7f7fb" stroke="#333" stroke-width="2.5"/>
+<text x="1668" y="690" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="start" fill="#111">NEO-M8N GPS</text>
+<text x="2404" y="690" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="end" fill="#555" font-style="italic">antenna faces the sky</text>
+<rect x="1668" y="714" width="38" height="22" rx="4" fill="#d62728"/>
+<text x="1718" y="732" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">VCC</text>
+<text x="1825" y="732" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 2 (5V)</text>
+<rect x="1668" y="758" width="38" height="22" rx="4" fill="#222222"/>
+<text x="1718" y="776" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">GND</text>
+<text x="1825" y="776" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 25 (GND)</text>
+<rect x="1668" y="802" width="38" height="22" rx="4" fill="#008080"/>
+<text x="1718" y="820" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">TX</text>
+<text x="1825" y="820" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 10 (GPIO15 RXD)</text>
+<rect x="1668" y="846" width="38" height="22" rx="4" fill="#a0522d"/>
+<text x="1718" y="864" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">RX</text>
+<text x="1825" y="864" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 8 (GPIO14 TXD)</text>
+<rect x="1650" y="916" width="770" height="290" rx="10" fill="#f7f7fb" stroke="#333" stroke-width="2.5"/>
+<text x="1668" y="954" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="start" fill="#111">INA219 current sensor</text>
+<text x="2404" y="954" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="end" fill="#555" font-style="italic">addr 0x40, pads open</text>
+<rect x="1668" y="978" width="38" height="22" rx="4" fill="#ff7f0e"/>
+<text x="1718" y="996" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">VCC</text>
+<text x="1825" y="996" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 17 (3V3), shared</text>
+<rect x="1668" y="1022" width="38" height="22" rx="4" fill="#222222"/>
+<text x="1718" y="1040" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">GND</text>
+<text x="1825" y="1040" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 25 (GND), shared</text>
+<rect x="1668" y="1066" width="38" height="22" rx="4" fill="#1f77b4"/>
+<text x="1718" y="1084" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">SDA</text>
+<text x="1825" y="1084" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 3, shared</text>
+<rect x="1668" y="1110" width="38" height="22" rx="4" fill="#c9a400"/>
+<text x="1718" y="1128" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">SCL</text>
+<text x="1825" y="1128" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 5, shared</text>
+<rect x="1668" y="1154" width="38" height="22" rx="4" fill="#d62728"/>
+<text x="1718" y="1172" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">VIN+/-</text>
+<text x="1825" y="1172" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">in battery + line, see section 3</text>
+<rect x="1650" y="1224" width="770" height="202" rx="10" fill="#f7f7fb" stroke="#333" stroke-width="2.5"/>
+<text x="1668" y="1262" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="start" fill="#111">Fan + shutdown button</text>
+<rect x="1668" y="1286" width="38" height="22" rx="4" fill="#e6550d"/>
+<text x="1718" y="1304" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">Fan</text>
+<text x="1825" y="1304" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">NPN driver from pin 11 (GPIO17), box 3C</text>
+<rect x="1668" y="1330" width="38" height="22" rx="4" fill="#3182bd"/>
+<text x="1718" y="1348" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">Button</text>
+<text x="1825" y="1348" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">pin 13 (GPIO27)  and  pin 34 (GND)</text>
+<rect x="1668" y="1374" width="38" height="22" rx="4" fill="#555555"/>
+<text x="1718" y="1392" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">Audio</text>
+<text x="1825" y="1392" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">wired headphones -&gt; Pi 3.5 mm jack</text>
+<rect x="60" y="1570" width="2360" height="80" rx="10" fill="#fff8e1" stroke="#c77700" stroke-width="2.5"/>
+<text x="80" y="1606" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">GLASSES-TO-BOX CABLE: 11 wires, ~45 cm, 26-28 AWG silicone, soldered + heat-shrink, both ends labelled:</text>
+<rect x="80" y="1620" width="30" height="20" rx="4" fill="#ff7f0e"/>
+<text x="118" y="1638" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#111">3V3</text>
+<rect x="200" y="1620" width="30" height="20" rx="4" fill="#d62728"/>
+<text x="238" y="1638" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#111">5V</text>
+<rect x="306" y="1620" width="30" height="20" rx="4" fill="#222222"/>
+<text x="344" y="1638" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#111">GND</text>
+<rect x="426" y="1620" width="30" height="20" rx="4" fill="#1f77b4"/>
+<text x="464" y="1638" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#111">SDA</text>
+<rect x="546" y="1620" width="30" height="20" rx="4" fill="#c9a400"/>
+<text x="584" y="1638" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#111">SCL</text>
+<rect x="666" y="1620" width="30" height="20" rx="4" fill="#9467bd"/>
+<text x="704" y="1638" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#111">XSHUT1</text>
+<rect x="828" y="1620" width="30" height="20" rx="4" fill="#e377c2"/>
+<text x="866" y="1638" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#111">XSHUT2</text>
+<rect x="990" y="1620" width="30" height="20" rx="4" fill="#17becf"/>
+<text x="1028" y="1638" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#111">INT1</text>
+<rect x="1124" y="1620" width="30" height="20" rx="4" fill="#7f7f7f"/>
+<text x="1162" y="1638" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#111">INT2</text>
+<rect x="1258" y="1620" width="30" height="20" rx="4" fill="#2ca02c"/>
+<text x="1296" y="1638" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#111">TRIG</text>
+<rect x="1392" y="1620" width="30" height="20" rx="4" fill="#8c564b"/>
+<text x="1430" y="1638" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#111">ECHO (5 V level)</text>
+<text x="1704" y="1638" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#555" font-style="italic">+ camera ribbon alongside</text>
+<rect x="40" y="1680" width="2400" height="54" rx="8" fill="#1f3b57" stroke="#1f3b57" stroke-width="2"/>
+<text x="64" y="1718" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="30" font-weight="bold" text-anchor="start" fill="#fff">2. SENSOR ANGLES  (measured from horizontal, as worn)  -  user 1.70 m tall, sensors ~1.60 m above ground</text>
+<rect x="40" y="1750" width="1420" height="790" rx="12" fill="#fcfcfc" stroke="#999" stroke-width="2"/>
+<text x="60" y="1790" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="start" fill="#111">SIDE VIEW (to scale)</text>
+<line x1="60" y1="2440" x2="1440" y2="2440" stroke="#555" stroke-width="3"/>
+<line x1="80" y1="2440" x2="55" y2="2465" stroke="#bbb" stroke-width="2"/>
+<line x1="190" y1="2440" x2="165" y2="2465" stroke="#bbb" stroke-width="2"/>
+<line x1="300" y1="2440" x2="275" y2="2465" stroke="#bbb" stroke-width="2"/>
+<line x1="410" y1="2440" x2="385" y2="2465" stroke="#bbb" stroke-width="2"/>
+<line x1="520" y1="2440" x2="495" y2="2465" stroke="#bbb" stroke-width="2"/>
+<line x1="630" y1="2440" x2="605" y2="2465" stroke="#bbb" stroke-width="2"/>
+<line x1="740" y1="2440" x2="715" y2="2465" stroke="#bbb" stroke-width="2"/>
+<line x1="850" y1="2440" x2="825" y2="2465" stroke="#bbb" stroke-width="2"/>
+<line x1="960" y1="2440" x2="935" y2="2465" stroke="#bbb" stroke-width="2"/>
+<line x1="1070" y1="2440" x2="1045" y2="2465" stroke="#bbb" stroke-width="2"/>
+<line x1="1180" y1="2440" x2="1155" y2="2465" stroke="#bbb" stroke-width="2"/>
+<line x1="1290" y1="2440" x2="1265" y2="2465" stroke="#bbb" stroke-width="2"/>
+<line x1="1400" y1="2440" x2="1375" y2="2465" stroke="#bbb" stroke-width="2"/>
+<circle cx="275" cy="1900.0" r="36" fill="#ddd" stroke="#555" stroke-width="3"/>
+<line x1="275" y1="1936.0" x2="275" y2="2160" stroke="#555" stroke-width="10"/>
+<line x1="275" y1="2160" x2="245" y2="2440" stroke="#555" stroke-width="9"/>
+<line x1="275" y1="2160" x2="305" y2="2440" stroke="#555" stroke-width="9"/>
+<line x1="170" y1="1912.0" x2="170" y2="2440" stroke="#333" stroke-width="2"/>
+<line x1="155" y1="1912.0" x2="185" y2="1912.0" stroke="#333" stroke-width="2"/>
+<text x="160" y="2176.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="end" fill="#111">1.60 m</text>
+<polygon points="300,1912.0 1097.7,2440 1440,2440 1440,1761.9" fill="#1f77b4" fill-opacity="0.10" stroke="none"/>
+<line x1="300" y1="1912.0" x2="1440" y2="1761.9161527503688" stroke="#1f77b4" stroke-width="2" stroke-dasharray="8,6"/>
+<line x1="300" y1="1912.0" x2="1097.7209822286677" y2="2440" stroke="#1f77b4" stroke-width="2" stroke-dasharray="8,6"/>
+<line x1="300" y1="1912.0" x2="1440" y2="2175.189737883142" stroke="#1f77b4" stroke-width="4"/>
+<text x="1430" y="2163.189737883142" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="end" fill="#1f77b4">CAMERA axis 13 deg down</text>
+<text x="1430" y="1801.9161527503688" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="end" fill="#1f77b4">camera top edge (sees head height)</text>
+<polygon points="300,1918.0 642.9,2440 1336.3,2440" fill="#ff7f0e" fill-opacity="0.18" stroke="none"/>
+<line x1="300" y1="1918.0" x2="886.4034078298139" y2="2440" stroke="#e65100" stroke-width="5"/>
+<polyline points="450.0,1918.0 450.0,1920.6 449.9,1923.2 449.8,1925.9 449.6,1928.5 449.4,1931.1 449.2,1933.7 448.9,1936.3 448.5,1938.9 448.2,1941.5 447.7,1944.0 447.2,1946.6 446.7,1949.2 446.2,1951.7 445.5,1954.3 444.9,1956.8 444.2,1959.3 443.4,1961.9 442.7,1964.4 441.8,1966.8 441.0,1969.3 440.0,1971.8 439.1,1974.2 438.1,1976.6 437.0,1979.0 435.9,1981.4 434.8,1983.8 433.7,1986.1 432.4,1988.4 431.2,1990.7 429.9,1993.0 428.6,1995.3 427.2,1997.5 425.8,1999.7 424.4,2001.9 422.9,2004.0 421.4,2006.2 419.8,2008.3 418.2,2010.3 416.6,2012.4 414.9,2014.4 413.2,2016.4 411.5,2018.4" fill="none" fill-opacity="1.0" stroke="#e65100" stroke-width="3"/>
+<line x1="300" y1="1918.0" x2="490" y2="1918.0" stroke="#e65100" stroke-width="2" stroke-dasharray="4,4"/>
+<text x="460" y="2000.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="start" fill="#e65100">42 deg</text>
+<text x="904.4034078298139" y="2380" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#e65100">HC-SR04 axis 42 deg down</text>
+<text x="904.4034078298139" y="2406" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#e65100">aims at the ground ~1.8 m ahead</text>
+<polyline points="550.0,1912.0 550.0,1916.4 549.8,1920.7 549.7,1925.1 549.4,1929.4 549.0,1933.8 548.6,1938.1 548.1,1942.5 547.6,1946.8 546.9,1951.1 546.2,1955.4 545.4,1959.7 544.5,1964.0 543.6,1968.2" fill="none" fill-opacity="1.0" stroke="#1f77b4" stroke-width="3"/>
+<text x="558" y="1952.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#1f77b4">13 deg</text>
+<line x1="643.2" y1="2428" x2="643.2" y2="2452" stroke="#e65100" stroke-width="4"/>
+<text x="643.2" y="2478" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#e65100">1.0 m</text>
+<line x1="887.4" y1="2428" x2="887.4" y2="2452" stroke="#e65100" stroke-width="4"/>
+<text x="887.4" y="2478" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#e65100">1.8 m</text>
+<line x1="1098.6" y1="2428" x2="1098.6" y2="2452" stroke="#1f77b4" stroke-width="4"/>
+<text x="1098.6" y="2478" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#1f77b4">2.4 m</text>
+<line x1="1336.2" y1="2428" x2="1336.2" y2="2452" stroke="#e65100" stroke-width="4"/>
+<text x="1336.2" y="2478" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#e65100">3.1 m</text>
+<text x="60" y="2526" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#333">Orange = ultrasonic beam (hits floor 1.0-3.1 m).  Blue = camera view (floor visible from 2.4 m).  Tolerance: HC-SR04 +/-3 deg, camera +/-2 deg.</text>
+<rect x="1480" y="1750" width="960" height="790" rx="12" fill="#fcfcfc" stroke="#999" stroke-width="2"/>
+<text x="1500" y="1790" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="start" fill="#111">TOP VIEW (looking down on the head)</text>
+<polygon points="1960,2340 1667,1889 2253,1889" fill="#1f77b4" fill-opacity="0.07" stroke="#1f77b4" stroke-dasharray="6,6" stroke-width="2"/>
+<polygon points="1875,2360 1669,1887 1889,1844" fill="#9467bd" fill-opacity="0.18" stroke="#9467bd" stroke-width="2"/>
+<line x1="1875" y1="2360" x2="1776.542558385703" y2="1853.4803733410054" stroke="#6a3d9a" stroke-width="4"/>
+<line x1="1875" y1="2360" x2="1875" y2="2060" stroke="#6a3d9a" stroke-width="2" stroke-dasharray="4,4"/>
+<text x="1776.542558385703" y="1839.4803733410054" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#6a3d9a">ToF #1 LEFT</text>
+<text x="1845" y="2190" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="end" fill="#6a3d9a">11 deg</text>
+<polygon points="2045,2360 2031,1844 2251,1887" fill="#9467bd" fill-opacity="0.18" stroke="#9467bd" stroke-width="2"/>
+<line x1="2045" y1="2360" x2="2143.4574416142973" y2="1853.4803733410054" stroke="#6a3d9a" stroke-width="4"/>
+<line x1="2045" y1="2360" x2="2045" y2="2060" stroke="#6a3d9a" stroke-width="2" stroke-dasharray="4,4"/>
+<text x="2143.4574416142973" y="1839.4803733410054" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#6a3d9a">ToF #2 RIGHT</text>
+<text x="2075" y="2190" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#6a3d9a">11 deg</text>
+<ellipse cx="1960" cy="2410" rx="62" ry="72" fill="#ddd" stroke="#555" stroke-width="3"/>
+<line x1="1865" y1="2360" x2="2055" y2="2360" stroke="#333" stroke-width="8"/>
+<text x="1960" y="2418" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#555">head</text>
+<text x="1500" y="2470" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#333">Both ToFs LEVEL (0 deg up/down), each turned 11 deg OUTWARD.</text>
+<text x="1500" y="2496" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#333">Range ~1.2 m each.  Dashed blue = camera width (66 deg).</text>
+<text x="1500" y="2522" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#333">ToF tolerance +/-3 deg.  Label the boards #1 LEFT and #2 RIGHT.</text>
+<rect x="40" y="2570" width="2400" height="54" rx="8" fill="#1f3b57" stroke="#1f3b57" stroke-width="2"/>
+<text x="64" y="2608" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="30" font-weight="bold" text-anchor="start" fill="#fff">3. POWER CHAIN  AND  SMALL CIRCUITS</text>
+<rect x="40.0" y="2660" width="290" height="150" rx="10" fill="#f5f5f5" stroke="#333" stroke-width="2.5"/>
+<text x="185.0" y="2706" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" fill="#111">2 x 18650</text>
+<text x="185.0" y="2746" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="middle" fill="#333">in series, 7.4 V</text>
+<text x="185.0" y="2776" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#555">spot-welded</text>
+<rect x="391.6666666666667" y="2660" width="290" height="150" rx="10" fill="#f5f5f5" stroke="#333" stroke-width="2.5"/>
+<text x="536.6666666666667" y="2706" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" fill="#111">HW-391 2S BMS</text>
+<text x="536.6666666666667" y="2746" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="middle" fill="#333">B-, BM, B+ to cells</text>
+<text x="536.6666666666667" y="2776" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#555">P+ / P- out</text>
+<line x1="334.0" y1="2735.0" x2="385.6666666666667" y2="2735.0" stroke="#d62728" stroke-width="5" marker-end="url(#arr)"/>
+<rect x="743.3333333333334" y="2660" width="290" height="150" rx="10" fill="#f5f5f5" stroke="#333" stroke-width="2.5"/>
+<text x="888.3333333333334" y="2706" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" fill="#111">3 A fuse</text>
+<text x="888.3333333333334" y="2746" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="middle" fill="#333">on P+</text>
+<text x="888.3333333333334" y="2776" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#555"></text>
+<line x1="685.6666666666667" y1="2735.0" x2="737.3333333333334" y2="2735.0" stroke="#d62728" stroke-width="5" marker-end="url(#arr)"/>
+<rect x="1095.0" y="2660" width="290" height="150" rx="10" fill="#f5f5f5" stroke="#333" stroke-width="2.5"/>
+<text x="1240.0" y="2706" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" fill="#111">INA219</text>
+<text x="1240.0" y="2746" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="middle" fill="#333">VIN+ -&gt; VIN-</text>
+<text x="1240.0" y="2776" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#555">(in series)</text>
+<line x1="1037.3333333333335" y1="2735.0" x2="1089.0" y2="2735.0" stroke="#d62728" stroke-width="5" marker-end="url(#arr)"/>
+<rect x="1446.6666666666667" y="2660" width="290" height="150" rx="10" fill="#f5f5f5" stroke="#333" stroke-width="2.5"/>
+<text x="1591.6666666666667" y="2706" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" fill="#111">KCD1 switch</text>
+<text x="1591.6666666666667" y="2746" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="middle" fill="#333">rocker</text>
+<text x="1591.6666666666667" y="2776" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#555"></text>
+<line x1="1389.0" y1="2735.0" x2="1440.6666666666667" y2="2735.0" stroke="#d62728" stroke-width="5" marker-end="url(#arr)"/>
+<rect x="1798.3333333333335" y="2660" width="290" height="150" rx="10" fill="#fff3e0" stroke="#d62728" stroke-width="4"/>
+<text x="1943.3333333333335" y="2706" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" fill="#111">XL4015 buck</text>
+<text x="1943.3333333333335" y="2746" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#d62728">SET 5.1 V FIRST</text>
+<text x="1943.3333333333335" y="2776" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#555">with multimeter</text>
+<line x1="1740.6666666666667" y1="2735.0" x2="1792.3333333333335" y2="2735.0" stroke="#d62728" stroke-width="5" marker-end="url(#arr)"/>
+<rect x="2150.0" y="2660" width="290" height="150" rx="10" fill="#f5f5f5" stroke="#333" stroke-width="2.5"/>
+<text x="2295.0" y="2706" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" fill="#111">Raspberry Pi 4</text>
+<text x="2295.0" y="2746" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="middle" fill="#333">USB-C power in</text>
+<text x="2295.0" y="2776" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#555">short thick cable</text>
+<line x1="2092.3333333333335" y1="2735.0" x2="2144.0" y2="2735.0" stroke="#d62728" stroke-width="5" marker-end="url(#arr)"/>
+<text x="691.6666666666667" y="2715.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#d62728">P+</text>
+<text x="2094.3333333333335" y="2715.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#d62728">5.1 V</text>
+<line x1="536.6666666666667" y1="2810" x2="536.6666666666667" y2="2860" stroke="#222" stroke-width="5"/>
+<line x1="536.6666666666667" y1="2860" x2="1943.3333333333335" y2="2860" stroke="#222" stroke-width="5"/>
+<line x1="1943.3333333333335" y1="2860" x2="1943.3333333333335" y2="2816" stroke="#222" stroke-width="5" marker-end="url(#arr)"/>
+<text x="1240.0" y="2850" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">BMS P-  -&gt;  XL4015 IN-   (common ground)</text>
+<rect x="40.0" y="2890" width="420" height="90" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="250.0" y="2928" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">USB-C 2S charger (8.4 V)</text>
+<text x="250.0" y="2960" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#111">output -&gt; BMS P+ / P-, never to cells</text>
+<rect x="2150.0" y="2890" width="290" height="90" rx="10" fill="#f5f5f5" stroke="#333" stroke-width="2.5"/>
+<text x="2295.0" y="2928" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">Fan +  (5.1 V)</text>
+<text x="2295.0" y="2960" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#111">switched by box 3C</text>
+<line x1="2088.3333333333335" y1="2790" x2="2119.166666666667" y2="2790" stroke="#d62728" stroke-width="4"/>
+<line x1="2119.166666666667" y1="2790" x2="2119.166666666667" y2="2935" stroke="#d62728" stroke-width="4"/>
+<line x1="2119.166666666667" y1="2935" x2="2144.0" y2="2935" stroke="#d62728" stroke-width="4" marker-end="url(#arr)"/>
+<rect x="40" y="3040" width="760" height="400" rx="12" fill="#fcfcfc" stroke="#999" stroke-width="2"/>
+<text x="60" y="3080" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="start" fill="#111">3B. HC-SR04 ECHO divider (in the box)</text>
+<text x="60" y="3188" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="start" fill="#8c564b">ECHO</text>
+<line x1="140" y1="3180" x2="220" y2="3180" stroke="#8c564b" stroke-width="4"/>
+<rect x="220" y="3166" width="120" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="280.0" y="3158" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">1.5 kOhm</text>
+<line x1="340" y1="3180" x2="470" y2="3180" stroke="#8c564b" stroke-width="4"/>
+<circle cx="470" cy="3180" r="7" fill="#333" stroke="#333" stroke-width="2"/>
+<line x1="470" y1="3180" x2="560" y2="3180" stroke="#8c564b" stroke-width="4"/>
+<text x="570" y="3178" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="start" fill="#111">pin 18</text>
+<text x="570" y="3206" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#111">(GPIO24) ~3.0 V</text>
+<line x1="470" y1="3180" x2="470" y2="3230" stroke="#333" stroke-width="4"/>
+<rect x="456" y="3230" width="28" height="110" rx="3" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="494" y="3293.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">2.2 kOhm</text>
+<line x1="470" y1="3340" x2="470" y2="3380" stroke="#222" stroke-width="4"/>
+<text x="470" y="3410" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">pin 30 (GND)</text>
+<rect x="830" y="3040" width="800" height="400" rx="12" fill="#fcfcfc" stroke="#999" stroke-width="2"/>
+<text x="850" y="3080" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="start" fill="#111">3C. Fan driver (NPN: 2N2222 / S8050 / BC547)</text>
+<circle cx="1260" cy="3290" r="48" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="1260" y="3298" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">NPN</text>
+<text x="860" y="3298" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="start" fill="#e6550d">pin 11</text>
+<text x="860" y="3324" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#111">(GPIO17)</text>
+<line x1="955" y1="3290" x2="1020" y2="3290" stroke="#e6550d" stroke-width="4"/>
+<rect x="1020" y="3276" width="110" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="1075.0" y="3268" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">1 kOhm</text>
+<line x1="1130" y1="3290" x2="1212" y2="3290" stroke="#e6550d" stroke-width="4"/>
+<text x="1190" y="3276" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#111">B</text>
+<line x1="1280" y1="3246" x2="1280" y2="3230" stroke="#333" stroke-width="4"/>
+<text x="1290" y="3236" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#111">C</text>
+<rect x="1220" y="3160" width="120" height="70" rx="8" fill="#fff3e0" stroke="#333" stroke-width="3"/>
+<text x="1280" y="3205" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">FAN</text>
+<line x1="1280" y1="3160" x2="1280" y2="3120" stroke="#d62728" stroke-width="4"/>
+<text x="1294" y="3132" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#d62728">Fan +  -&gt; 5.1 V (XL4015 out)</text>
+<line x1="1340" y1="3140" x2="1410" y2="3140" stroke="#333" stroke-width="3"/>
+<line x1="1410" y1="3140" x2="1410" y2="3250" stroke="#333" stroke-width="3"/>
+<line x1="1340" y1="3250" x2="1410" y2="3250" stroke="#333" stroke-width="3"/>
+<polygon points="1396,3210 1424,3210 1410,3185" fill="#333"/>
+<line x1="1394" y1="3182" x2="1426" y2="3182" stroke="#333" stroke-width="4"/>
+<text x="1432" y="3190" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#111">1N4148</text>
+<text x="1432" y="3214" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#111">band to Fan +</text>
+<line x1="1280" y1="3250" x2="1340" y2="3250" stroke="#333" stroke-width="3"/>
+<line x1="1340" y1="3140" x2="1280" y2="3140" stroke="#333" stroke-width="3"/>
+<line x1="1280" y1="3334" x2="1280" y2="3400" stroke="#222" stroke-width="4"/>
+<text x="1290" y="3354" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#111">E</text>
+<text x="1296" y="3412" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#111">XL4015 OUT- (GND)</text>
+<rect x="1660" y="3040" width="780" height="400" rx="12" fill="#fff5f5" stroke="#b00020" stroke-width="3"/>
+<text x="1680" y="3080" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="start" fill="#b00020">BEFORE FIRST POWER-ON</text>
+<text x="1684" y="3130" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#222">[ ] XL4015 output = 5.1 V, Pi NOT connected</text>
+<text x="1684" y="3168" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#222">[ ] No short 5V-GND or 3V3-GND (multimeter)</text>
+<text x="1684" y="3206" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#222">[ ] ECHO divider gives ~3.0 V at GPIO24 side</text>
+<text x="1684" y="3244" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#222">[ ] Fuse fitted, switch OFF while connecting</text>
+<text x="1684" y="3282" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#222">[ ] ToF boards labelled #1 LEFT / #2 RIGHT</text>
+<text x="1684" y="3320" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#222">[ ] Heatsink on, fan blows across it, vents in box</text>
+<text x="1684" y="3358" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#b00020">SEND BACK: wiring photos, side photo + measured</text>
+<text x="1684" y="3396" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#b00020">angles, any changes. Do NOT reflash the SD card.</text>
+<text x="1240.0" y="3478" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#555">SightWise FYP-2  |  FAST-NUCES Islamabad  |  If anything here cannot be done, call before changing it  -  especially angles and the two XSHUT wires.</text>
+</svg>
