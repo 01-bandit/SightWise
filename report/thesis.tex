@@ -16,9 +16,18 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{caption}
+\usepackage{xurl}
+\usepackage{xltabular}    % tabularx that can break across pages (long test-case table)
+% babel resets \bibname to "Bibliography" at \begin{document}; keep "References" (FYP-1 comment 3)
+\addto\captionsenglish{\renewcommand{\bibname}{References}}        % long URLs and paths break at any character instead of running into the margin
+
+% Numbered citations [1]: the class loads natbib in author-year mode, and long names such as
+% "World Health Organization 2019" cannot be hyphenated, which pushed lines past the margin.
+\setcitestyle{numbers,square,comma}
 
 \graphicspath{{figs/}}
 \setlist{itemsep=2pt, topsep=4pt}
+\setlist[enumerate]{leftmargin=*}   % make room for long labels such as FR-8.4
 % Table columns: L = ragged-right paragraph column that fills the remaining width
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}

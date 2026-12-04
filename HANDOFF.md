@@ -38,12 +38,19 @@ Report due **Sun Dec 6** · hardware back **Mon Dec 7** · freeze **Tue Dec 8** 
 - Team as in FYP-1: Anhar Munir, Muhammad Hammad ur Rehman, Ali Hamza. Never state that one member did the work.
 - Every FYP-1 / mid-eval remark is mapped to a report section in the plan's Phase 10.
 
-## Next actions (in order; Re-plan table has the days)
-1. Commit the perception core; install TeX Live; report skeleton builds.
-2. Report draft (Sat Dec 5), final + submit (Sun Dec 6). Laptop video runs (indoor + outdoor) for Ch 4.
-3. Perception → `main.py`; router fixes; phrase catalog + Piper clips; bring-up script (`tools/bringup.py`, step 8.0).
-4. sw-reflex C++ with fake sensors (Dec 7 morning); hardware bring-up + calibration (step 8.4) Dec 7; walk runs,
-   services, freeze Dec 8.
+## Status 2026-12-04 19:30
+- Code complete for the laptop (not yet on the Pi): sw-reflex C++ (reflex/, fake sensors, 7 ctest suites), ipc/ client,
+  perception in main.py + alert sink + Piper voice (models/piper/, gitignored) + 260 clips (data/clips/, gitignored,
+  regenerate with tools/generate_clips.py), router fixes, hazard_score formula, bring-up tooling (tools/bringup.py,
+  tools/pi_setup.sh, systemd/, docs/bringup.md). pytest 109 passed; ctest 7/7.
+- Report: report/ (LaTeX, `make` or `latexmk -pdf thesis.tex`), 70 pages, builds clean; testing chapter has real results
+  (docs/laptop_runs.md). Remaining: team review + submit Sun Dec 6.
+
+## Next actions
+1. Team reads report/thesis.pdf; fixes; submit Dec 6.
+2. Dec 7: docs/bringup.md runbook (pi_setup.sh, bringup.py, calibration incl. HC-SR04 floor on the classroom tiles), build
+   reflex on the Pi, copy models/piper + data/clips via tools/deploy.sh.
+3. Dec 8: system tests ST-01..ST-09 (report Table "System test cases"), services, freeze.
 
 ## Answered 2026-12-04
 - Demo: classroom at FAST, tiled floor. Title page unchanged, supervisor Ms. Zoya Sumbul Zaheer, no co-supervisor.

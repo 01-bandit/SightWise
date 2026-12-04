@@ -312,7 +312,7 @@ The changes, in order of measured effect:
         the autofocus is already locked.
   \item \textbf{Audio device kept open.} Starting \texttt{aplay} for every alert cost 138~ms. \texttt{sw-reflex} opens the ALSA
         device once and writes cached clips into it.
-  \item \textbf{Separate processes and core pinning}, and \textbf{newest-frame-only} processing (Section~\ref{sec:runtime}).
+  \item \textbf{Separate processes, core pinning and processing only the newest frame}, as described in Section~\ref{sec:runtime}.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -364,23 +364,23 @@ Start the cached clip & $\approx$ 10 & projected \\ \hline
 \caption{Third-party libraries and tools}
 \label{tab:apis}
 \small
-\begin{tabularx}{\textwidth}{|P{2.9cm}|P{2.0cm}|L|P{3.6cm}|}
+\begin{tabularx}{\textwidth}{|P{2.8cm}|P{2.2cm}|L|P{3.8cm}|}
 \hline
 \textbf{Library / tool} & \textbf{Version} & \textbf{Purpose} & \textbf{Main function / class used} \\ \hline
-Ultralytics YOLO \citep{jocher2024yolo11} & 8.4 & Training, export and inference of the detectors and the currency classifier & \texttt{YOLO()}, \texttt{model.predict()}, \texttt{model.export()} \\ \hline
+Ultralytics YOLO \citep{jocher2024yolo11} & 8.4 & Training, export and inference of the detectors and the currency classifier & \path{YOLO()}, \path{model.predict()}, \path{model.export()} \\ \hline
 NCNN \citep{ncnn2017} & 1.0.20260526 & Fast CPU inference on the Pi & loaded through Ultralytics \\ \hline
-Picamera2 & 0.3 & Camera stream and stills & \texttt{Picamera2.capture\_array()}, \texttt{switch\_mode\_and\_capture\_array()} \\ \hline
-OpenCV & 5.0 & Image processing for OCR, video input on the laptop & \texttt{cv2.Canny}, \texttt{cv2.adaptiveThreshold} \\ \hline
-SciPy & 1.x & Hungarian assignment in the tracker & \texttt{linear\_sum\_assignment} \\ \hline
-Tesseract OCR \citep{smith2007tesseract} & 5.x & Text recognition & \texttt{pytesseract.image\_to\_string} \\ \hline
-Vosk \citep{vosk} & 0.3.45 & Offline speech recognition & \texttt{KaldiRecognizer.AcceptWaveform} \\ \hline
-Piper \citep{piper} & 1.x & Rendering the alert clips offline on the laptop & \texttt{piper} voice synthesis \\ \hline
-eSpeak NG \citep{espeakng} & 1.5x & Free-text speech on the device & \texttt{espeak-ng} command \\ \hline
+Picamera2 & 0.3 & Camera stream and stills & \path{Picamera2.capture_array()}, \path{switch_mode_and_capture_array()} \\ \hline
+OpenCV & 5.0 & Image processing for OCR, video input on the laptop & \path{cv2.Canny}, \path{cv2.adaptiveThreshold} \\ \hline
+SciPy & 1.x & Hungarian assignment in the tracker & \path{linear_sum_assignment} \\ \hline
+Tesseract OCR \citep{smith2007tesseract} & 5.x & Text recognition & \path{pytesseract.image_to_string} \\ \hline
+Vosk \citep{vosk} & 0.3.45 & Offline speech recognition & \path{KaldiRecognizer.AcceptWaveform} \\ \hline
+Piper \citep{piper} & 1.x & Rendering the alert clips offline on the laptop & \path{piper} voice synthesis \\ \hline
+eSpeak NG \citep{espeakng} & 1.5x & Free-text speech on the device & \path{espeak-ng} command \\ \hline
 ZeroMQ / pyzmq \citep{hintjens2013zeromq} & 4.3 / 26--27 & Messages between the two processes & PUSH/PULL, PUB/SUB sockets \\ \hline
-ALSA (libasound) & 1.2 & Low-latency audio output in C++ & \texttt{snd\_pcm\_open}, \texttt{snd\_pcm\_writei} \\ \hline
+ALSA (libasound) & 1.2 & Low-latency audio output in C++ & \path{snd_pcm_open}, \path{snd_pcm_writei} \\ \hline
 libgpiod & 2.x & Ultrasonic echo timing with kernel timestamps & edge-event requests \\ \hline
-Linux i2c-dev & kernel & VL53L0X driver & \texttt{ioctl(I2C\_RDWR)} \\ \hline
-NetworkX \citep{hagberg2008networkx}, OSMnx \citep{boeing2017osmnx} & 3.x & Offline road graph and shortest paths & \texttt{read\_graphml}, \texttt{shortest\_path} \\ \hline
+Linux i2c-dev & kernel & VL53L0X driver & \path{ioctl(I2C_RDWR)} \\ \hline
+NetworkX \citep{hagberg2008networkx}, OSMnx \citep{boeing2017osmnx} & 3.x & Offline road graph and shortest paths & \path{read_graphml}, \path{shortest_path} \\ \hline
 pytest & 8.x & Unit tests & test functions, fixtures \\ \hline
 \end{tabularx}
 \end{table}

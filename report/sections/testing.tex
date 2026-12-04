@@ -12,14 +12,15 @@ Python modules are tested with pytest and the C++ reflex program with its own te
 replaced by scripted fakes (simulated range readings, a silent audio sink, temporary local sockets), so every rule can be
 tested on any computer.
 
-\begin{table}[H]
-\centering
-\caption{Unit test cases (selection; all automated)}
-\label{tab:unit-cases}
-\small
-\begin{tabularx}{\textwidth}{|P{1.2cm}|P{1.5cm}|L|L|P{1.0cm}|}
+{\small
+\begin{xltabular}{\textwidth}{|P{1.1cm}|P{1.4cm}|L|L|P{1.1cm}|}
+\caption{Unit test cases (selection; all automated)}\label{tab:unit-cases}\\
 \hline
 \textbf{ID} & \textbf{Req.} & \textbf{Test objective and input} & \textbf{Expected result} & \textbf{Status} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Req.} & \textbf{Test objective and input} & \textbf{Expected result} & \textbf{Status} \\ \hline
+\endhead
 UT-01 & FR-2.1 & Outdoor duplicates ``Car''/``car'' and ``Speed Breaker''/``speed\_breaker'' through the class map & One canonical name each & Pass \\ \hline
 UT-02 & FR-2.3 & Tracker: the same object with 3 missed frames, then with 4 missed frames & ID kept after 3; new ID after 4 & Pass \\ \hline
 UT-03 & FR-2.3 & Tracker: a new object; a different class at the same place & Needs 2 hits before it is confirmed; never matched across classes & Pass \\ \hline
@@ -38,8 +39,8 @@ UT-15 & FR-8.4 & ``goodbye'' command & Conversation ends; perception and safety 
 UT-16 & FR-6.3 & ``take me to \ldots'' followed at once by another command & Second command answered while the route is planned & Pass \\ \hline
 UT-17 & FR-8.2 & Phrase catalogue & Every hazard class has phrases for 3 sides $\times$ 2 distance bands; IDs unique; each $\le$ 6 words & Pass \\ \hline
 UT-18 & -- & Bring-up script in fake mode with a failing GPS & GPS reported as FAIL with a wiring hint; all other checks PASS & Pass \\ \hline
-\end{tabularx}
-\end{table}
+\end{xltabular}
+}
 
 \begin{table}[H]
 \centering
@@ -102,7 +103,7 @@ announcement rates are below the 2 per minute limit of USE-2.
 \subsection{System Test Cases on the Glasses}
 \label{sec:system-tests}
 
-The following tests run on the assembled glasses after the bring-up checks (\texttt{tools/bringup.py}: I2C addresses 0x29, 0x30
+The following tests run on the assembled glasses after the bring-up checks (\path{tools/bringup.py}: I2C addresses 0x29, 0x30
 and 0x40, sensor readings, left/right mapping, audio channels, camera, microphone, GPS, fan, shutdown button). Each test maps to a
 requirement in Chapter~\ref{ch:req}.
 
