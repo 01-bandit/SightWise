@@ -1,0 +1,38 @@
+\appendix
+\chapter{Hardware Wiring and Mounting}
+\label{app:wiring}
+
+The glasses were assembled by an electronics shop from the specification and diagram below. Pin numbers are physical
+header pins of the Raspberry Pi~4. The diagram is generated from \texttt{docs/diagram/make\_wiring\_diagram.py}, and the full
+text specification is \texttt{docs/shop\_spec.md}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{wiring_v3.png}
+  \caption{Wiring and mounting diagram given to the fitting shop}
+  \label{fig:wiring}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Raspberry Pi pin assignment}
+\label{tab:pins}
+\small
+\begin{tabularx}{\textwidth}{|P{3.4cm}|P{2.6cm}|L|}
+\hline
+\textbf{Device} & \textbf{Signal} & \textbf{Pi pin (BCM GPIO)} \\ \hline
+HC-SR04 & TRIG / ECHO & 16 (GPIO23) / 18 (GPIO24) through a 1.5~k$\Omega$/2.2~k$\Omega$ divider \\ \hline
+VL53L0X \#1 left & XSHUT / INT & 40 (GPIO21) / 37 (GPIO26) \\ \hline
+VL53L0X \#2 right & XSHUT / INT & 36 (GPIO16) / 31 (GPIO6) \\ \hline
+Both VL53L0X, INA219 & SDA / SCL & 3 (GPIO2) / 5 (GPIO3); addresses 0x30, 0x29, 0x40 \\ \hline
+SPH0645 microphone & BCLK / LRCL / DOUT & 12 (GPIO18) / 35 (GPIO19) / 38 (GPIO20) \\ \hline
+NEO-M8N GPS & TX / RX & 10 (GPIO15 RXD) / 8 (GPIO14 TXD) \\ \hline
+Fan (NPN driver) & control & 11 (GPIO17) \\ \hline
+Shutdown button & input & 13 (GPIO27) and 34 (GND) \\ \hline
+Camera Module 3 & CSI ribbon & CAMERA connector \\ \hline
+Headphones & audio & 3.5~mm jack \\ \hline
+\end{tabularx}
+\end{table}
+
+The two VL53L0X sensors share the I2C address 0x29 at power-up. At boot, both are held in reset through their XSHUT lines;
+sensor \#1 is released and moved to 0x30, then sensor \#2 is released and keeps 0x29.

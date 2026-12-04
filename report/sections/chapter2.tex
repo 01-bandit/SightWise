@@ -1,0 +1,208 @@
+\chapter{Project Requirements}
+\label{ch:req}
+
+This chapter lists the functional and non-functional requirements of the final system. Requirements carried over
+from FYP-1 keep their meaning; requirements that are new or changed in FYP-2 are marked \textbf{(new)} or
+\textbf{(changed)}. Each requirement has an identifier so that the test cases in Chapter~\ref{ch:impl} can refer to
+it.
+
+\section{Use-case/Event Response Table/Storyboarding}
+
+Figure~\ref{fig:usecase} shows the actors and use cases from FYP-1. FYP-2 adds two system-initiated use cases that
+need no command from the user: \emph{receive range alert} (triggered by the range sensors) and \emph{receive hazard
+announcement} (triggered by the camera). They are listed in the event-response table below. Location sharing is
+optional and not part of the demonstration build.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{usecase.png}
+  \caption{Use case diagram of the Sight Wise system (from FYP-1)}
+  \label{fig:usecase}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Event-response table for the proactive (system-initiated) events}
+\label{tab:events}
+\small
+\begin{tabularx}{\textwidth}{|P{4.2cm}|L|P{2.6cm}|}
+\hline
+\textbf{Event} & \textbf{System response} & \textbf{Priority} \\ \hline
+Obstacle closer than 0.5~m on the left or right at head height & Beep on the matching ear; repeat after 5~s if it
+is still close & P0 (beep) \\ \hline
+Floor 1.6--2.0~m ahead drops away (step down) & Two low tones & P0 (beep) \\ \hline
+Low obstacle on the floor ahead & Fast high tones & P0 (beep) \\ \hline
+Camera hazard crosses the hazard-score threshold & Short phrase with class, side and distance, e.g. ``stairs
+ahead, close''; at most once per object per 8~s & P1 (hazard) \\ \hline
+Zebra crossing or traffic light seen (outdoor) & Short information phrase & P2 (info) \\ \hline
+Ultrasonic gets no echo (e.g. smooth floor) & Floor state ``unknown''; no alert & none \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Functional Requirements}
+
+\subsection{Module 1: Distance Awareness and Collision Avoidance}
+\begin{enumerate}[label=FR-1.\arabic*]
+  \item The system shall read the left and right time-of-flight sensors at least 20 times per second each and
+        beep on the matching side when an obstacle is closer than 0.5~m for two consecutive readings.
+        \textbf{(changed)}
+  \item The system shall calibrate the floor distance seen by the downward ultrasonic sensor at start-up and
+        alert when the floor distance increases by more than 0.20~m (step down) or decreases by more than
+        0.18~m (low obstacle) for four consecutive filtered readings. \textbf{(new)}
+  \item The system shall never treat a missing ultrasonic echo as a drop. \textbf{(new)}
+  \item The range alerts shall run continuously from boot, without user activation, and shall not stop when the
+        voice assistant is closed with ``goodbye''. \textbf{(changed)}
+  \item Beeps shall take priority over all spoken output. \textbf{(new)}
+\end{enumerate}
+
+\subsection{Module 2: Indoor Object Detection}
+\begin{enumerate}[label=FR-2.\arabic*]
+  \item The system shall detect indoor objects (27 classes, including stairs, doors, chairs, tables, people) in
+        the live camera stream.
+  \item The system shall announce hazards automatically with class, side (left, ahead, right) and a distance band,
+        without a voice command. \textbf{(new)}
+  \item The system shall not repeat an announcement for the same object, or the same class on the same side,
+        within 8 seconds. \textbf{(new)}
+  \item On ``what is in front of me'', the system shall describe the currently tracked objects with side and
+        distance.
+\end{enumerate}
+
+\subsection{Module 3: Text Recognition and Reading (OCR)}
+\begin{enumerate}[label=FR-3.\arabic*]
+  \item On ``read text'', the system shall capture a full-resolution still, detect and straighten the page, and
+        extract the text with Tesseract. \textbf{(changed)}
+  \item The system shall read the extracted text aloud sentence by sentence.
+\end{enumerate}
+
+\subsection{Module 4: Currency Detection and Denomination Recognition}
+\begin{enumerate}[label=FR-4.\arabic*]
+  \item On ``identify currency'', the system shall classify the note in a full-resolution still. \textbf{(changed)}
+  \item The system shall support Rs.~10, 20, 50, 100, 500, 1000 and 5000 notes, front and back. \textbf{(changed)}
+  \item The system shall speak the denomination, or ask the user to hold the note closer when the confidence is low.
+\end{enumerate}
+
+\subsection{Module 5: Outdoor Obstacle Awareness}
+\begin{enumerate}[label=FR-5.\arabic*]
+  \item The system shall detect outdoor obstacles (vehicles, people, poles, potholes, speed breakers and others)
+        in the live stream when in outdoor mode.
+  \item The system shall announce outdoor hazards proactively with the same rules as FR-2.2 and FR-2.3.
+        \textbf{(new)}
+  \item The system shall announce zebra crossings and traffic lights as information, not as warnings.
+        \textbf{(new)}
+  \item The user shall be able to switch between indoor and outdoor mode by voice.
+\end{enumerate}
+
+\subsection{Module 6: Navigation and Offline GPS Routing}
+\begin{enumerate}[label=FR-6.\arabic*]
+  \item The system shall accept a spoken destination and compute a route on the offline road graph.
+  \item The system shall give turn-by-turn spoken instructions from the GPS position.
+  \item Navigation shall run in the background and shall not block other commands or alerts; ``stop navigation''
+        shall cancel it. \textbf{(changed)}
+  \item The system shall tell the user when the GPS has no fix.
+\end{enumerate}
+
+\subsection{Module 7: Location Sharing and Family Dashboard (Optional)}
+\begin{enumerate}[label=FR-7.\arabic*]
+  \item If enabled, the system shall share the user's location with a family dashboard on the local network. This
+        module is optional and disabled in the demonstration build.
+\end{enumerate}
+
+\subsection{Module 8: Speech Recognition and Speech Output}
+\begin{enumerate}[label=FR-8.\arabic*]
+  \item The system shall recognise English voice commands offline.
+  \item Every alert and system message shall come from a single phrase catalogue and be played from a pre-rendered
+        clip. \textbf{(new)}
+  \item Free text (OCR results, answers) shall be spoken with an offline text-to-speech engine.
+  \item ``Goodbye'' shall end the conversation without stopping the safety functions. \textbf{(changed)}
+\end{enumerate}
+
+\section{Non-Functional Requirements}
+
+\subsection{Reliability}
+\begin{enumerate}[label=REL-\arabic*]
+  \item The range alerts shall keep working if the Python application crashes or is restarted; this is achieved
+        by running them in a separate process (\texttt{sw-reflex}).
+  \item Both processes shall be restarted automatically by the operating system within 2 seconds of a failure.
+  \item Loss of GPS, a missing voice clip or a failed OCR attempt shall be reported to the user and shall not stop
+        any other function.
+  \item The device shall run for at least 60 minutes on battery with alerts active, without a crash and without
+        CPU throttling.
+\end{enumerate}
+
+\subsection{Usability}
+\begin{enumerate}[label=USE-\arabic*]
+  \item Spoken alerts shall be at most six words, and every spoken message at most ten words, to keep the
+        listening load low while walking.
+  \item False alerts shall stay at or below 2 per minute on a fixed indoor walking route, and the same object shall
+        not be announced more than once in 8 seconds, to avoid alert fatigue.
+  \item The system shall acknowledge a recognised voice command within 1 second.
+  \item The user shall be able to use the core functions with at most eight commands (inside, outside, what is in
+        front, read text, currency, take me to, where am I, goodbye).
+  \item Audio shall leave the ears partly open (one earbud or open-ear headphones are recommended), so traffic
+        sounds remain audible.
+\end{enumerate}
+
+\subsection{Performance}
+\label{sec:nfr-perf}
+
+The FYP-1 report stated a 350~ms response and a 10~FPS detection rate without justification. In this iteration
+the performance requirements are derived from how fast a person walks, how far the sensors see, and how fast a
+person reacts to a sound.
+
+\textbf{Inputs to the derivation.}
+\begin{itemize}
+  \item Walking speed: comfortable walking speed of adults is about 1.3--1.5~m/s \citep{bohannon1997walking}.
+        We use $v = 1.4$~m/s as a conservative upper value; users with visual impairment usually walk slower.
+  \item Reaction time to a sound: about 0.2--0.3~s \citep{jain2015reaction}. We use $t_r = 0.3$~s.
+  \item Stopping distance after reacting: about one step, $d_s \approx 0.7$~m.
+  \item Camera geometry: the camera is 1.60~m above the ground and tilted 13$^\circ$ down with a 41$^\circ$
+        vertical field of view, so the lower image edge meets the floor at
+        $d_{\text{floor}} = 1.60 / \tan(13^\circ + 20.5^\circ) = 2.42$~m. A floor-level hazard first becomes visible
+        at about 2.4~m.
+\end{itemize}
+
+\textbf{Camera hazards.} From the moment a floor-level hazard comes into view, the user may walk
+\[
+  d_{\text{budget}} = d_{\text{floor}} - d_s - v\,t_r = 2.42 - 0.7 - 1.4 \times 0.3 = 1.30~\text{m}
+\]
+before the warning becomes useless, which is $1.30 / 1.4 = 0.93$~s. The tracker confirms an object after two
+frames, so the time budget is spent as two frame periods plus the alert latency:
+\[
+  2\,T_{\text{frame}} + t_{\text{alert}} \le 0.93~\text{s}.
+\]
+With $t_{\text{alert}} \le 0.5$~s this requires $T_{\text{frame}} \le 0.21$~s, i.e.\ at least about 5 frames per
+second. This gives:
+\begin{enumerate}[label=PER-\arabic*]
+  \item The camera pipeline shall process at least 5 frames per second (frame period $\le$ 200~ms).
+  \item From the frame in which a hazard is confirmed to the start of the spoken phrase, the 95th percentile
+        latency shall be below 500~ms.
+\end{enumerate}
+The old 10~FPS figure is not needed for safety and is not reachable on a Raspberry Pi~4 with the current models
+(measured 5.3~FPS, Section~\ref{sec:perf}).
+
+\textbf{Range beeps.} Every 100~ms of delay lets the user walk $1.4 \times 0.1 = 0.14$~m closer. The side guard
+fires at 0.5~m; to keep at least about 0.35~m between the user and the obstacle at the moment of the beep, the
+delay must stay below about 100~ms:
+\begin{enumerate}[label=PER-\arabic*, resume]
+  \item From the range reading that crosses the threshold to the start of the beep, the 95th percentile latency
+        shall be below 100~ms.
+\end{enumerate}
+The side guard is a last-moment warning that complements the cane; the 0.5~m threshold is a tuning parameter that
+can be raised after the walk tests.
+
+\textbf{On-request answers.} ``What is in front of me'' and similar commands are not safety-critical. Vosk needs
+about 0.5~s of silence to finalise a command, so:
+\begin{enumerate}[label=PER-\arabic*, resume]
+  \item From the end of the user's command to the start of the spoken answer to ``what is in front of me'', the
+        95th percentile latency shall be below 1.5~s.
+  \item Reading and currency answers shall start within 3~s of the command (they need a 12-megapixel still,
+        about 0.4~s, plus recognition).
+\end{enumerate}
+
+\subsection{Security}
+\begin{enumerate}[label=SEC-\arabic*]
+  \item All core functions shall work offline; no camera image, audio or location shall be sent off the device.
+  \item Camera frames and audio shall be processed in memory and not stored, except for debugging logs that the
+        developer turns on explicitly.
+  \item The inter-process messages shall use local Unix sockets only (\texttt{ipc://}), not network ports.
+\end{enumerate}

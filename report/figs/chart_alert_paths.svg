@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760">
+<defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#333"/></marker><marker id="ap" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#b0306a"/></marker><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#1f5fa8" stroke-width="5"/></pattern></defs>
+<rect width="1600" height="760" fill="#fff"/>
+<text x="800.0" y="46" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="30" font-weight="bold" text-anchor="middle" fill="#111">Alert paths: measured parts vs projected end-to-end (ms)</text>
+<line x1="140" y1="590.0" x2="1540" y2="590.0" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="597.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">0</text>
+<line x1="140" y1="516.1538461538462" x2="1540" y2="516.1538461538462" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="523.1538461538462" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">100</text>
+<line x1="140" y1="442.30769230769226" x2="1540" y2="442.30769230769226" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="449.30769230769226" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">200</text>
+<line x1="140" y1="368.46153846153845" x2="1540" y2="368.46153846153845" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="375.46153846153845" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">300</text>
+<line x1="140" y1="294.6153846153846" x2="1540" y2="294.6153846153846" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="301.6153846153846" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">400</text>
+<line x1="140" y1="220.76923076923077" x2="1540" y2="220.76923076923077" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="227.76923076923077" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">500</text>
+<line x1="140" y1="146.9230769230769" x2="1540" y2="146.9230769230769" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="153.9230769230769" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">600</text>
+<line x1="140" y1="110" x2="140" y2="590" stroke="#333" stroke-width="2"/>
+<line x1="140" y1="590" x2="1540" y2="590" stroke="#333" stroke-width="2"/>
+<text x="40" y="350.0" transform="rotate(-90 40 350.0)" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#333">milliseconds</text>
+<rect x="198.3" y="488.1" width="169.0" height="101.9" fill="#c77700" stroke="#c77700" stroke-width="2"/>
+<text x="282.83333333333337" y="480.0923076923077" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">138</text>
+<rect x="373.3" y="582.6" width="169.0" height="7.4" fill="url(#hatch)" stroke="#1f5fa8" stroke-width="2"/>
+<text x="457.83333333333337" y="574.6153846153846" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">10</text>
+<text x="373.33333333333337" y="622" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#222">audio start</text>
+<rect x="665.0" y="340.4" width="169.0" height="249.6" fill="url(#hatch)" stroke="#c77700" stroke-width="2"/>
+<text x="749.5000000000001" y="332.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">338</text>
+<rect x="840.0" y="530.9" width="169.0" height="59.1" fill="url(#hatch)" stroke="#1f5fa8" stroke-width="2"/>
+<text x="924.5000000000001" y="522.9230769230769" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">80</text>
+<text x="840.0000000000001" y="622" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#222">range -&gt; beep</text>
+<rect x="1306.7" y="294.6" width="169.0" height="295.4" fill="url(#hatch)" stroke="#1f5fa8" stroke-width="2"/>
+<text x="1391.1666666666667" y="286.6153846153846" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">400</text>
+<text x="1306.6666666666667" y="622" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#222">camera hazard -&gt; speech</text>
+<rect x="140" y="690" width="28" height="22" fill="#c77700" stroke="none" stroke-width="0"/>
+<text x="178" y="708" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#111">v2 (aplay per alert, Python thread)</text>
+<rect x="585" y="690" width="28" height="22" fill="#1f5fa8" stroke="none" stroke-width="0"/>
+<text x="623" y="708" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#111">v3 (ALSA kept open, C++ reflex)</text>
+<rect x="986" y="690" width="28" height="22" fill="url(#hatch)" stroke="#1f5fa8" stroke-width="2"/>
+<text x="1024" y="708" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#111">projected (not yet measured on the glasses)</text>
+<text x="800.0" y="744" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="middle" fill="#555" font-style="italic">Measured: aplay start 138 ms (docs/baseline.md). Others are budgets from measured stage times (see the latency-budget table).</text>
+</svg>

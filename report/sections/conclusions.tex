@@ -1,0 +1,40 @@
+\chapter{Conclusions and Future Work}
+\label{ch:conclusion}
+
+\section{Conclusion}
+
+Sight Wise started as a voice-driven assistant that answered when asked. In this final iteration it became a proactive
+safety aid. The main results are:
+\begin{itemize}
+  \item A two-process architecture in which a small C++ program owns the range sensors and the audio output, so beeps never
+        wait for the camera, the voice assistant or a crash in the Python code.
+  \item A proactive perception pipeline (detector, class map, tracker, hazard scorer) that announces each hazard once, with
+        side and distance, where distance comes from camera geometry instead of box size.
+  \item Sensor coverage redesigned around where cane users get hurt: two time-of-flight sensors at head height on both sides
+        and an ultrasonic sensor aimed at the floor 1.6--2.0~m ahead for steps and low obstacles.
+  \item Measured performance work on the Raspberry Pi~4: camera capture from 120 to 5~ms, processing per frame from 316 to
+        about 187~ms, and a quantization study showing that INT8 is unsafe for the indoor model while NCNN and a smaller input
+        size give the real speed-up.
+  \item Requirements and tests tied to numbers that can be checked: performance targets derived from walking speed, sensor
+        range and reaction time, and unit tests for every safety-critical rule.
+\end{itemize}
+
+Limitations remain. End-to-end latencies on the assembled glasses are projected, not yet measured, and walk tests are
+pending. The floor monitor may misread on very smooth floors and during strong head nods; it reports ``unknown'' rather than
+a false drop, but this reduces coverage. The side guard warns late by design and supports, not replaces, the white cane.
+Reading is English only for the demonstration.
+
+\section{Future Work}
+
+\begin{enumerate}
+  \item \textbf{Measured walk tests and endurance:} run the latency suite, three indoor walking routes and an outdoor route,
+        and a 60-minute battery test on the assembled glasses, and report the numbers against Chapter~\ref{ch:req}.
+  \item \textbf{Depth sensing:} add an inertial sensor for head-motion compensation of the floor monitor and visual-inertial
+        odometry, or a small depth camera, which would also make the room-reconstruction idea (Section~\ref{sec:alternatives})
+        feasible.
+  \item \textbf{Faster compute:} move to a Raspberry Pi~5 and a C++ NCNN detector, and evaluate newer NMS-free detectors such
+        as YOLO26 after retraining.
+  \item \textbf{Urdu:} Urdu text reading with Tesseract's Urdu model, and later Urdu voice commands.
+  \item \textbf{On-request scene descriptions} with a small vision-language model when hardware allows.
+  \item \textbf{Location sharing:} integrate the optional family dashboard with explicit user consent.
+\end{enumerate}

@@ -1,0 +1,20 @@
+Sight Wise is a pair of offline smart glasses that helps visually impaired people walk safely and handle daily
+tasks. FYP-1 delivered on-request features: indoor and outdoor object detection, text reading, Pakistani
+currency recognition and offline GPS navigation, all triggered by voice. Evaluators asked for outdoor testing,
+better hardware research, more accurate obstacle detection and lower latency. This report covers the
+final iteration, which makes the system \emph{proactive}: it warns the user about hazards while they walk,
+without being asked.
+
+The device runs on a Raspberry Pi~4 worn at the back of the neck, with a camera, an ultrasonic sensor and two
+time-of-flight sensors on the glasses. The software is split into two processes. A small C++ program reads the
+range sensors, decides which alert plays first and keeps the audio device open, so an obstacle beep does not
+wait for the rest of the system. A Python process runs a YOLO11-nano detector, a Kalman/IoU tracker and a hazard
+scorer that estimates each object's distance from the camera's known height and tilt, then speaks short
+pre-recorded phrases. The ultrasonic sensor points 42$^\circ$ down to watch the floor 1.6--2.0~m ahead for steps
+and low obstacles.
+
+Measured on the Raspberry Pi, camera capture fell from 120~ms to 5~ms and the processing time per frame from
+316~ms to about 187~ms. Quantization experiments showed that INT8 lost 0.22 mAP50 on the indoor model, so FP16
+and FP32 NCNN models are used. End-to-end alert latency on the final glasses is projected from these measurements
+at under 100~ms for a range beep and about 400~ms for a spoken hazard; walk tests on the assembled glasses are
+planned before the final demonstration.

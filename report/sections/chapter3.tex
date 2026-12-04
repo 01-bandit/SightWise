@@ -1,0 +1,333 @@
+\chapter{System Overview}
+\label{ch:overview}
+
+Sight Wise has two jobs that pull in different directions. Safety alerts must be fast and must never wait for
+anything else. The on-request features (reading, currency, navigation, answering questions) are heavy and can take
+a second or two. FYP-1 ran everything in one Python program with threads, so a long task or a slow audio start could
+delay a warning. The FYP-2 design separates the two jobs into two processes and gives each a fixed share of the
+processor.
+
+\section{Architectural Design}
+
+\subsection{Box-and-Line Overview}
+
+Figure~\ref{fig:boxline} shows the main parts. The glasses carry the sensors; the neck box carries the computer,
+battery, microphone and GPS. In software, a \emph{reflex layer} written in C++ owns the range sensors and the audio
+output, and a \emph{perception and voice layer} written in Python runs the camera models, the voice commands and the
+on-request features. The Python layer never plays audio itself; it sends alert requests to the reflex layer.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{box_and_line_v3.png}
+  \caption{Box-and-line overview of Sight Wise v3}
+  \label{fig:boxline}
+\end{figure}
+
+\subsection{Runtime Architecture}
+\label{sec:runtime}
+
+The architecture style is \emph{layered with an event-driven core}: a lower, time-critical layer (reflex) and an
+upper, best-effort layer (perception and voice) that talk through messages. Figure~\ref{fig:arch} maps the modules to
+processes and threads.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{architecture_v3.png}
+  \caption{Runtime architecture: processes, threads and messages on the Raspberry Pi~4}
+  \label{fig:arch}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Processes and threads}
+\label{tab:threads}
+\small
+\begin{tabularx}{\textwidth}{|P{3.4cm}|P{2.2cm}|L|}
+\hline
+\textbf{Unit} & \textbf{Where} & \textbf{Job} \\ \hline
+\texttt{sw-reflex} sensor threads & C++, core 3 & One thread per sensor: two VL53L0X at about 30~Hz and the HC-SR04 at about 15~Hz,
+each writing its latest value to a mailbox. \\ \hline
+\texttt{sw-reflex} logic & C++, core 3 & Median filters, side guard, floor monitor; turns readings into P0 beeps. \\ \hline
+\texttt{sw-reflex} arbiter + audio & C++, core 3 & One priority queue (P0 beep, P1 hazard, P2 info). The ALSA audio device is opened once at
+start-up and kept open. \\ \hline
+Camera thread & Python, cores 0--2 & Keeps only the newest 1280$\times$720 frame from the Camera Module~3. \\ \hline
+Perception thread & Python, cores 0--2 & Detector, class map, tracker and hazard scorer on the newest frame; sends P1 alerts. \\ \hline
+Voice thread & Python, cores 0--2 & Microphone to Vosk to the command router. \\ \hline
+Task worker & Python, cores 0--2 & On-request tasks: scene answer, OCR, currency. \\ \hline
+Navigation thread & Python, cores 0--2 & GPS fixes, route following, turn instructions; cancellable. \\ \hline
+\end{tabularx}
+\end{table}
+
+The design decisions behind this structure:
+\begin{enumerate}
+  \item \textbf{Two processes instead of threads in one.} Python runs only one thread at a time because of its
+        global interpreter lock, and the old design started a new \texttt{aplay} process for every alert, which
+        cost 138~ms before any sound came out (measured, Table~\ref{tab:baseline}). A separate C++ process keeps the
+        beep path short and survives a crash of the Python process.
+  \item \textbf{C++ only where it measurably helps.} With the camera fixed, Python adds only about 18--25~ms to a
+        $\sim$190~ms frame, so the detector stays in Python; the sensors and audio, which sit on the 100~ms beep path,
+        moved to C++.
+  \item \textbf{Core pinning.} \texttt{systemd} pins \texttt{sw-reflex} to CPU core 3 and the Python process to cores
+        0--2, so the detector, which uses every core it can get, cannot starve the sensor threads.
+  \item \textbf{Newest frame only.} The perception thread always takes the latest frame and drops older ones, so a slow
+        frame never builds a queue of stale images.
+  \item \textbf{One owner of the speaker.} All sound goes through the arbiter, so a hazard phrase can interrupt an
+        information phrase and a beep can interrupt both, and messages older than their time-to-live are dropped
+        instead of being spoken late.
+  \item \textbf{Local messages.} The processes talk over ZeroMQ \citep{hintjens2013zeromq} on local Unix sockets: the
+        Python side pushes alert requests and subscribes to range and floor events.
+\end{enumerate}
+
+\section{Hardware Design and Selection}
+\label{sec:hw-selection}
+
+\subsection{Form Factor}
+
+FYP-1 assumed a head-mounted unit. Weighing the parts showed that putting the battery and computer on the head would
+add over 300~g, so the final design splits the device: only the sensors and their wiring (well under 100~g) sit on a plain pair of glasses,
+and the Raspberry Pi, the 2-cell battery pack, the power electronics, the microphone and the GPS sit in a box worn high
+at the back of the neck. An 11-wire cable and the camera ribbon connect the two. The parts are fitted by an electronics
+shop to a written specification and wiring diagram (Appendix~\ref{app:wiring}).
+
+\subsection{Sensor Layout and Coverage}
+
+Figure~\ref{fig:coverage} shows what each sensor sees for a user 1.70~m tall (sensors about 1.60~m above the ground).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{sensor_coverage.png}
+  \caption{Sensor angles and coverage, side view and top view, drawn to scale}
+  \label{fig:coverage}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Camera Module 3, 13$^\circ$ down.} With a 41$^\circ$ vertical field of view \citep{rpi_cm3}, the lower edge
+        meets the floor at $1.60/\tan(33.5^\circ) = 2.42$~m and the upper edge is 7.5$^\circ$ above horizontal, so head-height
+        objects in front stay in view.
+  \item \textbf{HC-SR04, 42$^\circ$ down.} The tilt that aims the beam axis at the floor a distance $d$ ahead is
+        $\theta = \arctan(1.60/d)$: 47$^\circ$ for 1.5~m, 42$^\circ$ for 1.75~m and 39$^\circ$ for 2.0~m. At 42$^\circ$ the beam axis
+        meets the floor 1.78~m ahead, and a $\pm 3^\circ$ mounting error keeps it inside 1.6--2.0~m. On a flat floor the sensor
+        reads a slant distance of $1.60/\sin 42^\circ = 2.39$~m. A 17~cm step down lengthens this by about 0.25~m and a 15~cm
+        tall obstacle shortens it by about 0.22~m, which the floor monitor detects. This closes the gap that the camera
+        leaves between the feet and 2.4~m.
+  \item \textbf{Two VL53L0X, level, 11$^\circ$ outward.} Each has a 25$^\circ$ field of view and about 1.2~m range in its default
+        mode \citep{st_vl53l0x}. Turned 11$^\circ$ out, their cones meet just in front of the nose and guard head height on both
+        sides, where cane users get hurt most often \citep{manduchi2011accidents}.
+\end{itemize}
+
+The floor-facing ultrasonic sensor has two known weaknesses, which the software handles explicitly. A head nod of
+$\pm5^\circ$ changes the flat-floor reading by about $+0.27/-0.20$~m, similar to one step, so an alert needs four
+consecutive filtered readings. Smooth tiles can reflect the ping away so that no echo returns; a missing echo is treated as
+``unknown'' and never as a drop.
+
+\subsection{Range Sensor Selection}
+
+The mid-evaluation panel suggested LiDAR for 360$^\circ$ obstacle detection. Table~\ref{tab:sensors} compares the
+options against what a head-worn device can carry. Values are typical figures from the manufacturers' datasheets;
+prices are approximate list prices at the time of writing.
+
+\begin{table}[H]
+\centering
+\caption{Range sensor options for a head-worn device}
+\label{tab:sensors}
+\small
+\begin{tabularx}{\textwidth}{|P{2.3cm}|P{1.7cm}|P{1.6cm}|P{1.2cm}|P{1.2cm}|P{1.1cm}|L|}
+\hline
+\textbf{Sensor} & \textbf{Range} & \textbf{Field of view} & \textbf{Mass} & \textbf{Power} & \textbf{Price (USD)} & \textbf{Verdict} \\ \hline
+HC-SR04 ultrasonic \citep{hcsr04} & 0.02--4~m & $\approx$15--30$^\circ$ cone & 9~g & 0.08~W & 2 & \textbf{Chosen} for the floor: wide cone sees a patch of floor; cheap. Weak on soft or smooth surfaces. \\ \hline
+VL53L0X ToF \citep{st_vl53l0x} & 0.03--1.2~m (2~m long-range) & 25$^\circ$ & 1~g & 0.07~W & 4 & \textbf{Chosen} for the sides: tiny, light, immune to sound reflections. Short range. \\ \hline
+TFmini-S single-point LiDAR & 0.1--12~m & 2$^\circ$ & 5~g & 0.7~W & 40 & Rejected: very narrow beam misses objects off-axis; would need several. \\ \hline
+RPLIDAR A1 spinning LiDAR & 0.15--12~m & 360$^\circ$, one plane & 170~g & 1--2~W & 100 & Rejected: heavy rotating part cannot sit on glasses; scans one horizontal plane only, so it misses steps and overhangs. \\ \hline
+OAK-D Lite depth camera & 0.4--8~m & $\approx$73$^\circ$ & 61~g & 2.5--5~W & 150 & Future work: real depth images, but too heavy and power-hungry for this build and budget. \\ \hline
+\end{tabularx}
+\end{table}
+
+The conclusion is that 360$^\circ$ coverage is not what a walking user needs most. Danger lies mostly ahead and at head
+height and floor level ahead; a spinning LiDAR on the head would add weight and still miss the floor. Sight Wise therefore
+combines narrow, light sensors aimed where the risks are with the camera, which sees the whole frontal view and estimates
+distance from geometry (Section~\ref{sec:algo-distance}).
+
+\subsection{Compute Selection}
+
+\begin{table}[H]
+\centering
+\caption{Compute board options}
+\label{tab:compute}
+\small
+\begin{tabularx}{\textwidth}{|P{2.8cm}|P{2.8cm}|P{1.6cm}|P{1.4cm}|L|}
+\hline
+\textbf{Board} & \textbf{Processor} & \textbf{Typical power} & \textbf{Price (USD)} & \textbf{Verdict} \\ \hline
+Raspberry Pi 4 (4~GB) \citep{rpi4} & 4$\times$ Cortex-A72, 1.5~GHz & 3--6~W & 55 & \textbf{Chosen}: already owned, CSI camera, I2C/I2S/UART, large software support; measured 5.3~FPS for the indoor model. \\ \hline
+Raspberry Pi 5 (4~GB) & 4$\times$ Cortex-A76, 2.4~GHz & 4--8~W & 60 & Faster (about 2--3$\times$), but needs a 5~A supply and more cooling; kept as the first upgrade. \\ \hline
+Jetson Orin Nano & 6$\times$ A78AE + GPU & 7--25~W & 249 & Rejected: power draw needs a much larger battery; cost. \\ \hline
+Pi 4 + Coral USB TPU & Edge TPU, 4 TOPS & +2~W & +60 & Rejected: needs full INT8 models, which lost accuracy on our indoor model (Table~\ref{tab:quant}). \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Power and Cooling}
+
+Two 18650 lithium cells in series (7.4~V nominal, about 18.5~Wh for 2500~mAh cells) feed a 2-cell protection board, a
+3~A fuse, an INA219 current sensor so that software can read the battery voltage, a power switch and an XL4015 buck
+converter set to 5.1~V. Earlier measurements showed that a weak supply alone made every processing stage 1.4--1.9 times
+slower because the Pi throttled (\texttt{docs/baseline\_laptop\_usb.md}), so the converter is set and checked with a meter
+before the Pi is connected. At an estimated average of 6.5~W with 88\% converter efficiency the pack lasts about
+$18.5 \times 0.88 / 6.5 \approx 2.5$~h (estimate), well above the 60-minute requirement. A heatsink and a 30~mm fan switched
+by GPIO17 at 60~$^\circ$C keep the processor below its throttling point; without a heatsink it reached 79.3~$^\circ$C under load.
+
+\subsection{Alternatives Considered}
+\label{sec:alternatives}
+
+\textbf{360-degree room reconstruction at start-up.} One idea was to ask the user to turn slowly through 360$^\circ$ at
+start-up, rebuild the room in 3D and later use the model to find low obstacles and stairs. It was analysed and deferred:
+\begin{enumerate}
+  \item Turning on the spot is almost a pure rotation. A single camera recovers depth from parallax, which needs the
+        camera to move sideways; a rotation gives a panorama, not a 3D model.
+  \item Using a map while walking needs the user's position in it at every step, which needs visual-inertial odometry.
+        The build has no inertial sensor, and camera-only tracking cannot recover real-world scale.
+  \item The processor is already busy: detection uses about 180~ms of every frame. Monocular depth networks such as MiDaS
+        \citep{ranftl2022midas} or Depth Anything \citep{yang2024depthanything} take roughly 1--3~s per frame on a Raspberry
+        Pi~4, and visual SLAM systems such as ORB-SLAM3 \citep{campos2021orbslam3} are too heavy beside the detector.
+  \item A stale map is dangerous: a chair moved after the scan or a person walking in would be reported as free space.
+\end{enumerate}
+Ground-plane distance from each detection (Section~\ref{sec:algo-distance}) and the floor-facing ultrasonic sensor give part
+of the benefit with no extra hardware. An inertial sensor with visual-inertial odometry, or a depth camera, is listed as
+future work.
+
+\textbf{INT8 models on an accelerator.} Rejected because INT8 removed almost all accuracy on one indoor safety class
+(Section~\ref{sec:quant}).
+
+\section{Design Models}
+
+Sight Wise follows a procedural, event-driven design: voice commands start on-request pipelines, and sensor and camera
+events start alert pipelines. The FYP-1 activity diagrams, data flow diagrams and system-level diagrams still describe
+the on-request features; new diagrams describe the proactive features.
+
+\subsection{Activity Diagrams}
+
+Figure~\ref{fig:act-proactive} shows the new proactive hazard loop, which runs for every camera frame.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\textwidth]{activity_proactive.png}
+  \caption{Activity diagram: proactive hazard detection (new in FYP-2)}
+  \label{fig:act-proactive}
+\end{figure}
+
+The on-request activity diagrams from FYP-1 are kept, with two changes: OCR and currency now capture a full-resolution
+still instead of a stream frame, and the scene answer reads the tracker's current objects instead of running a separate
+detection.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.24\textwidth}\centering\includegraphics[width=\textwidth]{act_detection.png}\\ \small (a) Object detection\end{minipage}\hfill
+  \begin{minipage}{0.24\textwidth}\centering\includegraphics[width=\textwidth]{act_ocr.png}\\ \small (b) OCR\end{minipage}\hfill
+  \begin{minipage}{0.24\textwidth}\centering\includegraphics[width=\textwidth]{act_currency.png}\\ \small (c) Currency\end{minipage}\hfill
+  \begin{minipage}{0.24\textwidth}\centering\includegraphics[width=\textwidth]{act_navigation.png}\\ \small (d) Navigation\end{minipage}
+  \caption{Activity diagrams of the on-request modules (from FYP-1)}
+  \label{fig:act-fyp1}
+\end{figure}
+
+\subsection{Data Flow Diagrams}
+
+The context diagram (Figure~\ref{fig:dfd0}) shows Sight Wise with its external entities. Figures~\ref{fig:dfd1} and
+\ref{fig:dfd2} decompose the system processes and the navigation process. In FYP-2 the range sensors and camera also feed
+the alert process directly, without a voice command (Figure~\ref{fig:arch}). The family browser is optional and disabled
+in the demonstration build.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{dfd0.png}
+  \caption{Data flow diagram, level 0 (context)}
+  \label{fig:dfd0}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{dfd1.png}
+  \caption{Data flow diagram, level 1 (system processes)}
+  \label{fig:dfd1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{dfd2.png}
+  \caption{Data flow diagram, level 2 (navigation process)}
+  \label{fig:dfd2}
+\end{figure}
+
+\subsection{Sequence Diagrams}
+
+Figure~\ref{fig:seq-proactive} shows the two proactive paths. The camera path crosses both processes; the range path stays
+inside \texttt{sw-reflex}, which is why it can meet the 100~ms target.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{sequence_proactive.png}
+  \caption{Sequence diagram: proactive camera hazard and range beep}
+  \label{fig:seq-proactive}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{sequence_system.png}
+  \caption{System-level sequence diagram of the on-request commands (from FYP-1)}
+  \label{fig:seq-system}
+\end{figure}
+
+\subsection{State Transition Diagrams}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{state_floor_monitor.png}
+  \caption{State transition diagram of the floor monitor (new in FYP-2)}
+  \label{fig:state-floor}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{state_system.png}
+  \caption{System-level state transition diagram (from FYP-1)}
+  \label{fig:state-system}
+\end{figure}
+
+\section{Data Design}
+
+Sight Wise has no database of user data. Models, maps and voice clips are files on the SD card, loaded once at start-up;
+everything else lives in memory for a fraction of a second.
+
+\begin{table}[H]
+\centering
+\caption{Data entities}
+\label{tab:data}
+\small
+\begin{tabularx}{\textwidth}{|P{3.3cm}|P{2.4cm}|P{3cm}|L|}
+\hline
+\textbf{Entity} & \textbf{Storage} & \textbf{Format} & \textbf{Used by} \\ \hline
+Indoor and outdoor detectors & SD card, loaded once & NCNN (\texttt{.param}/\texttt{.bin}), FP16/FP32 & Perception thread \\ \hline
+Currency classifier & SD card & Ultralytics \texttt{.pt} & Task worker \\ \hline
+Vosk language model & SD card & Kaldi model directory & Voice thread \\ \hline
+Road graph of Islamabad & SD card & GraphML + cached pickle; place names in SQLite & Navigation thread \\ \hline
+Voice clips & SD card, cached in RAM by \texttt{sw-reflex} & 22.05~kHz mono WAV, one per phrase ID & Arbiter \\ \hline
+Phrase catalogue & Python module & ID $\rightarrow$ text & Alert sink, clip generator \\ \hline
+Reflex settings & SD card & INI file & \texttt{sw-reflex} \\ \hline
+Latest frame & RAM, single slot & NumPy array 720$\times$1280$\times$3 & Camera and perception threads \\ \hline
+Track & RAM & ID, class, Kalman state, hits, misses & Tracker, hazard scorer, scene answer \\ \hline
+Hazard event & RAM & track ID, class, side, distance, closing speed, score, time & Alert sink \\ \hline
+Range mailbox & RAM (C++) & latest mm + timestamp per sensor & Side guard, floor monitor \\ \hline
+Alert message & ZeroMQ message & JSON: type, priority, clip or wav, ttl, time & Python $\rightarrow$ arbiter \\ \hline
+Range/floor event & ZeroMQ message & JSON: sensor, mm, state, time & \texttt{sw-reflex} $\rightarrow$ Python \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Domain Model}
+
+Figure~\ref{fig:domain} shows the domain model from FYP-1. FYP-2 adds four entities: a \emph{Track} (an object followed
+across frames) has a class and a position; the \emph{Hazard Scorer} turns tracks into \emph{Hazard Events}; and every
+spoken or beeped output is an \emph{Alert} with a priority and a time-to-live, owned by the \emph{Arbiter}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{domain_model.png}
+  \caption{Domain model (from FYP-1; FYP-2 additions described in the text)}
+  \label{fig:domain}
+\end{figure}

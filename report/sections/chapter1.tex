@@ -1,0 +1,188 @@
+\chapter{Introduction}
+\label{ch:intro}
+
+Sight Wise is an affordable, fully offline assistive wearable for visually impaired people. A pair of glasses
+carries a camera and range sensors; a small box worn at the back of the neck holds a Raspberry Pi~4, the battery,
+a microphone and a GPS receiver. The user talks to the device and hears it through headphones. All
+processing happens on the device, so it works without internet access and no camera images or audio leave it.
+
+The first iteration (FYP-1) built the on-request features: describing the scene, reading printed text,
+recognising Pakistani banknotes and offline navigation, all triggered by voice commands. This final iteration
+(FYP-2) makes the glasses \emph{proactive}. While the user walks, Sight Wise announces hazards by itself:
+range sensors beep when something is close, and the camera speaks short phrases such as ``person ahead,
+close'' or ``stairs ahead''. The on-request features remain. The design changes in this iteration came from
+the evaluators' feedback (Section~\ref{sec:feedback}): more accurate obstacle detection, stronger hardware
+research, lower latency through better quantization and threading, and testing outdoors.
+
+\section{Existing Solutions}
+\label{sec:existing}
+
+Assistive devices for blind users fall into two groups. Electronic travel aids, such as ultrasonic canes
+and belts, detect obstacles but say nothing about what the obstacle is \citep{dakopoulos2010eta}.
+Camera-based smart glasses describe the scene and read text but rarely warn about collisions, and most rely
+on a phone or the cloud. Table~\ref{tab:existing} compares the products closest to Sight Wise.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of Sight Wise with existing commercial solutions}
+\label{tab:existing}
+\small
+\begin{tabularx}{\textwidth}{|P{2.6cm}|L|L|L|L|}
+\hline
+\textbf{Feature} & \textbf{OrCam MyEye \citep{orcam}} & \textbf{Envision Glasses \citep{envision}} & \textbf{Be My Eyes on Ray-Ban Meta \citep{bemyeyes}} & \textbf{Sight Wise} \\ \hline
+Object / scene description & Yes, on request & Yes, on request (app) & Yes, through a phone and remote volunteers or AI & Yes, on request and \emph{automatic} hazard announcements \\ \hline
+Distance alerts & No & No & No & Yes: range-sensor beeps and camera distance estimates \\ \hline
+Floor and step warning & No & No & No & Yes: downward ultrasonic floor monitor \\ \hline
+Text reading & Yes & Yes & Yes & Yes (English; Urdu planned) \\ \hline
+Pakistani currency & No & No & Through a volunteer & Yes, 7 denominations \\ \hline
+Works offline & Partly & Partly (cloud features) & No & Yes, all core features \\ \hline
+Navigation & No & No & No (phone apps) & Offline turn-by-turn on an OpenStreetMap graph \\ \hline
+Voice interaction & Gestures & Touch pad, voice & Voice (internet) & Offline voice commands \\ \hline
+Approximate cost & High (thousands of USD) & High (thousands of USD) & Glasses plus a phone & Low: off-the-shelf parts \\ \hline
+\end{tabularx}
+\end{table}
+
+The products above are strong at describing and reading, but none of them warns about an approaching
+obstacle or a step. They also depend on the internet or a paired phone for their most useful features.
+Sight Wise targets that gap: local, low-cost, proactive safety alerts combined with the everyday on-request
+features. It is meant as a \emph{secondary} aid, used together with a white cane, not as a replacement.
+
+\section{Problem Statement}
+
+The World Health Organization estimates that at least 2.2 billion people have a near or distance vision
+impairment \citep{who2019vision, who2023factsheet}, and the IAPB Vision Atlas counts millions of people with vision
+loss in Pakistan alone \citep{iapb2023atlas}. Independent mobility is one of the hardest daily problems. In a
+survey of people with visual impairment, head-level collisions and falls were among the most common
+mobility accidents, and many happened to cane users, because a cane only checks the ground in front of the feet
+\citep{manduchi2011accidents}.
+
+Commercial assistive glasses are expensive, need an internet connection or a phone, and give feedback only when
+asked. A user walking along a corridor or a road needs the opposite: short, timely warnings that arrive
+without asking, delivered fast enough to react, without a stream of chatter that tires the user. The problem
+this project solves is to deliver those warnings, plus the everyday reading, currency and navigation features,
+on low-cost hardware that works offline.
+
+\section{Scope}
+
+In scope:
+\begin{itemize}
+  \item Proactive hazard alerts while walking: range-sensor beeps for close obstacles at head height and on the
+        floor ahead, and spoken camera warnings for hazards such as people, vehicles, stairs, doors, furniture,
+        poles and potholes, with direction and distance.
+  \item On-request features: ``what is in front of me'', reading printed English text, recognising Pakistani
+        banknotes, ``where am I'' and offline turn-by-turn navigation.
+  \item Offline voice commands and spoken output; indoor and outdoor modes.
+  \item A wearable build: sensors on a pair of glasses, computer and battery in a box worn at the nape.
+\end{itemize}
+
+Out of scope: replacing the white cane, face recognition, medical diagnosis, continuous streaming to servers,
+Urdu voice commands, and 3D reconstruction of rooms (analysed in Section~\ref{sec:alternatives} and left for
+future work). The optional family location-sharing prototype from FYP-1 is not part of the demonstration
+build.
+
+\section{Modules}
+\label{sec:modules}
+
+The module numbering follows the FYP-1 report. Modules 1, 2 and 5 changed the most in this iteration.
+
+\subsection{Module 1: Distance Awareness and Collision Avoidance (Safety-Critical)}
+A separate C++ program, \texttt{sw-reflex}, owns the range sensors and the audio output.
+\begin{enumerate}
+  \item Two VL53L0X time-of-flight sensors at the hinges guard head height on the left and right (up to about
+        1.2~m) and beep on the matching ear when an obstacle is closer than 0.5~m.
+  \item An HC-SR04 ultrasonic sensor tilted 42$^\circ$ down watches the floor 1.6--2.0~m ahead; a change from the
+        calibrated floor distance signals a step down or a low obstacle.
+  \item An alert arbiter plays beeps before spoken hazards and spoken hazards before information, and drops
+        stale messages.
+  \item It runs independently of the Python application, so a crash or a busy moment there never delays a beep.
+\end{enumerate}
+
+\subsection{Module 2: Indoor Object Detection}
+A YOLO11-nano model trained on 27 indoor classes runs continuously while walking.
+\begin{enumerate}
+  \item Hazards (stairs, doors, chairs, tables, people and others) are announced automatically, with side and
+        distance, at most once per object every 8 seconds.
+  \item ``What is in front of me'' answers from the tracked objects, including small items that are never
+        announced automatically.
+\end{enumerate}
+
+\subsection{Module 3: Text Recognition and Reading (OCR)}
+On request, the camera takes a full-resolution 12-megapixel still, finds and straightens the page, and Tesseract
+reads it aloud sentence by sentence. Urdu reading is planned once it is tested on the device.
+
+\subsection{Module 4: Currency Detection and Denomination Recognition}
+A YOLO11 classifier recognises the front and back of Pakistani notes of Rs.~10, 20, 50, 100, 500, 1000 and 5000
+from a full-resolution still and speaks the denomination.
+
+\subsection{Module 5: Outdoor Obstacle Awareness}
+An outdoor YOLO11-nano model (vehicles, people, poles, potholes, speed breakers, trees, bins and others) feeds the
+same tracker and hazard scorer as Module 2. Zebra crossings and traffic lights are announced as information, not
+warnings.
+
+\subsection{Module 6: Navigation and Offline GPS Routing}
+A NEO-M8N GPS receiver and an offline road graph of Islamabad built from OpenStreetMap \citep{osm, boeing2017osmnx}
+give ``where am I'' answers and turn-by-turn directions. Navigation now runs in its own thread, so it no longer
+blocks other commands or alerts.
+
+\subsection{Module 7: Location Sharing and Family Dashboard (Optional)}
+The FYP-1 prototype that shares the user's location over Wi-Fi is kept out of the demonstration build so that the
+device stays fully offline. It remains optional future work.
+
+\subsection{Module 8: Speech Recognition and Speech Output}
+Vosk \citep{vosk, povey2011kaldi} recognises English voice commands offline. Every alert and system message comes
+from a phrase catalogue and is pre-rendered once on a laptop with the Piper neural voice \citep{piper}, so alerts
+sound clear and start instantly; free text such as OCR output uses eSpeak NG \citep{espeakng}.
+
+\section{Changes Since FYP-1 and Response to Evaluation Feedback}
+\label{sec:feedback}
+
+Table~\ref{tab:feedback} lists every remark from the FYP-1 evaluation and the FYP-2 mid evaluation and where this
+report answers it.
+
+\begin{table}[H]
+\centering
+\caption{Evaluator remarks and how they were addressed}
+\label{tab:feedback}
+\small
+\begin{tabularx}{\textwidth}{|P{4.6cm}|L|}
+\hline
+\textbf{Remark} & \textbf{Response} \\ \hline
+Outdoor testing needs to be done & The outdoor perception pipeline was run on recorded outdoor video and its events
+logged (Section~\ref{sec:integration-tests}); outdoor test cases on the glasses are listed in
+Section~\ref{sec:system-tests}. \\ \hline
+Accuracy is critical; consider LiDAR or other sensors for 360-degree detection & Range-sensor options including
+single-point and spinning LiDAR and depth cameras were compared (Section~\ref{sec:hw-selection}). Coverage was
+redesigned: two side ToF sensors, a floor-facing ultrasonic sensor and camera distance from ground-plane geometry
+(Figure~\ref{fig:coverage}). 360$^\circ$ sensing and room reconstruction were analysed and deferred with reasons
+(Section~\ref{sec:alternatives}). \\ \hline
+Hardware selection research is weak & Comparison tables for range sensors, compute boards and power with the reason
+for each choice (Section~\ref{sec:hw-selection}). \\ \hline
+Reduce system and model latency; rethink quantization and threading & Measured quantization study (FP32, FP16,
+INT8) and per-stage latency on the Pi (Section~\ref{sec:perf}); new process and thread design with a C++ reflex
+path, core pinning and newest-frame-only processing (Section~\ref{sec:runtime}). \\ \hline
+Justify the 350~ms and 10~FPS performance requirements & The performance requirements were re-derived from walking
+speed, sensor range and reaction time (Section~\ref{sec:nfr-perf}). \\ \hline
+FP and INT8 differences not shown & Table~\ref{tab:quant} and Figures~\ref{fig:quant-map}--\ref{fig:quant-pi}. \\ \hline
+Tables run past the margin; doubled heading numbers; ``References'' vs ``Bibliography'' & All tables are fitted to
+the text width, headings are numbered only by LaTeX, and the reference list uses one name throughout. \\ \hline
+The team must understand the code & Each algorithm in Chapter~\ref{ch:impl} is explained with its mathematics; the
+code carries explanatory comments for each module. \\ \hline
+Equal contribution from every member & Work division in Section~\ref{sec:work}. \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Work Division}
+\label{sec:work}
+
+The work was divided among the three team members as follows.
+\begin{itemize}
+  \item \textbf{Anhar Munir:} outdoor perception: training and exporting the outdoor model, the quantization
+        and on-device benchmarks, outdoor testing on recorded video, and the camera stream optimisation.
+  \item \textbf{Muhammad Hammad ur Rehman:} indoor perception and the proactive core (class map, tracker,
+        hazard scorer), the C++ reflex program (sensors, alert arbiter, audio), and the command router and
+        system integration.
+  \item \textbf{Ali Hamza:} currency recognition on full-resolution stills, hardware selection research and
+        the power chain, and the phrase catalogue and voice clips.
+  \item \textbf{All members:} architecture, the hardware specification for the glasses, testing,
+        documentation and the demonstration.
+\end{itemize}

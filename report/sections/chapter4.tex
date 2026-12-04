@@ -1,0 +1,348 @@
+\chapter{Implementation and Testing}
+\label{ch:impl}
+
+This chapter describes the algorithms of the final iteration, the libraries used, the performance work (quantization
+and latency) and the testing. Numbers labelled \emph{measured} come from runs on the Raspberry Pi~4 or the development
+laptop and are stored with the code (\texttt{docs/} and \texttt{models/}). Numbers labelled \emph{projected} are
+calculated from measured stage times; they will be replaced by measurements on the assembled glasses before the final
+demonstration.
+
+\section{Algorithm Design}
+
+\subsection{Distance and Direction from Camera Geometry}
+\label{sec:algo-distance}
+
+FYP-1 judged distance from the size of the bounding box, which fails for objects whose size varies (a child and an adult,
+a stool and a cupboard). The final system uses the camera's known height and tilt instead. A pixel row $y$ lies at an angle
+$\alpha = \arctan\!\big((y - c_y)/f_y\big)$ below the optical axis, where $c_y = H/2$ and the focal length in pixels is
+$f_y = (H/2)/\tan(\mathrm{VFOV}/2)$. The camera is tilted $\theta$ down, so the floor point seen at row $y$ is at a
+depression angle $\theta + \alpha$ and at a horizontal distance
+\[
+  d = \frac{h}{\tan(\theta + \alpha)}, \qquad h = 1.60~\text{m},\ \theta = 13^\circ .
+\]
+The bottom edge of a box is where the object touches the floor, so this gives its distance without knowing its size. Check:
+the bottom image row ($\alpha = 20.5^\circ$) gives $1.60/\tan 33.5^\circ = 2.42$~m. When the box bottom is cut off by the image
+edge (the object is closer than 2.42~m), the system falls back to the pinhole relation $d = f_y H_{\text{real}} / h_{\text{box}}$
+using a typical height for the class; if that is also impossible it reports ``closer than 2.4~m''. The direction comes from the
+horizontal angle of the box centre, $\beta = \arctan\!\big((c_x - W/2)/f_x\big)$: within $\pm11^\circ$ (the middle third of the
+66$^\circ$ field of view) is ``ahead'', otherwise ``left'' or ``right''.
+
+\begin{algorithm}[H]
+\caption{Distance and side of a detection}
+\begin{algorithmic}[1]
+\Function{Distance}{box, class}
+  \State $(x_1, y_1, x_2, y_2) \gets$ box
+  \If{class touches the floor \textbf{and} $y_2 < H - \epsilon$}
+     \State $\delta \gets \theta + \arctan((y_2 - H/2)/f_y)$ \Comment{depression of the box bottom}
+     \If{$\delta \le 1^\circ$} \Return \textsc{far} \EndIf
+     \State \Return $h / \tan\delta$
+  \ElsIf{class has a typical height $H_r$ \textbf{and} the box is not cut off}
+     \State \Return $f_y H_r / (y_2 - y_1)$ \Comment{pinhole fallback}
+  \ElsIf{$y_2 \ge H - \epsilon$}
+     \State \Return \textsc{closer than} $h/\tan(\theta + \mathrm{VFOV}/2)$
+  \EndIf
+  \State \Return \textsc{unknown}
+\EndFunction
+\Function{Side}{box}
+  \State $\beta \gets \arctan(((x_1 + x_2)/2 - W/2)/f_x)$
+  \State \Return left \textbf{if} $\beta < -11^\circ$ \textbf{else} right \textbf{if} $\beta > 11^\circ$ \textbf{else} ahead
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Class Map}
+
+The indoor model has 27 classes and the outdoor model 18, trained on different datasets; the outdoor set contains
+duplicates such as ``Car'' and ``car''. A single class map gives every class a canonical name, a role (\emph{hazard},
+announced while walking; \emph{info}, announced but never as a warning; \emph{ignore}, reported only on request), a harm
+weight between 0 and 1 (stairs, vehicles and potholes 1.0; a bed 0.4) and a typical height for the pinhole fallback.
+
+\subsection{Multi-Object Tracking}
+
+Detections alone flicker from frame to frame, so the same chair would be announced again and again. A tracker in the style
+of SORT \citep{bewley2016sort} keeps one identity per object. Each track holds a constant-velocity Kalman filter
+\citep{kalman1960filter} over the box centre, area and aspect ratio. For every frame:
+
+\begin{algorithm}[H]
+\caption{Tracker update for one frame}
+\begin{algorithmic}[1]
+\Function{Update}{detections, $t$}
+  \For{each track} \State predict its box at time $t$ with its Kalman filter \EndFor
+  \State cost$[i][j] \gets 1 - \mathrm{IoU}(\text{track}_i, \text{det}_j)$ if same class, else $\infty$
+  \State matches $\gets$ \Call{Hungarian}{cost} \Comment{optimal one-to-one assignment \citep{kuhn1955hungarian}}
+  \State discard matches with IoU $< 0.25$
+  \For{each matched pair} \State Kalman update; hits $\gets$ hits $+ 1$; misses $\gets 0$ \EndFor
+  \For{each unmatched track} \State misses $\gets$ misses $+ 1$; delete if misses $> 3$ \EndFor
+  \For{each unmatched detection} \State start a new track \EndFor
+  \State \Return tracks with hits $\ge 2$ and misses $= 0$ \Comment{confirmed and visible}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Requiring two hits removes most one-frame false detections; allowing three misses keeps the identity through a short
+occlusion.
+
+\subsection{Hazard Scoring and De-duplication}
+
+For every confirmed track the hazard scorer computes the distance $d$ and side as above and the closing speed
+$v_c = -\,\mathrm{d}d/\mathrm{d}t$, smoothed with an exponential moving average ($v_c \leftarrow 0.7\,v_c + 0.3\,v_{\text{raw}}$,
+about three frames to follow a change). It then combines the class weight $w$, closeness, direction and closing speed into
+a score $S \in [0, 1]$: closer objects, objects straight ahead and objects approaching faster than walking pace score higher.
+An alert fires when $S \ge 0.6$, and the track is re-armed only after $S$ falls below $0.4$ (hysteresis), so a score that
+wobbles around the threshold does not cause repeated alerts. An object is announced at most once every 8~s, and the same class
+on the same side is also limited to once every 8~s, so a tracker identity switch does not cause a repeat.
+
+\begin{algorithm}[H]
+\caption{Hazard scorer for one frame}
+\begin{algorithmic}[1]
+\Function{Score}{tracks, $t$}
+  \State events $\gets [\,]$
+  \For{each track $k$ whose class role is not \emph{ignore}}
+     \State $d \gets$ \Call{Distance}{$k$}; side $\gets$ \Call{Side}{$k$}; update $v_c$ for $k$
+     \State $S \gets$ \Call{HazardScore}{$w_k, d, v_c$, side} \textbf{if} role $=$ hazard \textbf{else} 0
+     \If{$S < 0.4$} armed$_k \gets$ true \EndIf
+     \If{($S \ge 0.6$ \textbf{and} armed$_k$ \textbf{and} $t - \text{last}_k \ge 8$ \textbf{and} $t - \text{last}_{(\text{class},\text{side})} \ge 8$) \textbf{or} (role $=$ info \textbf{and} never announced)}
+        \State armed$_k \gets$ false; last$_k \gets t$; last$_{(\text{class},\text{side})} \gets t$
+        \State append (class, side, $d$, $v_c$, $S$) to events
+     \EndIf
+  \EndFor
+  \State \Return events \Comment{each becomes a P1 alert with a phrase ID, e.g. \texttt{person\_ahead\_close}}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Floor Monitor}
+
+The downward ultrasonic sensor measures the slant distance to the floor ahead. The echo pulse width $\Delta t$ is timed from
+kernel edge timestamps, and $d = \Delta t \times 343~\text{m/s} / 2$ (sound travels to the floor and back). The floor monitor
+follows the state diagram in Figure~\ref{fig:state-floor}:
+
+\begin{algorithm}[H]
+\caption{Floor monitor (runs in \texttt{sw-reflex})}
+\begin{algorithmic}[1]
+\State collect readings for 2~s while the user stands still
+\If{at least 50\% are valid} \State baseline $\gets$ median; state $\gets$ OK \Else \State state $\gets$ UNKNOWN; retry \EndIf
+\Loop\ for each new reading $r$
+  \If{$r$ is missing (no echo within 30~ms)} \State state $\gets$ UNKNOWN; \textbf{continue} \Comment{never a drop} \EndIf
+  \State $m \gets$ median of the last 5 valid readings
+  \If{$m >$ baseline $+ 0.20$~m for 4 consecutive readings} \State state $\gets$ DROP; beep two low tones
+  \ElsIf{$m <$ baseline $- 0.18$~m for 4 consecutive readings} \State state $\gets$ OBSTACLE; beep fast high tones
+  \Else \State state $\gets$ OK
+  \EndIf
+  \State publish a floor event when the state changes; 4~s cooldown between beeps
+\EndLoop
+\end{algorithmic}
+\end{algorithm}
+
+The median removes single bad echoes, and the four-reading rule (about 0.27~s at 15~Hz) ignores the brief change caused by a
+head nod while still reacting before the user reaches the step.
+
+\subsection{Side Guard and Alert Arbiter}
+
+Each time-of-flight reading goes through a median of three. Two consecutive filtered readings below 0.5~m produce a P0 beep on
+the matching ear, followed by a 5~s cooldown per sensor. All sound passes through one arbiter:
+
+\begin{algorithm}[H]
+\caption{Alert arbiter (runs in \texttt{sw-reflex})}
+\begin{algorithmic}[1]
+\Function{Submit}{alert}
+  \If{now $-$ alert.time $>$ alert.ttl} \State drop it \Comment{stale: the scene has changed} \EndIf
+  \If{alert.priority $<$ priority of the sound now playing} \State stop the current sound \EndIf \Comment{P0 $<$ P1 $<$ P2}
+  \State insert into the queue ordered by priority, then by arrival
+\EndFunction
+\Function{AudioLoop}{}
+  \Loop
+    \State take the most urgent fresh alert; synthesise a beep or fetch the cached clip
+    \State write it to the ALSA device, which stays open from start-up
+  \EndLoop
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Muting (for example during reading) silences P1 and P2 only; beeps can never be muted.
+
+\subsection{Reading and Currency on a Full-Resolution Still}
+
+FYP-1 captured every frame at 12 megapixels, which cost 120~ms per frame and slowed detection. Now the camera streams
+1280$\times$720 for detection and switches to a 4608$\times$2592 still only when the user asks to read or identify currency
+(about 0.4~s including autofocus when the lens is already focused). The OCR pipeline finds the page as the largest contour
+after Canny edge detection, crops it at full resolution, straightens the text using the angle of the minimum-area rectangle
+around the text pixels, removes noise (non-local means), boosts contrast (CLAHE), binarises with an adaptive threshold and runs
+Tesseract \citep{smith2007tesseract} in its LSTM mode on a uniform text block. The currency classifier (YOLO11 classification,
+14 classes: seven denominations, front and back) runs on the same still and speaks the denomination when its confidence is at
+least 0.85, otherwise it asks the user to hold the note closer.
+
+\subsection{Command Routing}
+
+The router matches whole words in the recognised text (so ``read'' does not match ``ready'') and starts the matching task.
+Two rules changed in FYP-2: navigation runs in its own cancellable thread, so ``what is in front of me'' or ``read text'' work
+during a route, and ``goodbye'' ends only the conversation; the perception thread and \texttt{sw-reflex} keep running until
+the device is switched off with its button.
+
+\section{Quantization Study}
+\label{sec:quant}
+
+The FYP-1 report did not show how the FP32 and INT8 models differ. Table~\ref{tab:quant} gives the accuracy of each export of
+both detectors on the same 500-image validation subset (confidence 0.001, IoU 0.6) and the inference time on the Raspberry
+Pi~4. INT8 quantization stores weights as 8-bit integers \citep{jacob2018quantization}; FP16 stores them as 16-bit floats.
+
+\begin{table}[H]
+\centering
+\caption{Accuracy and Raspberry Pi inference time by model format (measured)}
+\label{tab:quant}
+\small
+\begin{tabularx}{\textwidth}{|P{1.9cm}|P{2.1cm}|P{1.2cm}|P{1.3cm}|P{1.6cm}|L|P{1.6cm}|}
+\hline
+\textbf{Model} & \textbf{Format} & \textbf{Size (MB)} & \textbf{mAP50} & \textbf{$\Delta$ vs FP32} & \textbf{Worst safety-class $\Delta$AP50} & \textbf{Pi infer (ms)} \\ \hline
+\multirow{4}{*}{Indoor 416} & ONNX FP32 & 10.0 & 0.600 & -- & -- & 194.7 \\ \cline{2-7}
+ & ONNX INT8 & 4.2 & 0.381 & $-0.219$ & $-0.452$ (stool) & not run \\ \cline{2-7}
+ & NCNN FP32 & 9.9 & 0.600 & 0.000 & 0.000 & 157.1 \\ \cline{2-7}
+ & NCNN FP16 & 5.0 & 0.600 & $+0.000$ & 0.000 (door) & 157.4 \\ \hline
+\multirow{3}{*}{Indoor 640} & ONNX FP32 & 10.1 & 0.620 & -- & -- & 443.4 \\ \cline{2-7}
+ & ONNX INT8 & 4.3 & 0.390 & $-0.230$ & $-0.995$ (stool) & not run \\ \cline{2-7}
+ & NCNN FP16 & 5.1 & 0.618 & $-0.002$ & $-0.065$ (stairs) & 369.5 \\ \hline
+\multirow{5}{*}{Outdoor 512} & ONNX FP32 & 11.7 & 0.747 & -- & -- & 323.5 \\ \cline{2-7}
+ & ONNX INT8 & 5.4 & 0.736 & $-0.011$ & $-0.060$ (pothole) & not run \\ \cline{2-7}
+ & OpenVINO INT8 & 3.4 & 0.744 & $-0.003$ & $-0.031$ (traffic lights) & not run \\ \cline{2-7}
+ & NCNN FP32 & 11.6 & 0.747 & 0.000 & 0.000 & 238.5 \\ \cline{2-7}
+ & NCNN FP16 & 5.9 & 0.747 & $-0.000$ & $-0.002$ (car) & 243.1 \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{chart_quant_map.png}
+  \caption{mAP50 by export format (measured)}
+  \label{fig:quant-map}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{chart_quant_pi.png}
+  \caption{Inference time on the Raspberry Pi~4 by export format (measured)}
+  \label{fig:quant-pi}
+\end{figure}
+
+Findings:
+\begin{enumerate}
+  \item \textbf{INT8 is not safe for the indoor model.} Post-training INT8 lost 0.22 mAP50 overall and almost all accuracy on
+        the ``stool'' class, a low obstacle that eye-level sensors miss. It was rejected for the indoor model. The outdoor model
+        tolerated INT8 well ($-0.011$), so INT8 remains an option there once a runtime that speeds up INT8 on the Pi's processor
+        is tested.
+  \item \textbf{FP16 costs nothing but gains nothing on this processor.} NCNN FP16 kept the accuracy of FP32 and halved the file
+        size, but ran no faster on the Cortex-A72 (157.4 vs 157.1~ms indoor, 243.1 vs 238.5~ms outdoor), because this processor
+        has no fast FP16 arithmetic. FP16 is used indoors for the smaller file; FP32 outdoors.
+  \item \textbf{The runtime and input size matter more than the number format.} NCNN was 16--26\% faster than ONNX Runtime at
+        the same precision, and reducing the indoor input from 640 to 416~px cut inference from about 370 to 157~ms for a
+        0.02 mAP50 loss. The deployed models are NCNN at 416~px (indoor) and 512~px (outdoor).
+\end{enumerate}
+
+\section{Latency Optimisation}
+\label{sec:perf}
+
+Table~\ref{tab:baseline} is the measured starting point: the FYP-1 code on the Raspberry Pi~4 with a proper 5~V/3~A supply.
+
+\begin{table}[H]
+\centering
+\caption{Baseline per-stage latency of the FYP-1 code on the Raspberry Pi~4 (measured, 60~s per mode)}
+\label{tab:baseline}
+\small
+\begin{tabularx}{\textwidth}{|L|P{2.2cm}|P{2.2cm}|P{2.2cm}|}
+\hline
+\textbf{Stage} & \textbf{p50 (ms)} & \textbf{p95 (ms)} & \textbf{max (ms)} \\ \hline
+Indoor: camera capture (12~MP) & 119.9 & 127.3 & 134.2 \\ \hline
+Indoor: detection & 196.2 & 209.9 & 295.4 \\ \hline
+Indoor: whole frame & 315.5 & 333.5 & 417.2 \\ \hline
+Outdoor: camera capture (12~MP) & 115.9 & 118.2 & 120.6 \\ \hline
+Outdoor: detection & 299.4 & 306.1 & 321.6 \\ \hline
+Outdoor: whole frame & 415.6 & 423.1 & 437.4 \\ \hline
+espeak-ng time to first audio & 19.8 & 197.3 & 197.3 \\ \hline
+\texttt{aplay} start for a 50~ms clip & 138.0 & 140.5 & 140.5 \\ \hline
+\end{tabularx}
+\end{table}
+
+The changes, in order of measured effect:
+\begin{enumerate}
+  \item \textbf{Stable power.} On a laptop USB port the Pi was under-voltage and throttled, and every stage was 1.4--1.9 times
+        slower (indoor frame 548.6~ms instead of 315.5~ms). The battery chain is therefore set to 5.1~V and checked under load.
+  \item \textbf{Camera stream at 720p.} Streaming 1280$\times$720 from the sensor's 2304$\times$1296 binned mode instead of
+        12-megapixel frames cut capture from 72.5~ms to 5.4~ms and removed a 49.9~ms colour-conversion copy. Detection also got
+        slightly faster (194.7 $\rightarrow$ 181.4~ms), probably because less memory was being moved (Figure~\ref{fig:lat-stages}).
+  \item \textbf{Full-resolution stills only on request.} Reading and currency still get the full 12~MP image, in 0.40~s when
+        the autofocus is already locked.
+  \item \textbf{Audio device kept open.} Starting \texttt{aplay} for every alert cost 138~ms. \texttt{sw-reflex} opens the ALSA
+        device once and writes cached clips into it.
+  \item \textbf{Separate processes and core pinning}, and \textbf{newest-frame-only} processing (Section~\ref{sec:runtime}).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{chart_latency_stages.png}
+  \caption{Per-frame latency before and after the camera changes, indoor model (measured)}
+  \label{fig:lat-stages}
+\end{figure}
+
+\subsection{Projected End-to-End Alert Latency}
+
+Table~\ref{tab:budget} builds each alert path from measured stage times. These are worst-case budgets, not measurements;
+the end-to-end paths will be measured on the assembled glasses with timestamps logged at each stage.
+
+\begin{table}[H]
+\centering
+\caption{Alert latency budget (projected from measured stages)}
+\label{tab:budget}
+\small
+\begin{tabularx}{\textwidth}{|L|P{2.6cm}|P{4.2cm}|}
+\hline
+\textbf{Stage} & \textbf{Time (ms)} & \textbf{Source} \\ \hline
+\multicolumn{3}{|l|}{\textbf{Range obstacle $\rightarrow$ beep} (target p95 $<$ 100~ms)} \\ \hline
+Two consecutive ToF readings at $\sim$30~Hz & $\le$ 66 & 33~ms timing budget per reading \\ \hline
+Median filter and decision & $<$ 1 & in-memory \\ \hline
+Write the beep to the open ALSA device & $\approx$ 10 & audio buffer size (projected) \\ \hline
+\textbf{Total} & \textbf{$\approx$ 77} & projected \\ \hline
+\multicolumn{3}{|l|}{\textbf{Camera hazard $\rightarrow$ start of spoken phrase} (target p95 $<$ 500~ms)} \\ \hline
+Wait for the next frame to start processing & $\le$ 187 & one frame period (measured stages) \\ \hline
+Capture + detection & 186.8 & 5.4 + 181.4 measured \\ \hline
+Tracker and hazard scorer & $\approx$ 2 & laptop timing \\ \hline
+ZeroMQ message to \texttt{sw-reflex} & $<$ 1 & local socket \\ \hline
+Start the cached clip & $\approx$ 10 & projected \\ \hline
+\textbf{Total} & \textbf{$\approx$ 387} & projected \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{chart_alert_paths.png}
+  \caption{Alert paths: v2 (measured audio start, projected range path) against v3 (projected)}
+  \label{fig:alert-paths}
+\end{figure}
+
+\section{External APIs/SDKs}
+
+\begin{table}[H]
+\centering
+\caption{Third-party libraries and tools}
+\label{tab:apis}
+\small
+\begin{tabularx}{\textwidth}{|P{2.9cm}|P{2.0cm}|L|P{3.6cm}|}
+\hline
+\textbf{Library / tool} & \textbf{Version} & \textbf{Purpose} & \textbf{Main function / class used} \\ \hline
+Ultralytics YOLO \citep{jocher2024yolo11} & 8.4 & Training, export and inference of the detectors and the currency classifier & \texttt{YOLO()}, \texttt{model.predict()}, \texttt{model.export()} \\ \hline
+NCNN \citep{ncnn2017} & 1.0.20260526 & Fast CPU inference on the Pi & loaded through Ultralytics \\ \hline
+Picamera2 & 0.3 & Camera stream and stills & \texttt{Picamera2.capture\_array()}, \texttt{switch\_mode\_and\_capture\_array()} \\ \hline
+OpenCV & 5.0 & Image processing for OCR, video input on the laptop & \texttt{cv2.Canny}, \texttt{cv2.adaptiveThreshold} \\ \hline
+SciPy & 1.x & Hungarian assignment in the tracker & \texttt{linear\_sum\_assignment} \\ \hline
+Tesseract OCR \citep{smith2007tesseract} & 5.x & Text recognition & \texttt{pytesseract.image\_to\_string} \\ \hline
+Vosk \citep{vosk} & 0.3.45 & Offline speech recognition & \texttt{KaldiRecognizer.AcceptWaveform} \\ \hline
+Piper \citep{piper} & 1.x & Rendering the alert clips offline on the laptop & \texttt{piper} voice synthesis \\ \hline
+eSpeak NG \citep{espeakng} & 1.5x & Free-text speech on the device & \texttt{espeak-ng} command \\ \hline
+ZeroMQ / pyzmq \citep{hintjens2013zeromq} & 4.3 / 26--27 & Messages between the two processes & PUSH/PULL, PUB/SUB sockets \\ \hline
+ALSA (libasound) & 1.2 & Low-latency audio output in C++ & \texttt{snd\_pcm\_open}, \texttt{snd\_pcm\_writei} \\ \hline
+libgpiod & 2.x & Ultrasonic echo timing with kernel timestamps & edge-event requests \\ \hline
+Linux i2c-dev & kernel & VL53L0X driver & \texttt{ioctl(I2C\_RDWR)} \\ \hline
+NetworkX \citep{hagberg2008networkx}, OSMnx \citep{boeing2017osmnx} & 3.x & Offline road graph and shortest paths & \texttt{read\_graphml}, \texttt{shortest\_path} \\ \hline
+pytest & 8.x & Unit tests & test functions, fixtures \\ \hline
+\end{tabularx}
+\end{table}
+
+\input{sections/testing}

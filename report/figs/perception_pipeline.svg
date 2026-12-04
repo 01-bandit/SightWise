@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="520" viewBox="0 0 2000 520">
+<defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#333"/></marker><marker id="ap" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#b0306a"/></marker><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#1f5fa8" stroke-width="5"/></pattern></defs>
+<rect width="2000" height="520" fill="#fff"/>
+<text x="1000" y="46" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="32" font-weight="bold" text-anchor="middle" fill="#111">Proactive perception pipeline (per camera frame)</text>
+<rect x="49.0" y="120" width="215" height="170" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="156.5" y="188.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Newest frame</text>
+<text x="156.5" y="212.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">1280x720,</text>
+<text x="156.5" y="236.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">5 ms capture</text>
+<rect x="290.0" y="120" width="215" height="170" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="397.5" y="188.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">YOLO11n NCNN</text>
+<text x="397.5" y="212.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">indoor 416 px /</text>
+<text x="397.5" y="236.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">outdoor 512 px</text>
+<polyline points="264.0,205 290.0,205" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="531.0" y="120" width="215" height="170" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="638.5" y="188.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Class map</text>
+<text x="638.5" y="212.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">merge duplicates,</text>
+<text x="638.5" y="236.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">role + harm weight</text>
+<polyline points="505.0,205 531.0,205" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="772.0" y="120" width="215" height="170" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="879.5" y="188.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Tracker</text>
+<text x="879.5" y="212.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">Kalman + IoU,</text>
+<text x="879.5" y="236.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">stable IDs</text>
+<polyline points="746.0,205 772.0,205" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1013.0" y="120" width="215" height="170" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="1120.5" y="188.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">World model</text>
+<text x="1120.5" y="212.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">distance, side,</text>
+<text x="1120.5" y="236.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">closing speed</text>
+<polyline points="987.0,205 1013.0,205" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1254.0" y="120" width="215" height="170" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="1361.5" y="188.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Hazard score</text>
+<text x="1361.5" y="212.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">S in 0..1,</text>
+<text x="1361.5" y="236.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">hysteresis</text>
+<polyline points="1228.0,205 1254.0,205" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1495.0" y="120" width="215" height="170" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="1602.5" y="188.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">De-dup</text>
+<text x="1602.5" y="212.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">8 s per object,</text>
+<text x="1602.5" y="236.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">phrase ID</text>
+<polyline points="1469.0,205 1495.0,205" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1736.0" y="120" width="215" height="170" rx="10" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="1843.5" y="188.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Arbiter</text>
+<text x="1843.5" y="212.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">P1 clip,</text>
+<text x="1843.5" y="236.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">interrupts P2</text>
+<polyline points="1710.0,205 1736.0,205" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1000" y="360" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">Distance (no box-size guessing): ground plane d = h / tan(θ + α), α = atan((y_bottom − c_y) / f);</text>
+<text x="1000" y="395" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">h = 1.60 m, θ = 13°, f = (H/2) / tan(VFOV/2). Fallback when the box touches the image bottom: d = f · H_real / h_box.</text>
+<text x="1000" y="450" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#2e7d32">S = harm weight × closeness × (1 + closing-speed term) × centrality; alert when S crosses the threshold.</text>
+</svg>

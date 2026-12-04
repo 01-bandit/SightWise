@@ -1,0 +1,66 @@
+\documentclass{fast-nuces-bs}
+
+\usepackage{mathptmx}% Times Roman font
+\usepackage[T1]{fontenc}
+\usepackage{sectsty}
+\usepackage{tikz-uml}
+\usepackage{titlesec}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{caption}
+
+\graphicspath{{figs/}}
+\setlist{itemsep=2pt, topsep=4pt}
+% Table columns: L = ragged-right paragraph column that fills the remaining width
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.25}
+\captionsetup{font=small, labelfont=bf}
+
+% Information about the Thesis
+% -----------------------------------------------------------------------------
+\department{Department of Software Engineering}
+\faculty{Computing}
+\degreeyear{2026}
+\degreemonth{December}
+\degreename{Software Engineering}
+\campuscity{Islamabad}
+\authorone{Anhar Munir}{22I-2481}
+\authortwo{Muhammad Hammad ur Rehman}{22I-2662}
+\authorthree{Ali Hamza}{22I-2566}
+\supervisor{Ms. Zoya Sumbul Zaheer}
+\sessionduration{2022-2026}
+\title{Sight Wise: AI-Powered Smart Glasses for the Visually Impaired}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\input{sections/abstract}
+
+\include{sections/chapter1}
+\include{sections/chapter2}
+\include{sections/chapter3}
+\include{sections/chapter4}
+\include{sections/conclusions}
+
+% One heading name everywhere: the class sets \bibname to "References", and the ToC entry is
+% added on the same page as the heading (FYP-1 comment 3: ToC said References, page said Bibliography).
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{References}
+\bibliographystyle{plainnat}
+\bibliography{bib}
+
+\input{appendix}
+
+\end{document}

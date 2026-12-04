@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760">
+<defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#333"/></marker><marker id="ap" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#b0306a"/></marker><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#1f5fa8" stroke-width="5"/></pattern></defs>
+<rect width="1600" height="760" fill="#fff"/>
+<text x="800.0" y="46" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="30" font-weight="bold" text-anchor="middle" fill="#111">Accuracy after export / quantization (mAP50 on a 500-image validation subset)</text>
+<line x1="140" y1="590.0" x2="1540" y2="590.0" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="597.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">0</text>
+<line x1="140" y1="483.3333333333333" x2="1540" y2="483.3333333333333" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="490.3333333333333" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">0.2</text>
+<line x1="140" y1="376.66666666666663" x2="1540" y2="376.66666666666663" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="383.66666666666663" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">0.4</text>
+<line x1="140" y1="269.99999999999994" x2="1540" y2="269.99999999999994" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="276.99999999999994" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">0.6</text>
+<line x1="140" y1="163.33333333333331" x2="1540" y2="163.33333333333331" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="170.33333333333331" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">0.8</text>
+<line x1="140" y1="110" x2="140" y2="590" stroke="#333" stroke-width="2"/>
+<line x1="140" y1="590" x2="1540" y2="590" stroke="#333" stroke-width="2"/>
+<text x="40" y="350.0" transform="rotate(-90 40 350.0)" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#333">mAP50</text>
+<rect x="198.3" y="270.3" width="110.7" height="319.7" fill="#666666" stroke="#666666" stroke-width="2"/>
+<text x="253.66666666666669" y="262.26666666666665" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">0.5995</text>
+<rect x="315.0" y="270.2" width="110.7" height="319.8" fill="#2e7d32" stroke="#2e7d32" stroke-width="2"/>
+<text x="370.3333333333333" y="262.16" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">0.5997</text>
+<rect x="431.7" y="386.9" width="110.7" height="203.1" fill="#b00020" stroke="#b00020" stroke-width="2"/>
+<text x="487.0" y="378.90666666666664" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">0.3808</text>
+<text x="373.33333333333337" y="622" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#222">indoor 416 px</text>
+<rect x="665.0" y="259.5" width="110.7" height="330.5" fill="#666666" stroke="#666666" stroke-width="2"/>
+<text x="720.3333333333335" y="251.49333333333334" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">0.6197</text>
+<rect x="781.7" y="260.5" width="110.7" height="329.5" fill="#2e7d32" stroke="#2e7d32" stroke-width="2"/>
+<text x="837.0000000000001" y="252.45333333333332" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">0.6179</text>
+<rect x="898.3" y="382.2" width="110.7" height="207.8" fill="#b00020" stroke="#b00020" stroke-width="2"/>
+<text x="953.6666666666669" y="374.21333333333337" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">0.3896</text>
+<text x="840.0000000000001" y="622" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#222">indoor 640 px</text>
+<rect x="1131.7" y="191.6" width="110.7" height="398.4" fill="#666666" stroke="#666666" stroke-width="2"/>
+<text x="1187.0" y="183.60000000000002" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">0.747</text>
+<rect x="1248.3" y="191.7" width="110.7" height="398.3" fill="#2e7d32" stroke="#2e7d32" stroke-width="2"/>
+<text x="1303.6666666666667" y="183.6533333333333" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">0.7469</text>
+<rect x="1365.0" y="197.6" width="110.7" height="392.4" fill="#b00020" stroke="#b00020" stroke-width="2"/>
+<text x="1420.3333333333333" y="189.57333333333332" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">0.7358</text>
+<text x="1306.6666666666667" y="622" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#222">outdoor 512 px</text>
+<rect x="140" y="690" width="28" height="22" fill="#666666" stroke="none" stroke-width="0"/>
+<text x="178" y="708" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#111">ONNX FP32</text>
+<rect x="299" y="690" width="28" height="22" fill="#2e7d32" stroke="none" stroke-width="0"/>
+<text x="337" y="708" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#111">NCNN FP16</text>
+<rect x="458" y="690" width="28" height="22" fill="#b00020" stroke="none" stroke-width="0"/>
+<text x="496" y="708" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#111">ONNX INT8</text>
+<text x="800.0" y="744" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="middle" fill="#555" font-style="italic">Indoor INT8 lost 0.22 mAP50 and the 'stool' class almost entirely (−0.995 AP50); outdoor INT8 lost only 0.011.</text>
+</svg>
