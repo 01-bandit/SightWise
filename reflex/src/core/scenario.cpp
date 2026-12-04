@@ -11,8 +11,33 @@
 namespace sw {
 
 const char* Scenario::builtin_text() {
+    // Times in seconds. Sonar in FRONT mode (D51): "none" = open space (nothing within 4 m).
+    return R"(# built-in --fake timeline, sonar in front mode (loops every 14 s)
+loop 14
+# --- HC-SR04 front guard (7 deg down, head/chest height) ---
+0.0   sonar none      # open corridor: nothing within 4 m
+1.5   sonar 3500      # a closed door 3.5 m ahead ...
+4.0   sonar 500 ramp  # ... approached at 1.2 m/s: beep once the median is under 1500 mm (~t=2.7 s)
+4.2   sonar none      # user turns away
+5.0   sonar 900       # ONE-reading glitch (66 ms): must be IGNORED
+5.07  sonar none
+8.0   sonar 1200      # a person steps in front, stays 4 s: beep, then a repeat after the 3 s cooldown
+12.0  sonar none
+# --- left ToF: a wall approaching, stays close long enough to repeat after 5 s ---
+0.0   tof_left none
+1.0   tof_left 1500
+3.0   tof_left 350 ramp
+9.0   tof_left none
+# --- right ToF: brief close object ---
+0.0   tof_right none
+5.5   tof_right 420
+6.5   tof_right none
+)";
+}
+
+const char* Scenario::builtin_floor_text() {
     // Times in seconds. The sonar's flat floor is ~2400 mm (1.6 m / sin 42 deg).
-    return R"(# built-in --fake timeline (loops every 14 s; everything happens in the first 11 s)
+    return R"(# built-in --fake timeline, sonar in floor mode (loops every 14 s; all in the first 11 s)
 loop 14
 # --- HC-SR04 floor monitor ---
 0.0   sonar 2400      # flat floor: the first 2 s are the baseline calibration

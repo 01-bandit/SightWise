@@ -52,6 +52,11 @@ struct TofHwParams {
 };
 
 struct SonarHwParams {
+    // What the HC-SR04 is used for (D51):
+    //   "front" (default) - aimed forward, 7 deg down, at head/chest height: beep when something
+    //                       is closer than front.close_mm ahead (same rule as the side ToFs).
+    //   "floor"           - aimed 42 deg down at the floor: step-down / low-obstacle monitor (D47).
+    std::string mode = "front";
     std::string gpiochip = "/dev/gpiochip0";
     int trig = 23, echo = 24;
     int ping_interval_ms = 66;   // ~15 Hz, and >= 60 ms so old echoes die out
@@ -78,8 +83,26 @@ struct IpcParams {
     int default_ttl_ms = 1500;
 };
 
+// Forward head-level guard (sonar.mode = front). Same rule as a side ToF, other numbers:
+//   close 1500 mm: at walking speed (~1.2 m/s) that is ~1.2 s of warning before contact;
+//   confirm 2 readings: at 15 Hz the beep comes ~0.13 s after the obstacle crosses 1.5 m;
+//   cooldown 3 s, then repeat while it is still close;
+//   out_of_range 4000 mm: the HC-SR04 is rated to 4 m, and at 7 deg down the lower edge of its
+//   +-15 deg cone (22 deg down) meets the floor only ~3.96 m ahead, so a reading under 4 m is a
+//   real object, not the floor.
+inline TofParams default_front_params() {
+    TofParams p;
+    p.close_mm = 1500;
+    p.confirm = 2;
+    p.cooldown_ms = 3000;
+    p.median_window = 3;
+    p.out_of_range_mm = 4000;
+    return p;
+}
+
 struct Settings {
     TofParams tof;
+    TofParams front = default_front_params();
     FloorParams floor;
     TofHwParams tof_hw;
     SonarHwParams sonar_hw;

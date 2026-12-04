@@ -169,9 +169,32 @@ def test_tof_500_mm_is_not_close():
 
 # ------------------------------------------------------------------------------------- fake timeline
 def test_fake_timeline_events_in_order():
+    """Floor mode (D47) timeline."""
     beeps, floors = [], []
-    fake = FakeRangeSensors(on_beep=lambda s, mm: beeps.append(s), on_floor=lambda st, d: floors.append(st))
+    fake = FakeRangeSensors(on_beep=lambda s, mm: beeps.append(s), on_floor=lambda st, d: floors.append(st),
+                            sonar_mode="floor")
     fake.run_offline()
     assert beeps == ["left", "right"]
     assert floors == ["drop", "obstacle", "unknown", "ok"]
     assert fake.latest()["floor"][0] == 2400
+
+
+# ------------------------------------------------------------------------------------- front guard (D51)
+def test_front_mode_is_default_and_beeps_once_per_obstacle():
+    beeps, floors = [], []
+    fake = FakeRangeSensors(on_beep=lambda s, mm: beeps.append((s, mm)), on_floor=lambda st, d: floors.append(st))
+    assert fake.sonar_mode == "front"
+    fake.run_offline()
+    assert [s for s, _ in beeps] == ["left", "front", "right"]   # 2.5 m wall and the 1-ping glitch: silent
+    front_mm = [mm for s, mm in beeps if s == "front"][0]
+    assert 800 <= front_mm < 1500
+    assert floors == []                                         # no floor events in front mode
+
+
+def test_front_guard_ignores_out_of_range_and_repeats_after_3_s():
+    from modules.sensors.range_py import make_front_guard
+    g = make_front_guard()
+    assert all(g.update(mm, i * 0.066) is None for i, mm in enumerate([None, 4500, 3900, 2000] * 10))
+    events = [g.update(1200, 10 + i * 0.066) for i in range(61)]    # someone 1.2 m ahead for 4 s
+    times = [10 + i * 0.066 for i, e in enumerate(events) if e]
+    assert len(times) == 2 and times[1] - times[0] >= 3.0

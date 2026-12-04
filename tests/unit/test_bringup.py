@@ -34,7 +34,7 @@ def test_all_pass_when_nothing_fails(tmp_path, capsys):
     assert code == 0
     out = capsys.readouterr().out
     assert "FAIL" not in out.split("check")[0]          # no FAIL line before the summary table
-    for name in ("power", "i2c", "ina219", "tof_left", "tof_right", "tof_map", "sonar", "sonar_floor",
+    for name in ("power", "i2c", "ina219", "tof_left", "tof_right", "tof_map", "sonar", "sonar_front",
                  "audio_left", "audio_right", "mic", "camera", "gps", "fan", "reflex", "button"):
         assert f"| {name} | PASS |" in report
 
@@ -123,8 +123,21 @@ def test_low_battery_warns():
     assert res["ina219"].status == "WARN" and "6.8" in res["ina219"].hint
 
 
-def test_sonar_wrong_angle_warns():
-    args = bringup.parse_args(["--fake", "--yes", "--tilt", "30"])   # expected 3.2 m, measured 2.39 m
+def test_sonar_front_sees_floor_warns():
+    """Front mode (D51): if open space gives steady echoes at ~2.4 m, the sensor points at the floor."""
+    class TiltedDown(bringup.FakeHardware):
+        def sonar_ping(self):
+            self._ping += 1
+            return 1000 if self.covered == "wall_1m" else 2390     # floor at 1.6 m / sin 42 deg
+    args = bringup.parse_args(["--fake", "--yes"])
+    assert args.sonar_mode == "front" and args.tilt == 7.0
+    res = {r.name: r for r in bringup.check_sonar(bringup.Ctx(TiltedDown(), args))}
+    assert res["sonar"].status == "PASS"
+    assert res["sonar_front"].status == "WARN" and "implies ~42 deg" in res["sonar_front"].detail
+
+
+def test_sonar_wrong_angle_warns_in_floor_mode():
+    args = bringup.parse_args(["--fake", "--yes", "--sonar-mode", "floor", "--tilt", "30"])   # expected 3.2 m, measured 2.39 m
     res = {r.name: r for r in bringup.check_sonar(bringup.Ctx(bringup.FakeHardware(), args))}
     assert res["sonar"].status == "PASS"
     assert res["sonar_floor"].status == "WARN" and "implies 42" in res["sonar_floor"].detail

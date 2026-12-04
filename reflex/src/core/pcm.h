@@ -46,7 +46,8 @@ PcmPtr make_beep_pattern(const std::vector<Tone>& tones, Channel ch, double volu
 
 // The three P0 patterns used by sw-reflex (frequencies chosen to be easy to tell
 // apart: side beeps mid-pitch, drop = two LOW long tones ("going down"),
-// obstacle = four fast HIGH tones ("something right there")).
+// obstacle = four fast HIGH tones ("something right there")). In front mode (D51)
+// the obstacle pattern, in both ears, is the "something ahead at head height" beep.
 PcmPtr make_side_beep(Channel ch, double volume, int rate);
 PcmPtr make_drop_beep(double volume, int rate);
 PcmPtr make_obstacle_beep(double volume, int rate);

@@ -140,6 +140,13 @@ Settings settings_from(const Config& c, std::vector<std::string>* unknown) {
     I("floor.median_window", s.floor.median_window);
     I("floor.cooldown_ms", s.floor.cooldown_ms);
     I("floor.unknown_after", s.floor.unknown_after);
+    S("sonar.mode", s.sonar_hw.mode);
+    if (s.sonar_hw.mode != "front" && s.sonar_hw.mode != "floor") s.sonar_hw.mode = "front";  // typo -> safe default
+    I("front.close_mm", s.front.close_mm);
+    I("front.confirm", s.front.confirm);
+    I("front.cooldown_ms", s.front.cooldown_ms);
+    I("front.median_window", s.front.median_window);
+    I("front.out_of_range_mm", s.front.out_of_range_mm);
     S("sonar.gpiochip", s.sonar_hw.gpiochip);
     I("sonar.trig", s.sonar_hw.trig);
     I("sonar.echo", s.sonar_hw.echo);

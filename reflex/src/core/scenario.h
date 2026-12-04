@@ -34,9 +34,13 @@ public:
     bool parse(const std::string& text, std::string* error);
     bool load_file(const std::string& path, std::string* error);
 
-    // Built-in demo timeline (wall approaching on the left, a 2-reading head
-    // nod, step down, low obstacle, right wall, no-echo burst).
+    // Built-in demo timelines for --fake. builtin_text(): sonar in front mode (D51):
+    // open space, a door/wall approaching at walking speed, a 1-reading glitch, a
+    // person passing. builtin_floor_text(): sonar in floor mode (D47): 2-reading head
+    // nod, step down, low obstacle, no-echo burst. Both: wall approaching on the left,
+    // brief object on the right.
     static const char* builtin_text();
+    static const char* builtin_floor_text();
 
     int value_at(const std::string& sensor, double t_s) const;  // -1 = none
     double loop_s() const { return loop_s_; }

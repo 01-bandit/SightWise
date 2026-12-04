@@ -48,8 +48,12 @@ bool ReflexApp::start(std::string* error) {
     running_ = true;
     logic_thread_ = std::thread([this] { logic_loop(); });
     if (!sensors_->start(hub_, error)) return false;
-    logf("reflex", "sensors: %s; floor calibration: stand still for %.1f s", sensors_->name().c_str(),
-         s_.floor.calib_ms / 1000.0);
+    if (s_.sonar_hw.mode == "floor")
+        logf("reflex", "sensors: %s; sonar = floor monitor, calibration: stand still for %.1f s",
+             sensors_->name().c_str(), s_.floor.calib_ms / 1000.0);
+    else
+        logf("reflex", "sensors: %s; sonar = front guard, beep under %d mm", sensors_->name().c_str(),
+             s_.front.close_mm);
     return true;
 }
 
@@ -76,6 +80,10 @@ void ReflexApp::beep(PcmPtr pcm, const char* sensor, int mm, int64_t sensor_t_ns
 
 void ReflexApp::logic_loop() {
     TofBeepPolicy left(s_.tof), right(s_.tof);
+    // The HC-SR04 runs ONE of two rules, chosen by sonar.mode (D51): the front guard (default)
+    // reuses the side-ToF rule with its own thresholds; the floor monitor is kept for mode=floor.
+    const bool front_mode = s_.sonar_hw.mode != "floor";
+    TofBeepPolicy front(s_.front);
     FloorDetector floor(s_.floor);
     struct Track {
         const char* name;
@@ -95,9 +103,13 @@ void ReflexApp::logic_loop() {
     while (running_) {
         seen = hub_.notifier.wait(seen, std::chrono::milliseconds(100));
         if (recalibrate_.exchange(false)) {
-            floor.start_calibration(mono_ms());
-            logf("floor", "recalibrating: stand still for %.1f s", s_.floor.calib_ms / 1000.0);
-            ipc_->publish(floor_event("unknown", std::nullopt, std::nullopt, wall_s()));
+            if (front_mode) {
+                logf("floor", "recalibrate ignored: sonar is in front mode (no floor baseline)");
+            } else {
+                floor.start_calibration(mono_ms());
+                logf("floor", "recalibrating: stand still for %.1f s", s_.floor.calib_ms / 1000.0);
+                ipc_->publish(floor_event("unknown", std::nullopt, std::nullopt, wall_s()));
+            }
         }
         for (int i = 0; i < 3; ++i) {
             Track& tr = tracks[i];
@@ -121,7 +133,16 @@ void ReflexApp::logic_loop() {
                 continue;
             }
 
-            // HC-SR04 floor monitor
+            if (front_mode) {  // HC-SR04 front guard (D51)
+                auto res = front.update(r.mm, now_ms);
+                if (res.beep) {
+                    logf("front", "BEEP sonar: median %d mm < %d mm", res.median_mm, s_.front.close_mm);
+                    beep(beep_obstacle_, tr.name, res.median_mm, r.t_ns);
+                }
+                continue;
+            }
+
+            // HC-SR04 floor monitor (mode=floor, D47)
             FloorUpdate u = floor.update(r.mm, now_ms);
             if (u.calibrated_now) logf("floor", "baseline %d mm (flat floor slant range)", *u.baseline_mm);
             if (u.calib_failed) logf("floor", "calibration failed: < %.0f%% valid echoes, retrying",

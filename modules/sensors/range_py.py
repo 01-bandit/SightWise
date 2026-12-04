@@ -3,8 +3,10 @@
 What it does
     Reads the three range sensors on the glasses and turns their numbers into two kinds of events:
       * on_beep(side, mm)        - a VL53L0X at the LEFT or RIGHT hinge sees something closer than 0.5 m
-      * on_floor(state, delta)   - the HC-SR04 (42 deg down at the floor, D47) sees a step DOWN ("drop"),
-                                   something ON the floor ("obstacle"), or cannot hear its echo ("unknown")
+      * on_beep("front", mm)     - the HC-SR04 (forward, ~7 deg down, head/chest height, D51) sees something
+                                   closer than 1.5 m ahead (default SONAR_MODE = "front")
+      * on_floor(state, delta)   - only with SONAR_MODE = "floor" (sensor 42 deg down, D47): a step DOWN
+                                   ("drop"), something ON the floor ("obstacle"), or no echo ("unknown")
 
 Why it exists
     The real system does this in C++ (sw-reflex, D31) because the beep path must be fast (p95 < 100 ms).
@@ -54,6 +56,15 @@ SIDE_THRESHOLD_MM = 500      # beep if something is closer than 0.5 m
 SIDE_CONFIRM = 2             # ...for 2 filtered readings in a row (one noisy reading is ignored)
 SIDE_COOLDOWN_S = 5.0        # then stay quiet for 5 s for that sensor
 
+# What the HC-SR04 does (D51): "front" = forward head/chest guard (default), "floor" = floor monitor (D47).
+SONAR_MODE = "front"
+
+# Front guard (D51): sensor ~7 deg down. The lower edge of its +-15 deg cone (22 deg down) meets the floor
+# 1.60 / tan 22 deg = 3.96 m ahead, past the 4 m limit, so any echo under 4 m is a real object.
+FRONT_THRESHOLD_MM = 1500    # beep under 1.5 m: ~1.2 s of warning at walking pace (1.2 m/s)
+FRONT_CONFIRM = 2            # 2 filtered readings in a row (~0.13 s at 15 Hz)
+FRONT_COOLDOWN_S = 3.0       # repeat every 3 s while something stays close
+
 # Floor monitor (D47: sensor 42 deg down, 1.60 m high -> flat floor ~2400 mm away along the beam)
 FLOOR_CAL_S = 2.0            # baseline = median of the first 2 s while the user stands still
 FLOOR_CAL_MIN_VALID = 0.5    # ...and at least half of those pings must have had an echo
@@ -101,8 +112,10 @@ class SideGuard:
     readings, emit (side, mm) and then stay quiet for 5 s. 'Nothing in range' (None) counts as far away.
     """
 
-    def __init__(self, side, threshold_mm=SIDE_THRESHOLD_MM, confirm=SIDE_CONFIRM, cooldown_s=SIDE_COOLDOWN_S):
+    def __init__(self, side, threshold_mm=SIDE_THRESHOLD_MM, confirm=SIDE_CONFIRM, cooldown_s=SIDE_COOLDOWN_S,
+                 clean=None):
         self.side = side
+        self.clean = clean or clean_tof       # sensor-specific "is this a real reading?" filter
         self.threshold_mm = threshold_mm
         self.confirm = confirm
         self.cooldown_s = cooldown_s
@@ -113,7 +126,7 @@ class SideGuard:
 
     def update(self, mm, now):
         """Feed one reading (mm or None) taken at time `now` (seconds). Returns (side, mm) or None."""
-        mm = clean_tof(mm)
+        mm = self.clean(mm)
         # None = nothing in range = "far": use infinity so it can never look close
         self._window.append(mm if mm is not None else float("inf"))
         f = median(self._window)
@@ -130,6 +143,11 @@ class SideGuard:
             self._close_count = 0             # the next beep needs fresh confirmation
             return (self.side, int(f))
         return None
+
+
+def make_front_guard():
+    """The HC-SR04 front guard (D51): the side rule with the sonar's own numbers and validity filter."""
+    return SideGuard("front", FRONT_THRESHOLD_MM, FRONT_CONFIRM, FRONT_COOLDOWN_S, clean=clean_sonar)
 
 
 class FloorMonitor:
@@ -372,10 +390,12 @@ class RangeSensors:
     A mailbox keeps only the newest value (no queue), so a slow reader never sees old data.
     """
 
-    def __init__(self, on_beep=_print_beep, on_floor=_print_floor):
+    def __init__(self, on_beep=_print_beep, on_floor=_print_floor, sonar_mode=None):
         self.on_beep = on_beep
         self.on_floor = on_floor
+        self.sonar_mode = sonar_mode or SONAR_MODE
         self.guards = {"left": SideGuard("left"), "right": SideGuard("right")}
+        self.front = make_front_guard()
         self.floor = FloorMonitor()
         self._lock = threading.Lock()
         self._latest = {"left": (None, 0.0), "right": (None, 0.0), "floor": (None, 0.0)}
@@ -400,7 +420,12 @@ class RangeSensors:
             self.on_beep(*ev)
 
     def feed_sonar(self, mm, t):
-        self._store("floor", clean_sonar(mm), t)
+        self._store("floor", clean_sonar(mm), t)     # key kept as "floor" for compatibility: = the sonar
+        if self.sonar_mode == "front":
+            ev = self.front.update(mm, t)
+            if ev:
+                self.on_beep(*ev)
+            return
         ev = self.floor.update(mm, t)
         if ev and ev[0] != "calibrated":
             self.on_floor(*ev)
@@ -451,8 +476,22 @@ class RangeSensors:
 # =========================================================================================================
 # 4. Fake sensors for the laptop
 # =========================================================================================================
-# A timeline is a list of segments: (seconds, left_mm, right_mm, floor_mm). None = no reading/echo.
-DEFAULT_TIMELINE = [
+# A timeline is a list of segments: (seconds, left_mm, right_mm, sonar_mm). None = no reading/echo.
+# Front mode (D51): the sonar looks ahead at head height; None = open space.
+FRONT_TIMELINE = [
+    (2.0, None, None, None),     # open corridor
+    (1.0, 350, None, None),      # a door frame passes on the LEFT at 35 cm -> BEEP left
+    (1.0, None, None, 2500),     # a wall 2.5 m ahead: noted, no beep yet
+    (1.0, None, None, 1300),     # ... now 1.3 m -> BEEP front
+    (0.07, None, None, 800),     # (still close)
+    (2.0, None, None, None),     # turned away
+    (0.07, None, None, 900),     # one glitch echo -> ignored
+    (1.0, None, 420, None),      # wall on the RIGHT -> BEEP right
+    (1.0, None, None, None),
+]
+
+# Floor mode (D47): the sonar looks 42 deg down at the floor.
+FLOOR_TIMELINE = [
     (2.5, None, None, 2400),     # standing still: floor baseline ~2400 mm, nothing at the sides
     (2.0, None, None, 2410),     # walking on flat floor
     (1.0, 350, None, 2400),      # a door frame passes on the LEFT at 35 cm -> BEEP left
@@ -465,12 +504,15 @@ DEFAULT_TIMELINE = [
 ]
 
 
+DEFAULT_TIMELINE = FRONT_TIMELINE
+
+
 class FakeRangeSensors(RangeSensors):
     """Same pipeline as RangeSensors, but readings come from a scripted timeline instead of the I2C/GPIO."""
 
-    def __init__(self, timeline=None, on_beep=_print_beep, on_floor=_print_floor):
-        super().__init__(on_beep, on_floor)
-        self.timeline = timeline or DEFAULT_TIMELINE
+    def __init__(self, timeline=None, on_beep=_print_beep, on_floor=_print_floor, sonar_mode=None):
+        super().__init__(on_beep, on_floor, sonar_mode)
+        self.timeline = timeline or (FLOOR_TIMELINE if self.sonar_mode == "floor" else FRONT_TIMELINE)
 
     def value_at(self, t):
         """(left, right, floor) of the segment that contains time t (seconds from the start)."""
@@ -519,11 +561,13 @@ def main():
     ap = argparse.ArgumentParser(description="Python fallback range layer (D7)")
     ap.add_argument("--fake", action="store_true", help="scripted timeline, no hardware (laptop)")
     ap.add_argument("--seconds", type=float, default=30.0, help="how long to run on the Pi")
+    ap.add_argument("--sonar-mode", choices=("front", "floor"), default=SONAR_MODE,
+                    help="front: HC-SR04 forward (D51, default); floor: 42 deg down (D47)")
     args = ap.parse_args()
     if args.fake:
-        FakeRangeSensors().run_offline()
+        FakeRangeSensors(sonar_mode=args.sonar_mode).run_offline()
         return
-    rs = RangeSensors()
+    rs = RangeSensors(sonar_mode=args.sonar_mode)
     rs.start()
     try:
         end = time.monotonic() + args.seconds

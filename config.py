@@ -68,8 +68,11 @@ ESPEAK_RATE = 145
 # How long a hazard alert stays worth saying: after 1.5 s the scene has changed, so drop it (stale drop)
 HAZARD_TTL_MS = 1500
 
-# Downward ultrasonic floor monitor (D47): HC-SR04 tilted 42 deg down at ~1.60 m. Flat floor slant
-# range = height / sin(tilt) = 2.39 m. Measure the real tilt on the glasses (docs/bringup.md) and
-# update these; sw-reflex reads its own copy in reflex/reflex.ini.
-SONAR_TILT_DEG = 42.0
+# HC-SR04 (D51): forward, ~7 deg down, at ~1.60 m: guards head/chest height ahead and beeps when
+# something is closer than 1.5 m. At 7 deg the lower edge of its +-15 deg cone meets the floor only
+# 3.96 m ahead (1.60 / tan 22 deg), past its 4 m limit, so the floor never triggers it.
+# "floor" (D47, sensor re-tilted to 42 deg) turns it into the step-down monitor instead.
+# sw-reflex reads its own copy of these in reflex/reflex.ini ([sonar] mode, [front]).
+SONAR_MODE = "front"
+SONAR_TILT_DEG = 7.0
 SONAR_HEIGHT_M = 1.60

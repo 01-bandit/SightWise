@@ -398,6 +398,10 @@ class FakeHardware(Hardware):
         self._ping += 1
         if "sonar" in self.fail:
             return None
+        if self.covered == "wall_1m":     # front mode: facing a wall 1 m away
+            return [1004, 998, 1011, None, 1002, 995, 1007, 1001, 999, 1005][self._ping % 10]
+        if self.covered == "open":        # front mode: open space, the floor must NOT echo (beyond 4 m)
+            return [None, None, None, 4210, None, None, None, None, None, None][self._ping % 10]
         return [2385, 2392, None, 2401, 2388, 2397, 2390, 2410, 2383, 2395][self._ping % 10]
 
     def sonar_close(self):
@@ -601,7 +605,60 @@ def check_tof(ctx):
     return results
 
 
+def _pings(hw, n=10):
+    out = []
+    for _ in range(n):
+        out.append(hw.sonar_ping())
+        hw.sleep(rp.SONAR_PERIOD_S)        # 60 ms between pings so the last echo has died out
+    return out
+
+
 def check_sonar(ctx):
+    """HC-SR04 in FRONT mode (D51: forward, ~7 deg down, head/chest height).
+
+    1. Facing a wall 1.0 m away: the median must be 1.0 m +-15 % (wiring, divider and timing work).
+    2. Facing open space: the floor must NOT echo. At 7 deg down the beam's lower edge (22 deg down) meets
+       the floor ~3.96 m ahead, beyond the 4 m limit, so steady echoes under 3.5 m mean the sensor is
+       tilted too far down (it would beep at the floor). The tilt that explains a floor echo at slant
+       distance r is asin(h / r), the same triangle as the floor mode.
+    """
+    hw, args = ctx.hw, ctx.args
+    if args.sonar_mode == "floor":
+        return check_sonar_floor(ctx)
+    hw.sonar_open()
+    try:
+        ctx.wait_user("Wear the glasses and face a wall squarely from 1.0 m away", tag="wall_1m")
+        wall = _pings(hw)
+        ctx.wait_user("Now face open space (nothing within 4 m at head height), look straight ahead", tag="open")
+        open_space = _pings(hw)
+    finally:
+        hw.sonar_close()
+    results = []
+    valid = [p for p in wall if p is not None]
+    if not valid:
+        return [Result("sonar", FAIL, "wall at 1 m: 10/10 no echo",
+                       "TRIG GPIO23 (pin 16), ECHO divider -> GPIO24 (pin 18), 5V pin 4, GND pin 9; "
+                       "check ~3.0 V at the divider")]
+    med = rp.median(valid)
+    detail = f"wall at 1.0 m: median {med:.0f} mm, {len(valid)}/10 valid"
+    if abs(med - 1000) <= 150 and len(valid) >= 8:
+        results.append(Result("sonar", PASS, detail))
+    else:
+        results.append(Result("sonar", WARN, detail, "re-measure the 1 m; loose ECHO wire if many pings are lost"))
+    near = [p for p in open_space if p is not None and p < 3500]
+    detail = f"open space: {len(near)}/10 echoes under 3.5 m"
+    if len(near) <= 2:
+        results.append(Result("sonar_front", PASS, detail + f" (beam clears the floor at {args.tilt:.0f} deg)"))
+    else:
+        fm = rp.median(near)
+        implied = math.degrees(math.asin(min(1.0, args.height * 1000 / fm)))
+        results.append(Result("sonar_front", WARN, detail + f", median {fm:.0f} mm: implies ~{implied:.0f} deg down",
+                              "sensor sees the floor: tilt it up towards 7 deg, or something is in front of it"))
+    return results
+
+
+def check_sonar_floor(ctx):
+    """HC-SR04 in FLOOR mode (D47, sensor 42 deg down): flat-floor slant range vs the expected h / sin(tilt)."""
     hw, args = ctx.hw, ctx.args
     hw.sonar_open()
     ctx.wait_user("Wear the glasses, stand still on a flat floor, look straight ahead")
@@ -635,7 +692,7 @@ def check_sonar(ctx):
         results.append(Result("sonar_floor", PASS, detail))
     else:
         results.append(Result("sonar_floor", WARN, detail,
-                              "HC-SR04 angle differs from 42 deg: measure it (step 8.4) and put it in config.py"))
+                              f"HC-SR04 angle differs from {args.tilt:.0f} deg: measure it and put it in config.py"))
     return results
 
 
@@ -842,10 +899,16 @@ def parse_args(argv=None):
     ap.add_argument("--fake-fail", default="gps",
                     help="with --fake: checks that simulate broken hardware (default gps; 'none' for all OK)")
     ap.add_argument("--yes", action="store_true", help="answer yes to the 'did you hear/see it' questions")
-    ap.add_argument("--tilt", type=float, default=42.0, help="HC-SR04 tilt below horizontal, deg (D47)")
+    ap.add_argument("--sonar-mode", choices=("front", "floor"), default="front",
+                    help="front: HC-SR04 forward ~7 deg down (D51, default); floor: 42 deg down (D47)")
+    ap.add_argument("--tilt", type=float, default=None,
+                    help="HC-SR04 tilt below horizontal, deg (default 7 in front mode, 42 in floor mode)")
     ap.add_argument("--height", type=float, default=1.60, help="sensor height above the floor, m (D33)")
     ap.add_argument("--out", default=None, help="report path (default docs/bringup_<date>.md; fake: $TMPDIR)")
-    return ap.parse_args(argv)
+    args = ap.parse_args(argv)
+    if args.tilt is None:
+        args.tilt = 7.0 if args.sonar_mode == "front" else 42.0
+    return args
 
 
 def main(argv=None):

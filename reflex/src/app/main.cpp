@@ -295,7 +295,8 @@ int main(int argc, char** argv) {
     std::unique_ptr<SensorSource> sensors;
     if (a.fake) {
         Scenario sc;
-        bool ok = a.scenario.empty() ? sc.parse(Scenario::builtin_text(), &err) : sc.load_file(a.scenario, &err);
+        const char* builtin = s.sonar_hw.mode == "floor" ? Scenario::builtin_floor_text() : Scenario::builtin_text();
+        bool ok = a.scenario.empty() ? sc.parse(builtin, &err) : sc.load_file(a.scenario, &err);
         if (!ok) { logf("reflex", "%s", err.c_str()); return 2; }
         sensors = make_fake_sensors(sc, s);
     } else {

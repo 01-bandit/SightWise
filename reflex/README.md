@@ -1,10 +1,11 @@
 # sw-reflex — range sensors, alert arbiter and audio for SightWise (C++)
 
 `sw-reflex` is the fast "reflex layer" of the SightWise glasses (plan Phase 4,
-decisions D1, D7, D31, D46, D47, D49). It:
+decisions D1, D7, D31, D46, D49, D51). It:
 
 * reads the two side **VL53L0X** ToF sensors (head-height guard, left/right) and the
-  floor-facing **HC-SR04** (step/drop and low-obstacle monitor);
+  forward **HC-SR04** (7° down, head/chest-height guard ahead, D51; `sonar.mode = floor`
+  switches it to the old floor monitor of D47 if the sensor is re-tilted to 42°);
 * beeps within milliseconds when something is too close — **left sensor → left ear,
   right sensor → right ear** (stereo headphones on the Pi jack, D46);
 * is the **only program that plays audio**: Python sends spoken alerts to it over
@@ -77,7 +78,7 @@ All logs go to stdout with timestamps (→ the systemd journal).
 2. `reflex/build/sw-reflex --sensors-only`: log lines `tof_left moved 0x29 -> 0x30`,
    `tof_left ready at 0x30`, `tof_right ready at 0x29`, `HC-SR04 ready`; rates ~30 / 30 / 15 Hz.
    `i2cdetect -y 1` while it runs: 0x29, 0x30, 0x40.
-3. Hand in front of each ToF → that column drops below 500. Look at the floor → sonar ≈ 2400.
+3. Hand in front of each ToF → that column drops below 500. Face a wall 1 m away → sonar ≈ 1000; face open space → sonar mostly none (the floor must not echo).
 4. `sw-reflex --selftest` with headphones: left beep in the left ear, right in the right.
 5. `sw-reflex --latency-log 60` and walk at a wall: p95 must be < 100 ms.
 
@@ -203,14 +204,20 @@ calibration → back-to-back continuous mode.
 **HC-SR04 timing** (`src/hw/sensors_real.cpp`) — a 10 µs TRIG pulse, then the echo
 pulse width is measured from **kernel timestamps** of libgpiod v2 edge events
 (`CLOCK_MONOTONIC`), so thread scheduling delay does not enter the measurement.
-`distance_mm = width_µs × 0.1715` (343 m/s ÷ 2). Flat floor at 42° from 1.60 m:
-1.60 / sin 42° = 2.39 m → ~14 ms pulse.
+`distance_mm = width_µs × 0.1715` (343 m/s ÷ 2), e.g. a wall 1.5 m ahead → ~8.7 ms pulse.
+At 7° down the lower edge of the ±15° cone (22° down) meets the floor 1.60 / tan 22° = 3.96 m
+ahead, past the 4 m limit, so the floor does not echo in front mode.
 
 **ToF beep rule** (`src/core/tof_policy.cpp`) — median of the last 3 (none = far);
 close if < 500 mm; beep after 2 consecutive close medians; then a 5 s cooldown per
 sensor; still close after the cooldown → beep again.
 
-**Floor monitor** (`src/core/floor_detector.cpp`, D47) — 2 s baseline (median, needs
+**Front guard** (`sonar.mode = front`, default, D51) — the ToF rule with its own numbers
+(`[front]`): median of 3 (no echo / ≥ 4000 mm = far); close if < 1500 mm (~1.2 s of
+warning at 1.2 m/s); beep after 2 consecutive close medians (four fast high tones, both
+ears); 3 s cooldown, then repeat while still close.
+
+**Floor monitor** (`sonar.mode = floor` only, `src/core/floor_detector.cpp`, D47) — 2 s baseline (median, needs
 ≥ 50 % valid echoes, otherwise `unknown` and retry); then median-of-5 per reading;
 > baseline + 200 mm for 4 consecutive → `drop` (two low tones); < baseline − 180 mm for
 4 consecutive → `obstacle` (four fast high tones); lost pings never count as a drop

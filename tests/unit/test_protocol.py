@@ -228,14 +228,15 @@ def test_against_real_sw_reflex(endpoints):
                 break
         if "zmq=yes" not in "".join(lines):
             pytest.skip("sw-reflex built without ZeroMQ")
-        floors = []
-        client = ReflexClient(cmd, evt, on_floor=floors.append, context=zmq.Context())
+        beeps = []
+        client = ReflexClient(cmd, evt, on_beep=beeps.append, context=zmq.Context())
         try:
             rtt = _ping_until_ok(client)
             assert rtt is not None and rtt < 0.05, "no pong from sw-reflex"
             assert client.send_alert(2, wav="/nonexistent/x.wav") is True   # reflex logs + skips it
             assert _wait(lambda: client.latest_range("sonar") is not None, 3.0)
-            assert _wait(lambda: any(f["state"] == "ok" for f in floors), 5.0)  # baseline after 2 s
+            # built-in front-mode timeline (D51): the door ahead crosses 1.5 m at ~2.7 s -> sonar beep
+            assert _wait(lambda: any(b.get("sensor") == "sonar" for b in beeps), 5.0)
         finally:
             client.close()
     finally:

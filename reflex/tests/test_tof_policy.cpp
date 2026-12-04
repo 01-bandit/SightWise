@@ -2,7 +2,11 @@
 // test_tof_policy.cpp - unit tests for the side ToF beep rule (core/tof_policy)
 // Readings arrive every 33 ms (~30 Hz) on a fake clock.
 // =============================================================================
+#include <string>
+#include <vector>
+
 #include "check.h"
+#include "config.h"
 #include "tof_policy.h"
 
 using namespace sw;
@@ -72,6 +76,63 @@ TEST(moving_away_resets_confirmation) {
     CHECK_EQ(f.beeps, 1);  // median still catching up
     f.push(350);
     CHECK_EQ(f.beeps, 2);
+}
+
+// ----- HC-SR04 front guard (D51): same rule, front thresholds, sonar at ~15 Hz -----
+namespace {
+struct FrontFeed {
+    TofBeepPolicy pol{default_front_params()};
+    int64_t t = 0;
+    std::vector<int64_t> beep_t;
+    std::vector<int> beep_mm;
+    void push(int mm) {
+        auto r = pol.update(mm, t);
+        if (r.beep) { beep_t.push_back(t); beep_mm.push_back(r.median_mm); }
+        t += 66;
+    }
+};
+}  // namespace
+
+TEST(front_open_space_never_beeps) {
+    FrontFeed f;
+    for (int k = 0; k < 200; ++k) f.push(k % 3 ? -1 : 4300);  // no echo / beyond 4 m
+    for (int k = 0; k < 50; ++k) f.push(2500);                // a wall 2.5 m away: noted, not alarming
+    CHECK_EQ(f.beep_t.size(), 0u);
+}
+
+TEST(front_wall_approached_at_walking_speed_beeps_near_1500) {
+    FrontFeed f;
+    // 3.5 m -> 0.5 m at 1.2 m/s, one reading every 66 ms (~79 mm per reading)
+    for (double d = 3500; d > 500; d -= 1200 * 0.066) f.push(static_cast<int>(d));
+    CHECK_EQ(f.beep_t.size(), 1u);  // walked the whole way in ~2.5 s: the 3 s cooldown allows one beep
+    CHECK(f.beep_mm[0] < 1500 && f.beep_mm[0] > 1250);  // within ~3 readings of the threshold
+}
+
+TEST(front_single_reading_glitch_ignored) {
+    FrontFeed f;
+    for (int k = 0; k < 20; ++k) f.push(-1);
+    f.push(900);  // one spurious echo
+    for (int k = 0; k < 20; ++k) f.push(-1);
+    CHECK_EQ(f.beep_t.size(), 0u);
+}
+
+TEST(front_person_standing_close_repeats_after_cooldown) {
+    FrontFeed f;
+    for (int k = 0; k < 61; ++k) f.push(1200);  // 4 s in front of the user
+    CHECK_EQ(f.beep_t.size(), 2u);
+    CHECK(f.beep_t[1] - f.beep_t[0] >= 3000);
+}
+
+TEST(front_mode_is_default_and_floor_selectable) {
+    Config c;
+    std::string err;
+    CHECK(settings_from(c).sonar_hw.mode == "front");
+    CHECK(c.set("sonar.mode=floor", &err));
+    CHECK(settings_from(c).sonar_hw.mode == "floor");
+    CHECK(c.set("sonar.mode=flor", &err));  // typo falls back to the safe default
+    CHECK(settings_from(c).sonar_hw.mode == "front");
+    CHECK(c.set("front.close_mm=1800", &err));
+    CHECK_EQ(settings_from(c).front.close_mm, 1800);
 }
 
 TEST_MAIN()
