@@ -162,7 +162,7 @@
 <text x="60" y="280" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="start" fill="#c77700">ON THE GLASSES</text>
 <rect x="60" y="300" width="770" height="280" rx="10" fill="#f7f7fb" stroke="#333" stroke-width="2.5"/>
 <text x="78" y="338" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="start" fill="#111">HC-SR04 ultrasonic</text>
-<text x="814" y="338" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="end" fill="#555" font-style="italic">nose bridge, 42 deg down</text>
+<text x="814" y="338" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="end" fill="#555" font-style="italic">nose bridge, 7 deg down</text>
 <rect x="78" y="362" width="38" height="22" rx="4" fill="#d62728"/>
 <text x="128" y="380" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#111">VCC</text>
 <text x="235" y="380" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#111">-&gt; pin 4 (5V)</text>
@@ -346,26 +346,25 @@
 <line x1="300" y1="1912.0" x2="1440" y2="1761.9161527503688" stroke="#1f77b4" stroke-width="2" stroke-dasharray="8,6"/>
 <line x1="300" y1="1912.0" x2="1097.7209822286677" y2="2440" stroke="#1f77b4" stroke-width="2" stroke-dasharray="8,6"/>
 <line x1="300" y1="1912.0" x2="1440" y2="2175.189737883142" stroke="#1f77b4" stroke-width="4"/>
-<text x="1430" y="2163.189737883142" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="end" fill="#1f77b4">CAMERA axis 13 deg down</text>
-<text x="1430" y="1801.9161527503688" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="end" fill="#1f77b4">camera top edge (sees head height)</text>
-<polygon points="300,1918.0 642.9,2440 1336.3,2440" fill="#ff7f0e" fill-opacity="0.18" stroke="none"/>
-<line x1="300" y1="1918.0" x2="886.4034078298139" y2="2440" stroke="#e65100" stroke-width="5"/>
-<polyline points="450.0,1918.0 450.0,1920.6 449.9,1923.2 449.8,1925.9 449.6,1928.5 449.4,1931.1 449.2,1933.7 448.9,1936.3 448.5,1938.9 448.2,1941.5 447.7,1944.0 447.2,1946.6 446.7,1949.2 446.2,1951.7 445.5,1954.3 444.9,1956.8 444.2,1959.3 443.4,1961.9 442.7,1964.4 441.8,1966.8 441.0,1969.3 440.0,1971.8 439.1,1974.2 438.1,1976.6 437.0,1979.0 435.9,1981.4 434.8,1983.8 433.7,1986.1 432.4,1988.4 431.2,1990.7 429.9,1993.0 428.6,1995.3 427.2,1997.5 425.8,1999.7 424.4,2001.9 422.9,2004.0 421.4,2006.2 419.8,2008.3 418.2,2010.3 416.6,2012.4 414.9,2014.4 413.2,2016.4 411.5,2018.4" fill="none" fill-opacity="1.0" stroke="#e65100" stroke-width="3"/>
-<line x1="300" y1="1918.0" x2="490" y2="1918.0" stroke="#e65100" stroke-width="2" stroke-dasharray="4,4"/>
-<text x="460" y="2000.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="start" fill="#e65100">42 deg</text>
-<text x="904.4034078298139" y="2380" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#e65100">HC-SR04 axis 42 deg down</text>
-<text x="904.4034078298139" y="2406" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#e65100">aims at the ground ~1.8 m ahead</text>
+<text x="1430" y="2209.189737883142" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="end" fill="#1f77b4">CAMERA axis 13 deg down</text>
+<text x="1430" y="1833.9161527503688" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="end" fill="#1f77b4">camera top edge (sees head height)</text>
+<polygon points="300,1918.0 1440,1757.8 1440,2378.6" fill="#ff7f0e" fill-opacity="0.16" stroke="none"/>
+<line x1="300" y1="1918.0" x2="1440" y2="2378.5898974520787" stroke="#e65100" stroke-width="2" stroke-dasharray="6,5"/>
+<line x1="300" y1="1918.0" x2="1440" y2="1757.7834484392738" stroke="#e65100" stroke-width="2" stroke-dasharray="6,5"/>
+<line x1="300" y1="1918.0" x2="1440" y2="2057.9743994293112" stroke="#e65100" stroke-width="5"/>
+<polyline points="470.0,1918.0 470.0,1921.0 469.9,1923.9 469.8,1926.9 469.6,1929.9 469.4,1932.8 469.1,1935.8 468.7,1938.7" fill="none" fill-opacity="1.0" stroke="#e65100" stroke-width="3"/>
+<line x1="300" y1="1918.0" x2="500" y2="1918.0" stroke="#e65100" stroke-width="2" stroke-dasharray="4,4"/>
+<text x="478" y="1910.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="start" fill="#e65100">7 deg</text>
+<text x="855.0" y="1878.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#e65100">HC-SR04 axis 7 deg down (head / chest height ahead)</text>
+<line x1="795.0" y1="1858.0" x2="795.0" y2="2038.0" stroke="#e65100" stroke-width="3" stroke-dasharray="3,4"/>
+<text x="785.0" y="1896.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="end" fill="#e65100">beeps under 1.5 m</text>
 <polyline points="550.0,1912.0 550.0,1916.4 549.8,1920.7 549.7,1925.1 549.4,1929.4 549.0,1933.8 548.6,1938.1 548.1,1942.5 547.6,1946.8 546.9,1951.1 546.2,1955.4 545.4,1959.7 544.5,1964.0 543.6,1968.2" fill="none" fill-opacity="1.0" stroke="#1f77b4" stroke-width="3"/>
 <text x="558" y="1952.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#1f77b4">13 deg</text>
-<line x1="643.2" y1="2428" x2="643.2" y2="2452" stroke="#e65100" stroke-width="4"/>
-<text x="643.2" y="2478" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#e65100">1.0 m</text>
-<line x1="887.4" y1="2428" x2="887.4" y2="2452" stroke="#e65100" stroke-width="4"/>
-<text x="887.4" y="2478" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#e65100">1.8 m</text>
+<line x1="795.0" y1="2428" x2="795.0" y2="2452" stroke="#e65100" stroke-width="4"/>
+<text x="795.0" y="2478" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#e65100">1.5 m</text>
 <line x1="1098.6" y1="2428" x2="1098.6" y2="2452" stroke="#1f77b4" stroke-width="4"/>
 <text x="1098.6" y="2478" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#1f77b4">2.4 m</text>
-<line x1="1336.2" y1="2428" x2="1336.2" y2="2452" stroke="#e65100" stroke-width="4"/>
-<text x="1336.2" y="2478" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#e65100">3.1 m</text>
-<text x="60" y="2526" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#333">Orange = ultrasonic beam (hits floor 1.0-3.1 m).  Blue = camera view (floor visible from 2.4 m).  Tolerance: HC-SR04 +/-3 deg, camera +/-2 deg.</text>
+<text x="60" y="2526" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#333">Orange = ultrasonic beam (lower edge meets the floor ~4.0 m ahead, past its range).  Blue = camera view (floor from 2.4 m).  Tolerance: +/-3 deg / +/-2 deg.</text>
 <rect x="1480" y="1750" width="960" height="790" rx="12" fill="#fcfcfc" stroke="#999" stroke-width="2"/>
 <text x="1500" y="1790" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="start" fill="#111">TOP VIEW (looking down on the head)</text>
 <polygon points="1960,2340 1667,1889 2253,1889" fill="#1f77b4" fill-opacity="0.07" stroke="#1f77b4" stroke-dasharray="6,6" stroke-width="2"/>

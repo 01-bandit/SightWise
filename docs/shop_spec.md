@@ -35,7 +35,7 @@ How to measure the angles:
 
   Sensor          Position                          Angle                     Tolerance
   --------------  --------------------------------  ------------------------  ---------
-  HC-SR04         centred over the nose bridge      42 deg DOWN               +/- 3 deg
+  HC-SR04         centred over the nose bridge      7 deg DOWN                +/- 3 deg
   Camera Module 3 next to the bridge, max 3 cm from 13 deg DOWN, not rolled   +/- 2 deg
                   the centre                        (image must be level)
   VL53L0X #1      LEFT hinge                        level (0 deg), turned     +/- 3 deg
@@ -44,7 +44,7 @@ How to measure the angles:
                                                     11 deg OUTWARD (to right)
 
   If possible, mount the HC-SR04 on a bracket that can be bent or adjusted
-  between 35 and 50 deg and locked. If not, fix it at 42 deg.
+  between 0 and 15 deg down and locked. If not, fix it at 7 deg.
 
 Mounting rules:
   - Everything must be rigid: no wobble. A sensor that moves gives wrong readings.
@@ -56,8 +56,10 @@ Mounting rules:
     A cover makes it measure the cover. Label them clearly: #1 LEFT, #2 RIGHT.
 
 Why these angles (for the shop's information):
-  - HC-SR04 at 42 deg down looks at the ground about 1.8 m ahead (1.6 to 2.0 m
-    within the tolerance), to catch steps, drops and low obstacles.
+  - HC-SR04 at 7 deg down looks straight ahead at head and chest height, to catch
+    walls, doors, poles and people up to about 3.5 m ahead. Its beam must NOT hit
+    the floor: at 7 deg the lowest part of the beam reaches the floor about 4 m ahead,
+    beyond its range. Tilted much further down it would beep at the floor.
   - Camera at 13 deg down sees the ground from about 2.4 m and still sees head
     height in front.
   - The two VL53L0X guard head height to the left and right, up to about 1.2 m.

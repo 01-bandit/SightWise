@@ -143,7 +143,7 @@ def comp(x, y, w, title, sub, rows, fill="#f7f7fb", note=None):
 # glasses column
 rect(40, 240, 810, 1310, fill="#fffaf0", stroke="#c77700", sw=3, rx=16, dash="14,8")
 text(60, 280, "ON THE GLASSES", 28, "bold", fill="#c77700")
-yy = comp(60, 300, 770, "HC-SR04 ultrasonic", "nose bridge, 42 deg down", [
+yy = comp(60, 300, 770, "HC-SR04 ultrasonic", "nose bridge, 7 deg down", [
     ("VCC", "-> pin 4 (5V)", "5V"),
     ("GND", "-> pin 9 (GND)", "GND"),
     ("TRIG", "-> pin 16 (GPIO23), direct", "TRIG"),
@@ -249,31 +249,38 @@ line(gx0, ey, far_x, up_y, "#1f77b4", 2, "8,6")
 line(gx0, ey, cam_lo, gy, "#1f77b4", 2, "8,6")
 cy13 = ey + (far_x - gx0) * math.tan(math.radians(13))
 line(gx0, ey, far_x, cy13, "#1f77b4", 4)
-text(far_x - 10, cy13 - 12, "CAMERA axis 13 deg down", 22, "bold", "end", "#1f77b4")
-text(far_x - 10, up_y + 40, "camera top edge (sees head height)", 19, anchor="end", fill="#1f77b4")
-# ultrasonic cone (42 +/- 15)
-u_near, u_c, u_far = ground_x(57), ground_x(42), ground_x(27)
-out.append(f'<polygon points="{gx0},{ey+6} {u_near:.1f},{gy} {u_far:.1f},{gy}" fill="#ff7f0e" fill-opacity="0.18" stroke="none"/>')
-line(gx0, ey + 6, u_c, gy, "#e65100", 5)
-# angle arc for 42
-r = 150
-a1 = 0
-pts = [(gx0 + r * math.cos(math.radians(-t)) , ey + 6 + r * math.sin(math.radians(t))) for t in range(0, 43)]
+text(far_x - 10, cy13 + 34, "CAMERA axis 13 deg down", 22, "bold", "end", "#1f77b4")
+text(far_x - 10, up_y + 72, "camera top edge (sees head height)", 19, anchor="end", fill="#1f77b4")
+# ultrasonic cone (7 +/- 15 deg, D51): forward at head/chest height; the lower edge (22 deg down)
+# meets the floor 1.60 / tan 22 = 3.96 m ahead, past the right edge of this view (3.45 m)
+uy = ey + 6
+u_lo = uy + (far_x - gx0) * math.tan(math.radians(22))
+u_hi = uy - (far_x - gx0) * math.tan(math.radians(8))
+out.append(f'<polygon points="{gx0},{uy} {far_x},{u_hi:.1f} {far_x},{u_lo:.1f}" fill="#ff7f0e" fill-opacity="0.16" stroke="none"/>')
+line(gx0, uy, far_x, u_lo, "#e65100", 2, "6,5")
+line(gx0, uy, far_x, u_hi, "#e65100", 2, "6,5")
+u_axis = uy + (far_x - gx0) * math.tan(math.radians(7))
+line(gx0, uy, far_x, u_axis, "#e65100", 5)
+# angle arc for 7
+r = 170
+pts = [(gx0 + r * math.cos(math.radians(-t)), uy + r * math.sin(math.radians(t))) for t in range(0, 8)]
 poly(pts, stroke="#e65100", sw=3)
-line(gx0, ey + 6, gx0 + 190, ey + 6, "#e65100", 2, "4,4")
-text(gx0 + 160, ey + 88, "42 deg", 26, "bold", "start", "#e65100")
-text(u_c + 18, gy - 60, "HC-SR04 axis 42 deg down", 22, "bold", "start", "#e65100")
-text(u_c + 18, gy - 34, "aims at the ground ~1.8 m ahead", 20, "normal", "start", "#e65100")
+line(gx0, uy, gx0 + 200, uy, "#e65100", 2, "4,4")
+text(gx0 + 178, uy - 8, "7 deg", 24, "bold", "start", "#e65100")
+text(gx0 + 1.5 * S + 60, uy - 40, "HC-SR04 axis 7 deg down (head / chest height ahead)", 22, "bold", "start", "#e65100")
+x15 = gx0 + 1.5 * S
+line(x15, uy - 60, x15, uy + 120, "#e65100", 3, "3,4")
+text(x15 - 10, uy - 22, "beeps under 1.5 m", 20, "bold", "end", "#e65100")
 # arc for 13
 pts = [(gx0 + 250 * math.cos(math.radians(-t)), ey + 250 * math.sin(math.radians(t))) for t in range(0, 14)]
 poly(pts, stroke="#1f77b4", sw=3)
 text(gx0 + 258, ey + 40, "13 deg", 22, "bold", "start", "#1f77b4")
 # ground ticks
-for d, lab, col in [(1.04, "1.0 m", "#e65100"), (1.78, "1.8 m", "#e65100"), (2.42, "2.4 m", "#1f77b4"), (3.14, "3.1 m", "#e65100")]:
+for d, lab, col in [(1.5, "1.5 m", "#e65100"), (2.42, "2.4 m", "#1f77b4")]:
     xd = gx0 + d * S
     line(xd, gy - 12, xd, gy + 12, col, 4)
     text(xd, gy + 38, lab, 21, "bold", "middle", col)
-text(60, 2526, "Orange = ultrasonic beam (hits floor 1.0-3.1 m).  Blue = camera view (floor visible from 2.4 m).  Tolerance: HC-SR04 +/-3 deg, camera +/-2 deg.", 19, fill="#333")
+text(60, 2526, "Orange = ultrasonic beam (lower edge meets the floor ~4.0 m ahead, past its range).  Blue = camera view (floor from 2.4 m).  Tolerance: +/-3 deg / +/-2 deg.", 19, fill="#333")
 
 # top view
 rect(1480, 1750, 960, 790, fill="#fcfcfc", stroke="#999", sw=2, rx=12)

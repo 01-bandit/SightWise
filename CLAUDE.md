@@ -3,9 +3,9 @@
 Smart glasses for visually impaired users (FYP, FAST-NUCES). Raspberry Pi 4 4GB runs YOLO (Ultralytics NCNN),
 Vosk ASR, TTS, Tesseract OCR, currency classifier, GPS/OSM navigation. v3 goal: proactive hazard alerts while
 walking. **Report due Dec 6, 2026. Final demo Dec 10, 2026 (freeze Dec 8).** Team (as in the FYP-1 report): Anhar Munir,
-Muhammad Hammad ur Rehman, Ali Hamza. Hammad is the one working with you. Never write in the report that one member did the work (D50).
+Muhammad Hammad ur Rehman, Ali Hamza. Hammad is the one working with you. Never write in the report that one member did the work (D50), and never mention the fitting shop in the report (user, 2026-12-05).
 
-**Read `HANDOFF.md` first** (current state, open questions, next action). Full plan + decision log D1–D50 (re-plan table dated 2026-12-04):
+**Read `HANDOFF.md` first** (current state, open questions, next action). Full plan + decision log D1–D51 (re-plan table dated 2026-12-04):
 `plans/pending/sightwise-v3-demo.md`. Shop spec + pinout: `docs/shop_spec.md`, `docs/diagram/sightwise_wiring_v3.png`.
 
 ## HARD RULE (user, 2026-11-30): ask before ANY change
@@ -24,7 +24,7 @@ Muhammad Hammad ur Rehman, Ali Hamza. Hammad is the one working with you. Never 
 ## Hardware (decisions in the plan; D45–D49 are the newest)
 - Built by a shop (D45) from `docs/shop_spec.md` + `docs/diagram/sightwise_wiring_v3.png`; back Dec 7. No 3D print:
   `cad/` is design history only (D42/D43 superseded). Glasses: Camera Module 3 next to the bridge 13° down, HC-SR04
-  over the bridge **42° down at the floor** (D47), VL53L0X #1 LEFT / #2 RIGHT at the hinges, level, 11° out.
+  over the bridge **7° down, forward head/chest guard** (D51, supersedes D47's 42°), VL53L0X #1 LEFT / #2 RIGHT at the hinges, level, 11° out.
   Neck box at the nape: Pi 4, 2S 18650 + HW-391 BMS, 3A fuse, INA219 0x40, KCD1, XL4015 5.1 V, 30 mm fan on GPIO17,
   shutdown button GPIO27, SPH0645 I2S mic, NEO-M8N GPS. Audio: wired headphones on the Pi jack (D46, no PAM8403).
 - Glasses cable 11 wires (3V3, 5V, GND, SDA, SCL, XSHUT1/2, INT1/2, TRIG, ECHO); ECHO divider in the box. Camera:
