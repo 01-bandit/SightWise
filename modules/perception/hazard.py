@@ -94,9 +94,49 @@ def hazard_score(weight: float, distance_m: float | None, closing_mps: float, si
     distance_m  metres from the camera, None if unknown (far, or above the horizon)
     closing_mps how fast it gets closer, m/s (walking ≈ 1.2-1.4; > 3 means it is moving towards you)
     side        "left" / "ahead" / "right"
+
+    The score is   S = harm(weight) x risk(distance, closing speed) x direction(side)
+
+    1. risk = max(proximity, urgency), both 0..1:
+       - proximity: how close it is, whatever it does.  1 at <= 1.0 m, falling linearly to 0 at 3.5 m.
+             proximity = clamp((3.5 - d) / 2.5)
+       - urgency: how soon we would reach it.  Time to contact tau = d / v, where v is the closing
+         speed but at least 0.3 m/s (so a still object in front of a still user is not "never").
+         1 at tau <= 1 s, falling linearly to 0 at tau = 4 s.
+             urgency = clamp((4 - tau) / 3)
+         Taking the max means a near object is risky even if nobody moves (proximity), and a far
+         object is risky if it approaches fast, like a car (urgency).
+    2. harm = 0.5 + 0.5 x weight: maps the class weight 0..1 to 0.5..1. Using the weight directly
+       would make a person (0.6) too quiet to ever alert; this way the weight ranks classes but a
+       very close object of any hazard class can still reach the threshold.
+    3. direction = 1.0 straight ahead, 0.65 on the sides: we walk into what is ahead; side objects
+       are passed by (and the hinge ToF sensors guard the sides at head height).
+
+    Unknown distance (far, or above the horizon) gets risk 0.2, which can never reach 0.6 alone.
+
+    Worked examples (walking at 1.4 m/s, ALERT_ON = 0.6):
+      stairs ahead, 2.4 m: tau = 1.71 s -> urgency 0.76 -> S = 1.0 x 0.76 x 1.0 = 0.76  (alert)
+      person ahead, 2.4 m: same risk 0.76 x harm 0.8 = 0.61 (alert, ~1.7 s before contact)
+      person ahead, 3.0 m: tau = 2.14 s -> urgency 0.62 -> S = 0.50 (not yet)
+      car on the left, 6 m, closing 6 m/s: tau = 1 s -> urgency 1 -> S = 1.0 x 1.0 x 0.65 = 0.65 (alert)
+      chair on the right, 1.5 m, standing still: proximity 0.8 -> S = 0.8 x 0.8 x 0.65 = 0.42 (quiet)
     """
-    # TODO(human): combine the four inputs into one score in 0..1.
-    raise NotImplementedError
+    if distance_m is None:
+        risk = 0.2
+    else:
+        d = max(distance_m, 0.0)
+        proximity = _clamp01((3.5 - d) / 2.5)
+        tau = d / max(closing_mps, 0.3)          # seconds until contact at the current closing speed
+        urgency = _clamp01((4.0 - tau) / 3.0)
+        risk = max(proximity, urgency)
+    harm = 0.5 + 0.5 * weight
+    direction = 1.0 if side == "ahead" else 0.65
+    return _clamp01(harm * risk * direction)
+
+
+def _clamp01(x: float) -> float:
+    """Limit x to the range 0..1."""
+    return min(max(x, 0.0), 1.0)
 
 
 class HazardScorer:

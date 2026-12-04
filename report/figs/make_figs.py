@@ -176,7 +176,7 @@ def pipeline():
             s.ar([(x - g, 205), (x, 205)])
     s.t(1000, 360, "Distance (no box-size guessing): ground plane d = h / tan(θ + α), α = atan((y_bottom − c_y) / f);", 22, "normal")
     s.t(1000, 395, "h = 1.60 m, θ = 13°, f = (H/2) / tan(VFOV/2). Fallback when the box touches the image bottom: d = f · H_real / h_box.", 22, "normal")
-    s.t(1000, 450, "S = harm weight × closeness × (1 + closing-speed term) × centrality; alert when S crosses the threshold.", 22, "normal", fill="#2e7d32")
+    s.t(1000, 450, "S = (0.5 + 0.5 w) × max(proximity, urgency) × direction;  urgency from time to contact τ = d / v;  alert at S ≥ 0.6.", 22, "normal", fill="#2e7d32")
     s.save("perception_pipeline")
 
 

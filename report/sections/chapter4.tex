@@ -86,11 +86,51 @@ occlusion.
 
 For every confirmed track the hazard scorer computes the distance $d$ and side as above and the closing speed
 $v_c = -\,\mathrm{d}d/\mathrm{d}t$, smoothed with an exponential moving average ($v_c \leftarrow 0.7\,v_c + 0.3\,v_{\text{raw}}$,
-about three frames to follow a change). It then combines the class weight $w$, closeness, direction and closing speed into
-a score $S \in [0, 1]$: closer objects, objects straight ahead and objects approaching faster than walking pace score higher.
-An alert fires when $S \ge 0.6$, and the track is re-armed only after $S$ falls below $0.4$ (hysteresis), so a score that
-wobbles around the threshold does not cause repeated alerts. An object is announced at most once every 8~s, and the same class
-on the same side is also limited to once every 8~s, so a tracker identity switch does not cause a repeat.
+about three frames to follow a change). It then combines the class weight $w$, the distance, the closing speed and the side into
+one score:
+\[
+  S = \underbrace{(0.5 + 0.5\,w)}_{\text{harm}} \times \underbrace{\max(p, u)}_{\text{risk}} \times \underbrace{a}_{\text{direction}},
+  \qquad 0 \le S \le 1 .
+\]
+\begin{itemize}
+  \item \textbf{Proximity} $p = \mathrm{clamp}\big((3.5 - d)/2.5\big)$ is 1 for objects within 1~m and falls linearly to 0 at 3.5~m.
+        It makes a close object risky even when nothing moves.
+  \item \textbf{Urgency} $u = \mathrm{clamp}\big((4 - \tau)/3\big)$ uses the time to contact $\tau = d / \max(v_c, 0.3~\text{m/s})$:
+        1 when contact is 1~s away or less, 0 when it is 4~s away or more. It makes a distant object risky when it approaches fast,
+        such as a car. The 0.3~m/s floor stops $\tau$ from becoming infinite when the user stands still.
+  \item \textbf{Harm} maps the class weight from 0..1 to 0.5..1. It ranks classes (stairs and vehicles above furniture), but a very
+        close object of any hazard class can still reach the alert threshold; using $w$ directly would make a person ($w = 0.6$)
+        too quiet ever to be announced.
+  \item \textbf{Direction} $a = 1$ for objects straight ahead and $0.65$ on the sides: the user walks into what is ahead and passes
+        side objects, which the side ToF sensors also guard at head height.
+  \item An unknown distance (beyond the horizon) gets risk 0.2, which can never reach the threshold on its own.
+\end{itemize}
+
+An alert fires when $S \ge 0.6$, and the track is re-armed only after $S$ falls below $0.4$ (hysteresis), so a score that wobbles
+around the threshold does not cause repeated alerts. Table~\ref{tab:score-examples} shows how the formula behaves for a user walking
+at 1.4~m/s; these cases are also unit tests.
+
+\begin{table}[H]
+\centering
+\caption{Worked examples of the hazard score (threshold 0.6)}
+\label{tab:score-examples}
+\small
+\begin{tabularx}{\textwidth}{|L|P{0.8cm}|P{1.3cm}|P{1.2cm}|P{1.2cm}|P{0.9cm}|P{1.4cm}|}
+\hline
+\textbf{Situation} & $w$ & $\tau$ (s) & \textbf{risk} & \textbf{dir.} & $S$ & \textbf{Result} \\ \hline
+Stairs ahead, 2.4~m (first visible) & 1.0 & 1.71 & 0.76 & 1.0 & 0.76 & alert \\ \hline
+Person ahead, 2.4~m & 0.6 & 1.71 & 0.76 & 1.0 & 0.61 & alert \\ \hline
+Person ahead, 3.0~m & 0.6 & 2.14 & 0.62 & 1.0 & 0.50 & wait \\ \hline
+Car on the left, 6~m, closing at 6~m/s & 1.0 & 1.00 & 1.00 & 0.65 & 0.65 & alert \\ \hline
+Chair on the right, 1.5~m, user standing & 0.6 & 5.00 & 0.80 & 0.65 & 0.42 & quiet \\ \hline
+Toilet ahead, 1.0~m, user standing & 0.3 & 3.33 & 1.00 & 1.0 & 0.65 & alert \\ \hline
+\end{tabularx}
+\end{table}
+
+A person ahead is therefore announced about 1.7~s before contact at walking speed, which leaves time to react
+(Section~\ref{sec:nfr-perf}). An object is announced at most once every 8~s, and the same class on the same side is also
+limited to once every 8~s, so a tracker identity switch does not cause a repeat. The constants (1~m, 3.5~m, 1~s, 4~s, 0.65)
+are starting values chosen from the walking-speed analysis and will be tuned in the walk tests.
 
 \begin{algorithm}[H]
 \caption{Hazard scorer for one frame}

@@ -43,5 +43,5 @@
 <polyline points="1710.0,205 1736.0,205" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
 <text x="1000" y="360" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">Distance (no box-size guessing): ground plane d = h / tan(θ + α), α = atan((y_bottom − c_y) / f);</text>
 <text x="1000" y="395" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">h = 1.60 m, θ = 13°, f = (H/2) / tan(VFOV/2). Fallback when the box touches the image bottom: d = f · H_real / h_box.</text>
-<text x="1000" y="450" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#2e7d32">S = harm weight × closeness × (1 + closing-speed term) × centrality; alert when S crosses the threshold.</text>
+<text x="1000" y="450" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#2e7d32">S = (0.5 + 0.5 w) × max(proximity, urgency) × direction;  urgency from time to contact τ = d / v;  alert at S ≥ 0.6.</text>
 </svg>
