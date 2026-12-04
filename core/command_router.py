@@ -1,4 +1,26 @@
+"""Command router: turns one recognised user command into an action and a spoken reply.
+
+Fits in the system like this:
+    microphone / keyboard -> main.py command loop -> CommandRouter.route(text) -> reply text -> sink
+
+Changes for v3 (plan step 7.1, decisions D4 and D17):
+  * Navigation never blocks anything. Planning a route (GPS fix + shortest path) can take seconds, so
+    it runs in a background thread and its result is spoken through say_fn when ready. While a route
+    is active, every other command (scan, read, currency, mode switch) still works; only
+    "stop navigation" ends the route.
+  * "What is in front of me" is answered from the perception thread's world model (the tracker's
+    current objects), instantly, instead of grabbing a frame and running a slow fresh detection.
+  * Indoor/outdoor switching tells the perception thread to swap its detector model.
+  * Class-name clean-up ("Car"/"car", "Speed Breaker") is no longer done here or in the old detector
+    helpers: modules/perception/classes.py does it once for everything.
+  * The router never stops the safety layer; it does not even hold a reference to it.
+"""
+
 import re
+import threading
+import time
+
+from modules.speech import phrases
 
 # "take me to", but also what the mic often hears: "take me too", "take me two"
 NAV_START = re.compile(
@@ -6,46 +28,37 @@ NAV_START = re.compile(
     r"\s+(?:to|too|two|2)\s+(.+)"
 )
 
+# The navigation module still says this when a route starts; it is no longer true (D4), so we cut it.
+_OLD_BLOCKING_SENTENCE = "Only the command stop navigation will work until you arrive."
+
 
 class CommandRouter:
-    """
-    Routes typed user commands to the correct SightWise module.
-
-    Current development version:
-        User types command
-        System processes command
-        Response is printed
-
-    Later:
-        Typed command -> Vosk STT
-        Printed response -> TTS + speaker
-    """
+    """Routes user commands to the correct SightWise module and returns the reply text."""
 
     def __init__(
         self,
         vision_manager,
         camera,
-        outdoor_detector,
-        indoor_detector,
         currency_detector,
         ocr_reader,
-        nav_module
+        nav_module,
+        perception=None,
+        say_fn=None,
+        outdoor_detector=None,      # old scene helpers: no longer used, kept so old callers still work
+        indoor_detector=None,
     ):
         self.vision = vision_manager
-        self.camera = camera
-        self.outdoor_detector = outdoor_detector
-        self.indoor_detector = indoor_detector
+        self.camera = camera                    # anything with get_frame() and capture_still()
         self.currency_detector = currency_detector
         self.ocr_reader = ocr_reader
         self.nav_module = nav_module
+        self.perception = perception            # PerceptionEngine, or None (scan falls back)
+        self.say_fn = say_fn or print           # speaks results that arrive later (navigation)
+        self._nav_thread = None                 # background route planning
+        self._nav_cancel = threading.Event()    # "stop navigation" said while still planning
 
     def route(self, command):
-        """
-        Process one user command.
-
-        Returns:
-            Response string
-        """
+        """Process one user command. Returns the reply string."""
 
         if not command:
             return "I did not hear a command."
@@ -54,50 +67,31 @@ class CommandRouter:
 
         print(f"\n[COMMAND] {command}")
 
-        # ==========================================
-        # 1. LOCATION MODE SWITCHING
-        # ==========================================
-
+        # 1. Location mode switching
         if self.is_outdoor_command(command):
-            return self.handle_outdoor_mode()
+            return self.handle_mode("outdoor")
 
         if self.is_indoor_command(command):
-            return self.handle_indoor_mode()
+            return self.handle_mode("indoor")
 
-        # ==========================================
-        # 2. NAVIGATION
-        # Checked before currency / OCR / scan so a destination like
-        # "take me to the reading room" is not mistaken for "read".
-        # ==========================================
-
+        # 2. Navigation. Checked before currency / OCR / scan so a destination like
+        #    "take me to the reading room" is not mistaken for "read".
         if self.is_navigation_command(command):
             return self.handle_navigation(command)
 
-        # ==========================================
-        # 3. CURRENCY
-        # ==========================================
-
+        # 3. Currency
         if self.is_currency_command(command):
             return self.handle_currency()
 
-        # ==========================================
         # 4. OCR
-        # ==========================================
-
         if self.is_ocr_command(command):
             return self.handle_ocr()
 
-        # ==========================================
-        # 5. OBJECT DETECTION
-        # ==========================================
-
+        # 5. Object detection / "what is in front of me"
         if self.is_scan_command(command):
             return self.handle_scan()
 
-        # ==========================================
-        # 6. UNKNOWN COMMAND
-        # ==========================================
-
+        # 6. Unknown command
         return (
             "I do not understand that command. "
             "Please say outside, inside, scan, "
@@ -121,11 +115,11 @@ class CommandRouter:
         )
 
     @staticmethod
-    def _has_phrase(command, phrases):
+    def _has_phrase(command, phrases_list):
         """Whole-word match, so 'read' does not match 'ready'."""
         return any(
             re.search(r"\b" + re.escape(phrase) + r"\b", command)
-            for phrase in phrases
+            for phrase in phrases_list
         )
 
     def is_outdoor_command(self, command):
@@ -157,7 +151,7 @@ class CommandRouter:
         return command in commands
 
     def is_currency_command(self, command):
-        phrases = [
+        phrases_list = [
             "currency",
             "currency note",
             "identify currency",
@@ -170,10 +164,10 @@ class CommandRouter:
             "tell me what note this is"
         ]
 
-        return self._has_phrase(command, phrases)
+        return self._has_phrase(command, phrases_list)
 
     def is_ocr_command(self, command):
-        phrases = [
+        phrases_list = [
             "read text",
             "read the text",
             "read this",
@@ -184,10 +178,10 @@ class CommandRouter:
             "what is written"
         ]
 
-        return self._has_phrase(command, phrases)
+        return self._has_phrase(command, phrases_list)
 
     def is_scan_command(self, command):
-        phrases = [
+        phrases_list = [
             "scan",
             "scan what is in front of me",
             "what is in front of me",
@@ -205,13 +199,13 @@ class CommandRouter:
             "object detection"
         ]
 
-        return self._has_phrase(command, phrases)
+        return self._has_phrase(command, phrases_list)
 
     def is_navigation_command(self, command):
         if NAV_START.search(command):
             return True
 
-        phrases = [
+        phrases_list = [
             "stop navigation",
             "cancel navigation",
             "cancel route",
@@ -219,37 +213,33 @@ class CommandRouter:
             "navigation status"
         ]
 
-        return self._has_phrase(command, phrases)
+        return self._has_phrase(command, phrases_list)
 
     # ==================================================
-    # MODE HANDLERS
+    # MODE HANDLER
     # ==================================================
 
+    def handle_mode(self, mode):
+        """Switch indoor/outdoor. With the perception thread running, it swaps its own model
+        between two frames; we don't load a second copy here."""
+        print(f"[ROUTER] Switching to {mode} mode...")
+
+        if not self.vision.set_location_mode(mode):
+            return f"I could not switch to {mode} mode."
+
+        if self.perception is not None:
+            self.perception.set_mode(mode)
+        elif self.vision.load_detection_model() is None:
+            return f"I could not load the {mode} detection model."
+
+        return phrases.text(f"sys_mode_{mode}")
+
+    # Old names, kept so older scripts calling them still work.
     def handle_outdoor_mode(self):
-        print("[ROUTER] Switching to outdoor mode...")
-
-        if not self.vision.set_location_mode("outdoor"):
-            return "I could not switch to outdoor mode."
-
-        model = self.vision.load_detection_model()
-
-        if model is None:
-            return "I could not load the outdoor detection model."
-
-        return "Outdoor mode activated."
+        return self.handle_mode("outdoor")
 
     def handle_indoor_mode(self):
-        print("[ROUTER] Switching to indoor mode...")
-
-        if not self.vision.set_location_mode("indoor"):
-            return "I could not switch to indoor mode."
-
-        model = self.vision.load_detection_model()
-
-        if model is None:
-            return "I could not load the indoor detection model."
-
-        return "Indoor mode activated."
+        return self.handle_mode("indoor")
 
     # ==================================================
     # VISION HANDLERS
@@ -258,60 +248,34 @@ class CommandRouter:
     def handle_scan(self):
         print("[ROUTER] Processing scan request...")
 
+        # Normal case: answer from the world model, instantly.
+        if self.perception is not None:
+            return self.perception.describe()
+
+        # Fallback (no perception thread, e.g. an old test script): one fresh detection.
         location_mode = self.vision.get_location_mode()
-
         if location_mode is None:
-            return (
-                "Please tell me whether you are "
-                "inside or outside first."
-            )
+            return "Please tell me whether you are inside or outside first."
 
-        # Make sure the correct detection model is loaded.
         model = self.vision.load_detection_model()
-
         if model is None:
             return "I could not load the detection model."
 
-        # Capture ONLY the current frame.
-        print("[ROUTER] Capturing current camera frame...")
         frame = self.camera.get_frame()
-
         if frame is None:
             return "I could not capture an image from the camera."
 
-        print(f"[ROUTER] Location mode: {location_mode}")
-
-        if location_mode == "outdoor":
-
-            descriptions = (
-                self.outdoor_detector.detect_and_describe(
-                    frame,
-                    model
-                )
-            )
-
-            response = self.outdoor_detector.get_summary(
-                descriptions
-            )
-
-        else:
-
-            descriptions = (
-                self.indoor_detector.detect_and_describe(
-                    frame,
-                    model
-                )
-            )
-
-            response = self.indoor_detector.get_summary(
-                descriptions
-            )
-
-        return response
+        from modules.perception.detector import Detector   # canonical class names (classes.py)
+        names = sorted({d.cls for d in Detector(model).detect(frame)})
+        if not names:
+            return phrases.text("sys_nothing_ahead")
+        return "I can see " + ", ".join(phrases.spoken_name(n).lower() for n in names) + "."
 
     def handle_currency(self):
         print("[ROUTER] Processing currency request...")
 
+        # The perception thread has its own detection model, so loading the currency model here
+        # does not interrupt hazard detection.
         model = self.vision.load_currency_model()
 
         if model is None:
@@ -350,15 +314,23 @@ class CommandRouter:
     # NAVIGATION HANDLER
     # ==================================================
 
+    @property
+    def is_navigating(self):
+        planning = self._nav_thread is not None and self._nav_thread.is_alive()
+        return planning or bool(self.nav_module and self.nav_module.is_navigating)
+
     def handle_navigation(self, command):
         print("[ROUTER] Processing navigation request...")
+
+        if self.nav_module is None:
+            return "Navigation is not available."
 
         if (
             "stop navigation" in command
             or "cancel navigation" in command
             or "cancel route" in command
         ):
-            return self.nav_module.stop_navigation()
+            return self.stop_navigation()
 
         if "where am i" in command or "navigation status" in command:
             return self.nav_module.get_status()
@@ -370,6 +342,42 @@ class CommandRouter:
             destination = re.sub(r"\s+please$", "", destination)
             if destination:
                 print(f"[ROUTER] Destination heard: {destination}")
-                return self.nav_module.start_navigation(destination)
+                return self.start_navigation(destination)
 
         return "Please specify a destination, for example: take me to the park."
+
+    def start_navigation(self, destination):
+        """Plan the route in a background thread and return at once (D4)."""
+        if self.is_navigating:
+            return "Navigation is already running. Say stop navigation first."
+        self._nav_cancel.clear()
+        self._nav_thread = threading.Thread(
+            target=self._plan_route, args=(destination,), name="NavPlanner", daemon=True)
+        self._nav_thread.start()
+        return f"Finding a route to {destination}."
+
+    def _plan_route(self, destination):
+        t0 = time.monotonic()
+        try:
+            reply = self.nav_module.start_navigation(destination)   # GPS + route: may take seconds
+        except Exception as e:
+            reply = f"Navigation failed: {e}"
+        # If planning failed very fast (e.g. no GPS fix), wait a moment so the immediate
+        # "Finding a route..." reply is queued first and the user hears them in order.
+        time.sleep(max(0.0, 0.5 - (time.monotonic() - t0)))
+        if self._nav_cancel.is_set():
+            # "stop navigation" came while we were still planning: undo the start silently.
+            if self.nav_module.is_navigating:
+                self.nav_module.stop_navigation()
+            return
+        self.say_fn(reply.replace(_OLD_BLOCKING_SENTENCE, "").strip())
+
+    def stop_navigation(self):
+        self._nav_cancel.set()                  # also cancels a route that is still being planned
+        planning = self._nav_thread is not None and self._nav_thread.is_alive()
+        if self.nav_module.is_navigating:
+            self.nav_module.stop_navigation()
+            return phrases.text("sys_nav_stopped")
+        if planning:
+            return phrases.text("sys_nav_stopped")
+        return "No active navigation session to stop."

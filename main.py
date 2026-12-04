@@ -1,392 +1,326 @@
-import cv2
-import os
-import signal
-import time
-import threading
+"""SightWise main program: starts every part of the system and runs the command loop.
+
+Threads started here (each keeps running on its own):
+  * Perception (modules/perception/engine.py): camera -> YOLO -> tracker -> hazard scorer -> spoken
+    hazard alerts. Starts at boot, runs until the SYSTEM shuts down, never stopped by a command.
+  * Alert sink (modules/alerts/sink.py): the only owner of the speaker/headphones. Sends to the C++
+    sw-reflex if it is running, else plays audio itself.
+  * Safety fallback: when sw-reflex is not running, the old Python SafetyMonitor
+    (modules/sensors/distance.py) watches the ToF sensor so a range alert still exists.
+  * Navigation (inside modules/outdoor/navigation.py), started by voice, never blocks other commands.
+  * Command input: the microphone (Vosk), or typed commands with --text-commands (laptop testing).
+
+The main thread only waits for commands, answers them through the sink, and (with --display) shows
+the camera picture with the tracked boxes.
+
+Shutdown: only SIGTERM (systemctl stop / the hardware button's shutdown) or Ctrl+C stop the system.
+Saying "goodbye" ends the conversation, nothing else (D17).
+
+Laptop examples:
+  ~/.venvs/sw/bin/python main.py --source 0 --height 0.75 --tilt 0 --no-reflex --text-commands
+  ~/.venvs/sw/bin/python main.py --source cache/walk.mp4 --no-reflex --text-commands --display
+  (add --mute, or SW_AUDIO_DEVICE=null, to log speech without playing it)
+Pi (service):
+  venv/bin/python main.py            (defaults: --source picam, geometry from config.py)
+"""
+
+import argparse
 import queue
+import signal
+import threading
+import time
 import traceback
 
+import config
 from config import PROJECT_NAME
-
-from core.model_manager import VisionManager
+from core.assistant import Assistant
 from core.command_router import CommandRouter
-from core.conversation import (
-    find_response,
-    is_farewell,
-    normalize,
-    remember_reply
-)
+from core.model_manager import VisionManager
+from modules.alerts.sink import make_sink, wav_duration_s
+from modules.speech import phrases
 
-from hardware.camera import CameraHandler
-from hardware.microphone import Microphone
-from hardware.gps import GPSHandler
-from hardware.speaker import Speaker
-from modules.sensors.distance import SafetyMonitor
-
-from modules.outdoor.detector import OutdoorDetector
-from modules.indoor.detector import IndoorDetector
-from modules.currency.detector import CurrencyDetector
-from modules.ocr.reader import OCRReader
-from modules.outdoor.navigation import NavigationModule
-
-
+# Typed only, and only with --text-commands: the person at the laptop keyboard may end a test run.
 EXIT_WORDS = ["exit", "quit", "shutdown"]
 
-# No display attached (e.g. started at boot): skip the camera window.
-HEADLESS = not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
 
-GREETING = "Hello SightWise, how can I help you today?"
-
-REPEAT_REPLY = "Please say that again."
-
-UNKNOWN_COMMAND_REPLY = (
-    "I do not understand that command. "
-    "Please say outside, inside, scan, "
-    "read text, or identify currency."
-)
-
-
-def process_command(source, command, router):
-    """
-    Decide how to answer one command.
-    """
-    command = normalize(command)
-
-    # BLOCKING RULE: If navigating, ignore everything except stop navigation
-    if router.nav_module and router.nav_module.is_navigating:
-        if "stop navigation" in command or "cancel navigation" in command:
-            reply = router.nav_module.stop_navigation()
-            remember_reply(reply)
-            return reply
-        else:
-            # Silence all other voice/typed commands during navigation
-            print(f"[{source.upper()}] Ignored during active navigation: {command}")
-            return None
-
-    # Standard routing logic when not navigating
-    if router.can_handle(command):
-        reply = router.route(command)
-        remember_reply(reply)
-        return reply
-
-    reply = find_response(command)
-
-    if reply:
-        print(f"\n[COMMAND] {command}")
-        remember_reply(reply)
-        return reply
-
-    if source == "typed":
-        return UNKNOWN_COMMAND_REPLY
-
-    print(f"\n[VOICE] Not understood: {command}")
-
-    return REPEAT_REPLY
+def parse_args(argv=None):
+    ap = argparse.ArgumentParser(description="SightWise smart glasses")
+    ap.add_argument("--source", default="picam",
+                    help="picam (Pi camera, default), a webcam index such as 0, or a video file")
+    ap.add_argument("--mode", default=config.MODE, choices=["indoor", "outdoor"],
+                    help="detector model to start with (default from config.py)")
+    ap.add_argument("--height", type=float, default=None,
+                    help="camera height above the floor in metres (default config.CAMERA_HEIGHT_M)")
+    ap.add_argument("--tilt", type=float, default=None,
+                    help="camera tilt down in degrees (default config.CAMERA_TILT_DEG)")
+    ap.add_argument("--no-reflex", action="store_true",
+                    help="don't look for sw-reflex: play audio locally, use the Python safety monitor")
+    ap.add_argument("--display", action="store_true",
+                    help="show the camera picture with tracked boxes (laptop only)")
+    ap.add_argument("--text-commands", action="store_true",
+                    help="type commands instead of using the microphone (laptop testing)")
+    ap.add_argument("--silent", "--mute", dest="silent", action="store_true",
+                    help="log (and still synthesise) what would be said, but play no audio")
+    ap.add_argument("--loop", action="store_true", help="replay a video file when it ends")
+    ap.add_argument("--exit-at-end", action="store_true",
+                    help="shut down when a video file ends (unattended laptop runs)")
+    return ap.parse_args(argv)
 
 
-def main():
+class _Unavailable:
+    """Stand-in for a module whose library is missing (e.g. Tesseract on a fresh laptop)."""
+
+    def __init__(self, what):
+        self.what = what
+
+    def detect_and_describe(self, *a, **k):
+        return f"{self.what} is not available on this device."
+
+    def read(self, *a, **k):
+        return None
+
+    def get_response(self, *a, **k):
+        return f"{self.what} is not available on this device."
+
+
+def _optional(factory, what):
+    """Build an optional module; on any error print why and return a polite stand-in."""
+    try:
+        return factory()
+    except Exception as e:
+        print(f"[SYSTEM WARNING] {what} unavailable: {type(e).__name__}: {e}")
+        return _Unavailable(what)
+
+
+def main(argv=None):
+    args = parse_args(argv)
 
     print("=" * 50)
     print(f"{PROJECT_NAME} AI SYSTEM")
     print("=" * 50)
 
-    # ==========================================
-    # INITIALIZE COMPONENTS
-    # ==========================================
+    # One Event tells every loop in this file to finish. SIGTERM (systemctl stop, shutdown button)
+    # only sets it; the cleanup then runs in the normal `finally:` block below.
+    stop_event = threading.Event()
+    signal.signal(signal.SIGTERM, lambda signum, frame: stop_event.set())
 
-    print("\n[SYSTEM] Initializing SightWise...")
+    # ---- voice output first, so every other part can talk -------------------------------------
+    sink, reflex = make_sink(use_reflex=not args.no_reflex, silent=args.silent)
+    # Load the Piper voice now (about a second), so the first spoken answer doesn't wait for it.
+    from modules.alerts import tts
+    tts.load_voice()
 
-    def _on_sigterm(signum, frame):
-        raise KeyboardInterrupt
-
-    signal.signal(signal.SIGTERM, _on_sigterm)
-
-    # Speaker first, so everything else can use it.
-    speaker = Speaker()
-
-    # Safety system: runs all the time, independent of commands.
-    safety = SafetyMonitor()
-    safety.start()
-
-    vision = VisionManager()
-    camera = CameraHandler()
-
-    outdoor_detector = OutdoorDetector()
-    indoor_detector = IndoorDetector()
-    currency_detector = CurrencyDetector()
-    ocr_reader = OCRReader()
-
-    # Hardware & Navigation Module setup
-    gps = GPSHandler(port="/dev/ttyS0", baudrate=9600)
-    gps.initialize()
-
-    # Navigation messages are printed AND spoken.
-    def nav_say(text):
+    def speak(text, wait=False):
+        """Say a reply. Catalog sentences play their clip; anything else is spoken live."""
         if not text:
             return
         print(f"\nSightWise: {text}")
-        speaker.speak(text)
+        pid = phrases.id_for_text(text)
+        if pid is not None:
+            sink.say(pid, priority=2, ttl_ms=10000)
+            if wait:
+                time.sleep(wav_duration_s(config.CLIPS_DIR / f"{pid}.wav"))
+        else:
+            sink.say_text(text, priority=2, wait=wait)
 
-    nav_module = NavigationModule(gps_handler=gps, tts_callback=nav_say)
-
-    # ==========================================
-    # START CAMERA
-    # ==========================================
-
-    print("\n[SYSTEM] Starting camera...")
-
-    if not camera.initialize():
-        print("[SYSTEM ERROR] Camera failed to initialize.")
-        speaker.speak("Camera failed to start.", wait=True)
-        speaker.stop()
-        return
-
-    # ==========================================
-    # CREATE COMMAND ROUTER
-    # ==========================================
-
-    router = CommandRouter(
-        vision_manager=vision,
-        camera=camera,
-        outdoor_detector=outdoor_detector,
-        indoor_detector=indoor_detector,
-        currency_detector=currency_detector,
-        ocr_reader=ocr_reader,
-        nav_module=nav_module
-    )
-
-    # ==========================================
-    # START MICROPHONE (VOICE COMMANDS)
-    # ==========================================
-
-    print("\n[SYSTEM] Starting microphone...")
-
+    perception = None
+    safety = None
+    nav_module = None
+    gps = None
     mic = None
+    source = None
+    vision = VisionManager()
+    vision.set_location_mode(args.mode)
 
     try:
-        mic = Microphone()
-        mic.start()
+        # ---- camera + perception thread ----------------------------------------------------------
+        from modules.perception.engine import PerceptionEngine
+        from modules.perception.sources import open_source
+        try:
+            source = open_source(args.source, loop=args.loop)
+            ok = source.start()
+        except Exception as e:
+            print(f"[SYSTEM ERROR] Camera: {type(e).__name__}: {e}")
+            ok = False
+        if ok:
+            perception = PerceptionEngine(source, sink, mode=args.mode,
+                                          cam_height_m=args.height, tilt_deg=args.tilt)
+            perception.start()
+        else:
+            source = None
+            sink.say("sys_camera_unavailable", priority=1, ttl_ms=10000)
 
-    except Exception as e:
-        print(f"[SYSTEM WARNING] Microphone unavailable: {e}")
-        print("[SYSTEM] Continuing with typed commands only.")
-        mic = None
-
-    # ==========================================
-    # COMMAND QUEUE
-    # Each item is (source, text)
-    # source is "typed" or "voice"
-    # ==========================================
-
-    command_queue = queue.Queue()
-    stop_event = threading.Event()
-
-    def input_thread():
-
-        while True:
-
-            try:
-                command = input("\nYou: ").strip()
-
-                if command:
-                    command_queue.put(("typed", command))
-
-                if command.lower() in EXIT_WORDS:
-                    break
-
-            except EOFError:
-                break
-
-            except KeyboardInterrupt:
-                break
-
-    def voice_thread():
-
-        while not stop_event.is_set():
-
-            text = mic.get_command(timeout=0.5)
-
-            if text:
-                command_queue.put(("voice", text))
-
-    # Start terminal input in background.
-    threading.Thread(
-        target=input_thread,
-        daemon=True
-    ).start()
-
-    # Start voice input in background.
-    if mic is not None:
-        threading.Thread(
-            target=voice_thread,
-            daemon=True
-        ).start()
-
-    # ==========================================
-    # SYSTEM READY
-    # ==========================================
-
-    print("\n" + "=" * 50)
-    print("SightWise is ready.")
-    print("=" * 50)
-
-    print("\nSpeak or type a command:")
-    print("  I am outside")
-    print("  I am inside")
-    print("  Scan what is in front of me")
-    print("  Read text")
-    print("  Tell me what currency note this is")
-    print("  Where am I / Navigate to [destination]")
-    print("  Hello / What time is it")
-
-    print("\nQ in the camera window = shutdown")
-    print(f"\n{GREETING}")
-
-    # Speak the greeting with the mic paused so it
-    # doesn't hear SightWise's own voice.
-    if mic is not None:
-        mic.pause()
-    speaker.speak(GREETING, wait=True)
-    if mic is not None:
-        mic.resume()
-
-    # ==========================================
-    # LIVE CAMERA LOOP
-    # ==========================================
-
-    try:
-
-        while True:
-
-            # --------------------------------------
-            # GET LIVE CAMERA FRAME
-            # --------------------------------------
-
-            frame = camera.get_frame_for_display(
-                max_width=1280
+        # ---- range sensing: the reflex if present, else the Python safety monitor ----------------
+        if reflex is not None:
+            # sw-reflex beeps for obstacles and floor drops itself; we only keep the state for
+            # "what is in front of me" and the log.
+            if perception is not None:
+                reflex.on_floor = perception.set_floor
+            reflex.on_beep = lambda msg: print(f"[REFLEX] beep {msg}")
+        else:
+            from modules.sensors.distance import SafetyMonitor
+            safety = SafetyMonitor(
+                # Route its warning through the sink as a priority-1 catalog clip, so it can't talk
+                # over (or be talked over by) other speech. The sink's alert replaces its own beep.
+                speak_fn=lambda _text: sink.say("sys_obstacle_front", priority=1, ttl_ms=1500),
+                beep_fn=lambda: None,
             )
+            safety.start()
+            time.sleep(1.0)                    # the monitor exits at once if the sensor is missing
+            if not safety.is_alive():
+                print("[SYSTEM WARNING] No range sensor: camera alerts only")
+                sink.say("sys_sensors_unavailable", priority=2, ttl_ms=10000)
 
-            if frame is None:
-                time.sleep(0.01)
+        # ---- other modules (each optional, so a missing library can't stop the alerts) -----------
+        from modules.currency.detector import CurrencyDetector
+        currency_detector = _optional(CurrencyDetector, "Currency reading")
+
+        def _ocr():
+            from modules.ocr.reader import OCRReader
+            return OCRReader()
+        ocr_reader = _optional(_ocr, "Text reading")
+
+        def nav_say(text):
+            # Navigation messages carry a "[NAV] " prefix for the log; don't speak it.
+            if text:
+                speak(str(text).replace("[NAV] ", ""))
+
+        try:
+            from hardware.gps import GPSHandler
+            from modules.outdoor.navigation import NavigationModule
+            gps = GPSHandler(port="/dev/ttyS0", baudrate=9600)
+            gps.initialize()
+            nav_module = NavigationModule(gps_handler=gps, tts_callback=nav_say)
+        except Exception as e:
+            print(f"[SYSTEM WARNING] Navigation unavailable: {type(e).__name__}: {e}")
+
+        router = CommandRouter(
+            vision_manager=vision,
+            camera=source,
+            currency_detector=currency_detector,
+            ocr_reader=ocr_reader,
+            nav_module=nav_module,
+            perception=perception,
+            say_fn=nav_say,
+        )
+        assistant = Assistant(router)
+
+        # ---- command input -----------------------------------------------------------------------
+        command_queue = queue.Queue()       # items: (source, text), source = "typed" or "voice"
+
+        if args.text_commands:
+            def input_thread():
+                while not stop_event.is_set():
+                    try:
+                        line = input("\nYou: ").strip()
+                    except (EOFError, KeyboardInterrupt):
+                        return              # stdin closed: no more typed commands, system keeps running
+                    if line:
+                        command_queue.put(("typed", line))
+            threading.Thread(target=input_thread, name="TypedInput", daemon=True).start()
+        else:
+            try:
+                from hardware.microphone import Microphone   # needs vosk + the I2S mic
+                mic = Microphone()
+                mic.start()
+
+                def voice_thread():
+                    while not stop_event.is_set():
+                        text = mic.get_command(timeout=0.5)
+                        if text:
+                            command_queue.put(("voice", text))
+                threading.Thread(target=voice_thread, name="Voice", daemon=True).start()
+            except Exception as e:
+                mic = None
+                print(f"[SYSTEM WARNING] Microphone unavailable: {type(e).__name__}: {e}")
+
+        # ---- ready ---------------------------------------------------------------------------------
+        print("\n" + "=" * 50)
+        print("SightWise is ready." + ("  Type a command." if args.text_commands else ""))
+        print("=" * 50)
+        speak(phrases.text("sys_ready"))
+        speak(phrases.text(f"sys_mode_{args.mode}"))
+
+        # ---- main loop -----------------------------------------------------------------------------
+        if args.display:
+            import cv2
+        while not stop_event.is_set():
+            if args.display and perception is not None:
+                _show(cv2, perception)
+            if args.exit_at_end and source is not None and getattr(source, "finished", False):
+                time.sleep(2.0)                 # let the last alerts play
+                print("\n[SYSTEM] Video finished.")
+                break
+            try:
+                src, command = command_queue.get(timeout=0.03 if args.display else 0.2)
+            except queue.Empty:
                 continue
 
-            # --------------------------------------
-            # DISPLAY LIVE CAMERA
-            # --------------------------------------
-
-            if not HEADLESS:
-                cv2.imshow("SightWise Live Camera", frame)
-            else:
-                time.sleep(0.03)
-
-            # Keep OpenCV window responsive.
-            key = (cv2.waitKey(1) & 0xFF) if not HEADLESS else -1
-
-            if key == ord("q") or key == ord("Q"):
-
-                print(
-                    "\n[SYSTEM] "
-                    "Q pressed. Shutting down..."
-                )
-
+            if src == "typed" and command.lower() in EXIT_WORDS:
+                print("\n[SYSTEM] Exit typed at the keyboard. Shutting down...")
                 break
 
-            # --------------------------------------
-            # CHECK FOR COMMAND
-            # --------------------------------------
-
-            if not command_queue.empty():
-
-                source, command = command_queue.get()
-
-                # Only typed exit words shut down the system,
-                # so background talking can never turn it off.
-                if source == "typed" and command.lower() in EXIT_WORDS:
-
-                    print(
-                        "\n[SYSTEM] "
-                        "Shutting down SightWise..."
-                    )
-
-                    break
-
-                # ----------------------------------
-                # PROCESS COMMAND
-                # Microphone stays paused until the
-                # reply has been fully spoken.
-                # ----------------------------------
-
+            if mic is not None:
+                mic.pause()                     # don't let the mic hear our own answer
+            try:
+                reply = assistant.handle(src, command)
+                speak(reply, wait=True)
+            except Exception as e:
+                print(f"\n[SYSTEM ERROR] Command failed: {e}")
+                traceback.print_exc()
+                speak(phrases.text("sys_error"), wait=True)
+            finally:
                 if mic is not None:
-                    mic.pause()
-
-                try:
-                    reply = process_command(
-                        source,
-                        command,
-                        router
-                    )
-
-                    if reply:
-                        print(f"\nSightWise: {reply}")
-                        speaker.speak(reply, wait=True)
-
-                except Exception as e:
-                    print(f"\n[SYSTEM ERROR] Command failed: {e}")
-                    traceback.print_exc()
-                    reply = "Sorry, something went wrong."
-                    print(f"\nSightWise: {reply}")
-                    speaker.speak(reply, wait=True)
-
-                finally:
-                    if mic is not None:
-                        mic.resume()
-
-                # Saying goodbye closes SightWise.
-                if is_farewell(command):
-
-                    print(
-                        "\n[SYSTEM] "
-                        "Goodbye said. Shutting down..."
-                    )
-
-                    break
+                    mic.resume()
 
     except KeyboardInterrupt:
-
-        print(
-            "\n\n[SYSTEM] "
-            "Interrupted by user."
-        )
+        print("\n\n[SYSTEM] Interrupted by user.")
 
     finally:
-
-        print(
-            "\n[SYSTEM] "
-            "Releasing resources..."
-        )
-
+        print("\n[SYSTEM] Releasing resources...")
         stop_event.set()
-        safety.stop()
-
-        # Stop navigation thread if running
-        nav_module.stop_navigation()
-
+        if perception is not None:
+            perception.stop()
+        if safety is not None:
+            safety.stop()
+        if nav_module is not None:
+            nav_module.stop_navigation()
+        if gps is not None and hasattr(gps, "stop"):
+            gps.stop()
         if mic is not None:
             mic.stop()
-
-        camera.release()
+        if source is not None:
+            source.stop()
         vision.shutdown()
-
-        if not HEADLESS:
-            cv2.destroyAllWindows()
-
-        speaker.stop()
-
-        print(
-            "[SYSTEM] SightWise shut down."
-        )
-
+        if args.display:
+            try:
+                import cv2
+                cv2.destroyAllWindows()
+            except Exception:
+                pass
+        sink.close()
+        if reflex is not None and hasattr(reflex, "close"):
+            reflex.close()
+        print("[SYSTEM] SightWise shut down.")
         print("=" * 50)
+
+
+def _show(cv2, perception):
+    """Draw the current tracks on the newest processed frame (laptop --display only)."""
+    frame = perception.last_frame
+    if frame is None:
+        cv2.waitKey(1)
+        return
+    frame = frame.copy()
+    tracks, _ = perception.snapshot()
+    for s in tracks:
+        x1, y1, x2, y2 = map(int, s["box"])
+        d = f"{s['distance_m']:.1f}m" if s["distance_m"] is not None else "?"
+        cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 200, 255), 2)
+        cv2.putText(frame, f"#{s['id']} {s['cls']} {s['side']} {d}", (x1, max(15, y1 - 5)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 200, 255), 1)
+    cv2.imshow("SightWise", frame)
+    cv2.waitKey(1)
 
 
 if __name__ == "__main__":

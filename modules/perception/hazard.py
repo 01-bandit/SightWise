@@ -139,6 +139,13 @@ def _clamp01(x: float) -> float:
     return min(max(x, 0.0), 1.0)
 
 
+# Beyond this the ground-plane distance is unreliable (at 10 m one pixel row is ~0.3 m), so treat
+# the object as "far" (distance unknown). Closing speeds are capped for the same reason: a car at
+# 50 km/h closes at ~14 m/s, so anything faster is a measurement glitch.
+MAX_RANGE_M = 10.0
+MAX_CLOSING_MPS = 15.0
+
+
 class HazardScorer:
     def __init__(self, geometry: Geometry, score_fn=hazard_score,
                  alert_on=None, alert_off=None, cooldown_s=None):
@@ -157,6 +164,8 @@ class HazardScorer:
             if ci.role == classes.IGNORE:
                 continue
             d = self.geo.distance(tr.box, ci)
+            if d is not None and d > MAX_RANGE_M:
+                d = None               # near the horizon one pixel is metres: too noisy to use
             side = self.geo.side(tr.box)
             st = self._state.setdefault(tr.id, {"d": d, "t": t, "v": 0.0, "armed": True, "last_alert": -1e9})
             closing = self._closing_speed(st, d, t)
@@ -165,7 +174,10 @@ class HazardScorer:
             if score < self.alert_off:
                 st["armed"] = True     # hysteresis: only re-arm once clearly below the threshold
             kind = (ci.name, side)
-            fire = (ci.role == classes.INFO and st["last_alert"] < 0) or (
+            # INFO classes: once per track, and (like hazards) once per cooldown per (class, side), so a
+            # tracker ID switch does not repeat "traffic light ahead" at once.
+            fire = (ci.role == classes.INFO and st["last_alert"] < 0
+                    and t - self._last_by_kind.get(kind, -1e9) >= self.cooldown) or (
                 score >= self.alert_on and st["armed"]
                 and t - st["last_alert"] >= self.cooldown
                 and t - self._last_by_kind.get(kind, -1e9) >= self.cooldown)
@@ -187,6 +199,7 @@ class HazardScorer:
             st["d"], st["t"] = d, t
             return st["v"]
         raw = -(d - st["d"]) / (t - st["t"])
+        raw = min(max(raw, -MAX_CLOSING_MPS), MAX_CLOSING_MPS)   # one bad box must not mean "100 m/s"
         st["v"] = 0.7 * st["v"] + 0.3 * raw   # alpha 0.3: ~3 frames (~0.6 s) to follow a change
         st["d"], st["t"] = d, t
         return st["v"]

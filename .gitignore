@@ -29,3 +29,7 @@ cad/exports/
 .idea/
 *.swp
 .DS_Store
+
+# --- Generated audio + voice model (regenerate: tools/generate_clips.py; voice: see that file) ---
+data/clips/
+models/piper/

@@ -13,11 +13,16 @@ REMOTE_DIR="sightwise"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 
 EXCLUDES=(
+  # data/: only the voice clips are pushed; the Pi keeps its own maps (big, built there).
+  --include 'data/'
+  --include 'data/clips/***'
+  --exclude 'data/*'
+  --exclude 'reflex/build*/'
+  --exclude 'report/'
   --exclude 'venv/'
   --exclude '__pycache__/'
   --exclude '*.pyc'
   --exclude '.git/'
-  --exclude 'data/'
   --exclude 'cache/'
   --exclude 'cad/'
   --exclude 'plans/'

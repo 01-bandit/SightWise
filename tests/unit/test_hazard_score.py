@@ -53,3 +53,39 @@ def test_score_is_bounded():
                 for side in ("left", "ahead", "right"):
                     s = hazard_score(w, d, v, side)
                     assert 0.0 <= s <= 1.0
+
+
+
+class _FakeTrack:
+    """Just what HazardScorer reads from a track: id, class and box."""
+    def __init__(self, tid, cls, box):
+        self.id, self.cls, self.box = tid, cls, box
+
+
+def test_far_jumping_box_does_not_alert():
+    """Laptop-run finding: 'person ahead 73.3 m closing +102 m/s' fired on urgency.
+
+    Rows 250/260 of a 720p frame are 14 m / 12.8 m away at 1.60 m, 13 deg: beyond MAX_RANGE_M,
+    so they count as 'far', however much the box jumps between frames.
+    """
+    from modules.perception.hazard import Geometry, HazardScorer
+    sc = HazardScorer(Geometry(1280, 720))
+    events = []
+    for i, y2 in enumerate([250, 260] * 5):
+        events += sc.update([_FakeTrack(1, "person", (600, y2 - 60, 640, y2))], t=i * 0.2)
+    assert events == []
+
+
+def test_near_person_walking_towards_alerts():
+    """Control for the test above: the same person coming from 4 m to 2 m does alert."""
+    from modules.perception.hazard import Geometry, HazardScorer
+    geo = Geometry(1280, 720)
+    sc = HazardScorer(geo)
+    events = []
+    # find the row for each distance by inverting d = h / tan(tilt + atan((y - H/2) / fy))
+    import math
+    for i in range(15):
+        d = 4.0 - 0.14 * i * 1.0                     # 1.4 m/s at 10 frames/s
+        y2 = geo.H / 2 + geo.fy * math.tan(math.atan(geo.h / d) - geo.tilt)
+        events += sc.update([_FakeTrack(1, "person", (600, y2 - 200, 680, y2))], t=i * 0.1)
+    assert len(events) == 1 and events[0].cls == "person"

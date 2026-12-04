@@ -12,6 +12,8 @@ import random
 import re
 from datetime import datetime
 
+from modules.speech import phrases
+
 NOTHING_TO_REPEAT = "I have nothing to repeat yet."
 
 _last_reply = None
@@ -32,11 +34,14 @@ def normalize(text):
     return text
 
 
-GOODBYE_REPLY = "Goodbye! Stay safe. I am here whenever you need me."
+# The goodbye reply is a catalog phrase, so it plays from its pre-rendered clip.
+GOODBYE_REPLY = phrases.text("sys_goodbye")
 
-# Saying one of these (as the whole sentence) closes SightWise.
-# Whole sentence only, so "ok bye then" in a background conversation
-# does not shut the glasses down.
+# Saying one of these (as the whole sentence) ends the CONVERSATION only (D17).
+# It never stops the camera hazard alerts, the reflex or the range-sensor safety
+# monitor: background speech must not be able to switch the safety layer off.
+# The system itself is shut down only by the hardware button or a service stop.
+# Whole sentence only, so "ok bye then" in a background conversation is ignored.
 FAREWELLS = ["goodbye", "good bye", "bye", "bye bye", "see you", "see you later"]
 
 
