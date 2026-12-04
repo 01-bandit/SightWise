@@ -1,0 +1,25 @@
+# sw-reflex --fake --scenario reflex/scenarios/stairs_and_wall.txt
+# Format: <time_s> <sensor> <mm|none> [ramp]   (sensor: tof_left, tof_right, sonar)
+# A value holds until the next keyframe; "ramp" slides linearly from the previous one.
+loop 20
+
+# floor: calibrate on flat floor, walk towards a staircase going down
+0     sonar 2400
+6     sonar 2420
+8     sonar 2900        # top of the stairs
+11    sonar 2400
+# a shiny patch scatters the ping for a second (must give unknown, not drop)
+14    sonar none
+15    sonar 2400
+
+# right side: walking past a door frame
+0     tof_right none
+3     tof_right 900
+4     tof_right 380 ramp
+5     tof_right none
+
+# left side: a pole at head height, then nothing
+0     tof_left none
+12    tof_left 600
+13    tof_left 300 ramp
+13.5  tof_left none
