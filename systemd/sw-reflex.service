@@ -1,0 +1,51 @@
+# sw-reflex.service - the C++ safety layer of SightWise (plan step 7.2, decisions D31, D7).
+#
+# What it runs: /home/bandit/sightwise/reflex/build/sw-reflex, the C++ program that reads the two VL53L0X
+# side sensors and the floor-facing HC-SR04, decides when to beep, and owns the audio output (arbiter).
+# Why a separate service: the beep path must keep working even if the Python program (sw-main) crashes,
+# hangs or is restarted. If sw-main dies, this keeps beeping (verification of step 7.2: kill -9 sw-main).
+# Install: sudo tools/pi_setup.sh (copies this file to /etc/systemd/system/ and enables it).
+# Logs:    journalctl -u sw-reflex -f
+
+[Unit]
+Description=SightWise reflex layer (C++: range sensors, alert arbiter, audio)
+# Not before the local filesystems and the sound/I2C/GPIO devices are set up by the kernel.
+After=local-fs.target sound.target
+# If the binary has not been built yet (or the D7 Python fallback is in use), skip this unit cleanly
+# instead of failing and restarting every second.
+ConditionFileIsExecutable=/home/bandit/sightwise/reflex/build/sw-reflex
+# Never give up restarting: by default systemd stops after 5 failed starts in 10 s, and with
+# RestartSec=1 that limit would be hit quickly. 0 = no limit (the safety layer must always come back).
+StartLimitIntervalSec=0
+
+[Service]
+# simple = the program itself is the service; systemd considers it started as soon as it is launched.
+Type=simple
+# Run as the normal user, not root: a bug cannot damage the system. Access to the hardware comes from the
+# groups below (gpio = /dev/gpiochip*, i2c = /dev/i2c-1, audio = ALSA sound card).
+User=bandit
+Group=bandit
+SupplementaryGroups=gpio i2c audio
+WorkingDirectory=/home/bandit/sightwise
+ExecStart=/home/bandit/sightwise/reflex/build/sw-reflex
+# Higher priority than normal programs (nice 0): -10 means the scheduler prefers this process when the CPU
+# is busy with YOLO. systemd sets it while still root, before switching to User=bandit, so no root is needed.
+Nice=-10
+# Alternative if Nice is not enough (measure first): real-time FIFO scheduling with a modest priority.
+# A real-time process that loops forever can starve its core, so keep the priority low and test it.
+#CPUSchedulingPolicy=fifo
+#CPUSchedulingPriority=20
+# Pin to CPU core 3 (cores are numbered 0-3 on the Pi 4). sw-main is pinned to 0-2, so YOLO never
+# competes with the reflex for the same core and the beep latency stays low (D31, "core pinning").
+CPUAffinity=3
+# Restart whatever happens (crash, exit, killed), 1 s after it stops.
+Restart=always
+RestartSec=1
+# stdout/stderr go to the systemd journal (read with journalctl -u sw-reflex).
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sw-reflex
+
+[Install]
+# Start at boot in the normal multi-user (non-graphical) system state.
+WantedBy=multi-user.target

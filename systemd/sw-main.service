@@ -1,0 +1,43 @@
+# sw-main.service - the Python part of SightWise (plan step 7.2).
+#
+# What it runs: venv/bin/python main.py = camera + YOLO perception, voice commands (Vosk), OCR, currency,
+# navigation. It sends alerts and speech to sw-reflex, which owns the audio (ZeroMQ, step 4.3).
+# Why separate from sw-reflex: Python can crash or be restarted (e.g. while tuning) without stopping
+# the beeps. This replaces the old single sightwise.service, which stays DISABLED (see docs/bringup.md
+# "Services" for how to swap back and forth).
+# Install: sudo tools/pi_setup.sh.   Logs: journalctl -u sw-main -f
+
+[Unit]
+Description=SightWise main program (Python: camera perception, voice commands, OCR, navigation)
+# Start after sw-reflex so the audio/alert server is already listening when main.py connects.
+After=sw-reflex.service sound.target
+# "Wants" = start sw-reflex too, but keep running if it is missing or fails (e.g. the D7 Python fallback,
+# where main.py reads the sensors itself). "Requires" would stop main.py whenever sw-reflex stops.
+Wants=sw-reflex.service
+# Same as sw-reflex: never stop trying to restart.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=bandit
+Group=bandit
+# video = camera, audio = microphone, dialout = GPS serial port, gpio + i2c = only needed for the D7 fallback.
+SupplementaryGroups=video audio dialout gpio i2c
+# main.py loads models/ and data/ with paths relative to the project folder.
+WorkingDirectory=/home/bandit/sightwise
+# Print immediately instead of buffering, so log lines appear in the journal in real time.
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/bandit/sightwise/venv/bin/python main.py
+# Cores 0, 1 and 2 for Python (YOLO uses several threads); core 3 is kept for sw-reflex.
+CPUAffinity=0 1 2
+# Restart whatever happens, 2 s after it stops (step 7.2: "auto-restart in 2 s").
+Restart=always
+RestartSec=2
+# Give main.py 10 s to release the camera and stop cleanly before systemd kills it.
+TimeoutStopSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sw-main
+
+[Install]
+WantedBy=multi-user.target
