@@ -45,11 +45,13 @@ Report due **Sun Dec 6** · hardware back **Mon Dec 7** · freeze **Tue Dec 8** 
 4. sw-reflex C++ with fake sensors (Dec 7 morning); hardware bring-up + calibration (step 8.4) Dec 7; walk runs,
    services, freeze Dec 8.
 
+## Answered 2026-12-04
+- Demo: classroom at FAST, tiled floor. Title page unchanged, supervisor Ms. Zoya Sumbul Zaheer, no co-supervisor.
+- Passwordless sudo on the Pi: yes, on Dec 7. Work Division: our proposal in the plan ("Not yet specified").
+
 ## Open questions for Hammad
-1. Work split of the v3 work between the three members (report Work Division).
-2. Demo venue + floor type (walk route; shiny floor risk for D47).
-3. Title page: supervisor still Ms. Zoya Sumbul Zaheer? Co-supervisor? Title unchanged?
-4. Passwordless sudo on the Pi (one-line sudoers file) before Dec 7?
+- None blocking. TeX Live install needs his sudo:
+  `sudo dnf install texlive-scheme-medium texlive-collection-latexextra latexmk`
 
 ## Environment + gotchas
 - Laptop: Fedora, `~/Desktop/SightWise/sightwise` (git, branch main). Python venv for tests `~/.venvs/sw`; CAD venv

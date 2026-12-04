@@ -434,7 +434,11 @@ Remarks to address (FYP-1 evaluation, FYP-1 report comments, FYP-2 mid-evaluatio
 ## Not yet specified
 
 - 2026-12-04: Phase 2 cancelled (D45); the Phase 2 items below are history.
-- Open: work split of the FYP-2 (v3) work between the three members for the report's Work Division section; demo venue + floor type (decides the walk route and the D47 risk); title-page details (supervisor, title).
+- Answered 2026-12-04 (user): demo is inside a classroom at FAST with a tiled floor (walk route = classroom aisle; test D47 on that tile on Dec 7). Title page unchanged ("Sight Wise: AI-Powered Smart Glasses for the Visually Impaired", supervisor Ms. Zoya Sumbul Zaheer, no co-supervisor). Passwordless sudo on the Pi: yes, set up on Dec 7. Work Division left to us, built on the FYP-1 split:
+  - Anhar Munir: outdoor perception (outdoor model export/quantization benchmarks, outdoor video testing), camera stream optimisation.
+  - Ali Hamza: currency on full-res stills, hardware selection research + power chain, phrase catalog / voice clips.
+  - Muhammad Hammad ur Rehman: indoor perception core (class map, tracker, hazard scorer), C++ sw-reflex (sensors, arbiter, audio), router + integration.
+  - All members: architecture, hardware spec with the shop, testing, report, demo.
 - Phase 2: answered 2026-11-30: printed frame (D32), 1.70 m user (D33), soldered harness (D34). The wiring canvas's headband artboard is stale. No calipers or tape: part dimensions from `cad/parts.py`, head sizes from `cad/anthro.py`. Open: user's review of the v2 renders before printing.
 - Phase 2: caliper measurements of every part after purchase (list in companion doc); head circumference; final sensor angles.
 - Single print only (256 mm, PLA, STL): design with slotted holes, foam pads, generous clearance; no fit-test coupon.
