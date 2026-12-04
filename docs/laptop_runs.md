@@ -201,3 +201,81 @@ metres. Person on your left, about 3.5 metres." synthesised sentence by sentence
 (not measured yet); if medium is too slow there, `en_US-lessac-low` is the fallback voice.
 A muted smoke run afterwards (`--mute`, `SW_AUDIO_DEVICE=null`) confirmed the Piper path in the app:
 `[TTS] Piper voice loaded ...` then `[SPEAK P2] 'Table ahead, about 2 metres.'`.
+
+
+## Runs 3-4: after the far-object fix (commit c4bc76f), muted
+
+Same videos and geometry as runs 1-2, after two fixes in `hazard.py`: distances over 10 m count as "far"
+(unknown) and closing speeds are capped at 15 m/s, and info classes respect the per-(class, side) cooldown.
+Audio muted (`--mute`, `SW_AUDIO_DEVICE=null`), free text through Piper. **Both runs ran at the same time on
+the laptop**, so detection was slower (40-68 ms) and more frames were skipped as stale than in runs 1-2.
+
+```
+bash  # outdoor
+(sleep 30; echo "what is in front of me"; sleep 20; echo goodbye; sleep 30; echo "what is in front of me"; sleep 80) \
+ | SW_AUDIO_DEVICE=null timeout -s TERM 175 ~/.venvs/sw/bin/python -u main.py --source cache/videos/outdoor_tehran_150s.webm \
+ --height 1.5 --tilt 0 --mode outdoor --no-reflex --text-commands --mute --exit-at-end
+bash  # indoor
+(sleep 20; echo "what is in front of me"; sleep 12; echo goodbye; sleep 20; echo "what is in front of me"; sleep 60) \
+ | SW_AUDIO_DEVICE=null timeout -s TERM 125 ~/.venvs/sw/bin/python -u main.py --source cache/videos/indoor_citec_480p.webm \
+ --height 1.7 --tilt 20 --mode indoor --no-reflex --text-commands --mute --exit-at-end
+```
+
+### Run 3: indoor (100 s)
+```
+SightWise: SightWise is ready.
+SightWise: Indoor mode.[SINK] logged: sys_ready: 'SightWise is ready.'
+[PERCEPTION] 162 frames processed, 88 stale frames skipped, detect 54 ms avg, mode indoor
+[COMMAND] what is in front of me
+SightWise: Nothing detected in front.
+[PERCEPTION] 385 frames processed, 117 stale frames skipped, detect 40 ms avg, mode indoor
+SightWise: Goodbye. Alerts stay on.
+[PERCEPTION] 567 frames processed, 182 stale frames skipped, detect 68 ms avg, mode indoor
+[HAZARD] t=  33.60s person ahead 2.3 m closing +1.5 m/s score 0.67 -> person_ahead_near
+[PERCEPTION] 769 frames processed, 232 stale frames skipped, detect 48 ms avg, mode indoor
+[COMMAND] what is in front of me
+SightWise: Person on your right, about 2 metres.
+[PERCEPTION] 951 frames processed, 301 stale frames skipped, detect 58 ms avg, mode indoor
+[PERCEPTION] 1151 frames processed, 352 stale frames skipped, detect 47 ms avg, mode indoor
+[PERCEPTION] 1364 frames processed, 390 stale frames skipped, detect 52 ms avg, mode indoor
+[PERCEPTION] 1573 frames processed, 432 stale frames skipped, detect 47 ms avg, mode indoor
+[HAZARD] t=  85.52s person ahead 3.0 m closing +2.1 m/s score 0.69 -> person_ahead_near
+[PERCEPTION] 1769 frames processed, 487 stale frames skipped, detect 40 ms avg, mode indoor
+[PERCEPTION] 1979 frames processed, 520 stale frames skipped, detect 46 ms avg, mode indoor
+[SYSTEM] Video finished.
+```
+
+### Run 4: outdoor (150 s)
+```
+SightWise: SightWise is ready.
+SightWise: Outdoor mode.
+[HAZARD] t=   8.55s person ahead 5.8 m closing +4.0 m/s score 0.68 -> person_ahead_near
+[PERCEPTION] 179 frames processed, 120 stale frames skipped, detect 43 ms avg, mode outdoor
+[PERCEPTION] 404 frames processed, 195 stale frames skipped, detect 42 ms avg, mode outdoor
+[COMMAND] what is in front of me
+SightWise: Motorcycle on your right, about 5 metres.
+[PERCEPTION] 629 frames processed, 270 stale frames skipped, detect 42 ms avg, mode outdoor
+[PERCEPTION] 848 frames processed, 351 stale frames skipped, detect 43 ms avg, mode outdoor
+SightWise: Goodbye. Alerts stay on.
+[PERCEPTION] 1051 frames processed, 448 stale frames skipped, detect 55 ms avg, mode outdoor
+[PERCEPTION] 1267 frames processed, 533 stale frames skipped, detect 47 ms avg, mode outdoor
+[HAZARD] t=  65.28s person ahead 5.5 m closing +3.7 m/s score 0.67 -> person_ahead_near
+[PERCEPTION] 1473 frames processed, 627 stale frames skipped, detect 42 ms avg, mode outdoor
+[COMMAND] what is in front of me
+SightWise: Nothing detected in front.
+[PERCEPTION] 1701 frames processed, 700 stale frames skipped, detect 44 ms avg, mode outdoor
+[PERCEPTION] 1921 frames processed, 779 stale frames skipped, detect 44 ms avg, mode outdoor
+[HAZARD] t=  96.43s motorcycle left 4.9 m closing +5.7 m/s score 0.65 -> motorcycle_left_near
+[PERCEPTION] 2146 frames processed, 855 stale frames skipped, detect 40 ms avg, mode outdoor
+[PERCEPTION] 2446 frames processed, 855 stale frames skipped, detect 24 ms avg, mode outdoor
+[HAZARD] t= 115.99s car left 4.0 m closing +3.4 m/s score 0.61 -> car_left_near
+[PERCEPTION] 2746 frames processed, 855 stale frames skipped, detect 25 ms avg, mode outdoor
+[PERCEPTION] 3046 frames processed, 855 stale frames skipped, detect 25 ms avg, mode outdoor
+[PERCEPTION] 3346 frames processed, 855 stale frames skipped, detect 24 ms avg, mode outdoor
+[PERCEPTION] 3638 frames processed, 855 stale frames skipped, detect 25 ms avg, mode outdoor
+[SYSTEM] Video finished.
+```
+
+Summary: outdoor 4 hazard announcements in 150 s (1.6/min; run 2 before the fix had 14, several of them
+for objects 37-78 m away), all for objects 4-6 m away; indoor 2 in 100 s (1.2/min). Every announcement after "goodbye" shows that the safety
+path keeps running when the conversation ends.

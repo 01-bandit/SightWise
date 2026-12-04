@@ -343,10 +343,10 @@ Write the beep to the open ALSA device & $\approx$ 10 & audio buffer size (proje
 \multicolumn{3}{|l|}{\textbf{Camera hazard $\rightarrow$ start of spoken phrase} (target p95 $<$ 500~ms)} \\ \hline
 Wait for the next frame to start processing & $\le$ 187 & one frame period (measured stages) \\ \hline
 Capture + detection & 186.8 & 5.4 + 181.4 measured \\ \hline
-Tracker and hazard scorer & $\approx$ 2 & laptop timing \\ \hline
+Tracker and hazard scorer, 5 objects & $\approx$ 3 & 0.65~ms measured on the laptop, $\times$4--5 for the Pi \\ \hline
 ZeroMQ message to \texttt{sw-reflex} & $<$ 1 & local socket \\ \hline
 Start the cached clip & $\approx$ 10 & projected \\ \hline
-\textbf{Total} & \textbf{$\approx$ 387} & projected \\ \hline
+\textbf{Total} & \textbf{$\approx$ 388} & projected \\ \hline
 \end{tabularx}
 \end{table}
 

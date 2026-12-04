@@ -1,18 +1,127 @@
 \section{Testing Details}
 
-% Filled with real results from the test runs (pytest, ctest, laptop video runs). No number here is invented.
+Testing ran at three levels: automated unit tests for every safety rule, integration runs of the whole application on
+recorded indoor and outdoor video on the development laptop, and system test cases for the assembled glasses. All results
+below are from real runs; the logs are kept in the repository (\texttt{docs/laptop\_runs.md}). System tests on the glasses
+are scheduled for the bring-up day and are listed with their pass criteria.
 
 \subsection{Unit Testing}
 \label{sec:unit-tests}
 
-\textit{Results pending: filled from the pytest and ctest runs.}
+Python modules are tested with pytest and the C++ reflex program with its own test executables run by CTest. Hardware is
+replaced by scripted fakes (simulated range readings, a silent audio sink, temporary local sockets), so every rule can be
+tested on any computer.
+
+\begin{table}[H]
+\centering
+\caption{Unit test cases (selection; all automated)}
+\label{tab:unit-cases}
+\small
+\begin{tabularx}{\textwidth}{|P{1.2cm}|P{1.5cm}|L|L|P{1.0cm}|}
+\hline
+\textbf{ID} & \textbf{Req.} & \textbf{Test objective and input} & \textbf{Expected result} & \textbf{Status} \\ \hline
+UT-01 & FR-2.1 & Outdoor duplicates ``Car''/``car'' and ``Speed Breaker''/``speed\_breaker'' through the class map & One canonical name each & Pass \\ \hline
+UT-02 & FR-2.3 & Tracker: the same object with 3 missed frames, then with 4 missed frames & ID kept after 3; new ID after 4 & Pass \\ \hline
+UT-03 & FR-2.3 & Tracker: a new object; a different class at the same place & Needs 2 hits before it is confirmed; never matched across classes & Pass \\ \hline
+UT-04 & FR-2.2 & Hazard score: stairs 2.4~m ahead; person 2.4~m and 3.0~m ahead; fast car on the side; still chair on the side & Alert, alert, no alert, alert, no alert (Table~\ref{tab:score-examples}) & Pass \\ \hline
+UT-05 & FR-2.3 & Score above the threshold on consecutive frames; tracker ID switch & One alert per 8~s; no repeat after the ID switch & Pass \\ \hline
+UT-06 & FR-2.2 & Far box (12--14~m) jumping between frames; control: person walking from 4~m to 2~m & No alert; exactly one alert & Pass \\ \hline
+UT-07 & FR-1.1 & ToF: one close reading; two consecutive close readings; still close after the cooldown & No beep; beep; repeat after 5~s & Pass \\ \hline
+UT-08 & FR-1.2 & Floor baseline from the first 2~s, then a step down and a low obstacle & DROP and OBSTACLE after 4 consecutive filtered readings, not after 3 & Pass \\ \hline
+UT-09 & FR-1.2 & Two-reading spike (head nod) & No state change & Pass \\ \hline
+UT-10 & FR-1.3 & Missing echoes, alone and mixed with readings & State UNKNOWN, never DROP & Pass \\ \hline
+UT-11 & FR-1.5 & Arbiter: P2 playing when P1 arrives; P1 playing when P0 arrives; a message older than its TTL & P2 cut short; P1 cut short; stale message dropped & Pass \\ \hline
+UT-12 & FR-1.5 & Mute on, then P0, P1 and P2 & Only P0 plays & Pass \\ \hline
+UT-13 & SEC-3 & Every command and event message through the JSON protocol, plus malformed input & Round trip identical; malformed input rejected & Pass \\ \hline
+UT-14 & REL-1 & Python client sends an alert while the reflex program is not running & Returns false, warns once, never raises & Pass \\ \hline
+UT-15 & FR-8.4 & ``goodbye'' command & Conversation ends; perception and safety keep running & Pass \\ \hline
+UT-16 & FR-6.3 & ``take me to \ldots'' followed at once by another command & Second command answered while the route is planned & Pass \\ \hline
+UT-17 & FR-8.2 & Phrase catalogue & Every hazard class has phrases for 3 sides $\times$ 2 distance bands; IDs unique; each $\le$ 6 words & Pass \\ \hline
+UT-18 & -- & Bring-up script in fake mode with a failing GPS & GPS reported as FAIL with a wiring hint; all other checks PASS & Pass \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Unit test execution results}
+\label{tab:unit-results}
+\small
+\begin{tabularx}{\textwidth}{|L|P{1.9cm}|P{1.9cm}|P{1.7cm}|}
+\hline
+\textbf{Suite} & \textbf{Tests run} & \textbf{Passed} & \textbf{Pass rate} \\ \hline
+Perception: class map, tracker, hazard scorer, hazard score & 29 & 29 & 100\% \\ \hline
+Alert sink, phrase catalogue, router, application wiring & 24 & 24 & 100\% \\ \hline
+Inter-process protocol and client (including the real reflex binary) & 15 & 15 & 100\% \\ \hline
+Python fallback range sensors (side guard, floor monitor) & 17 & 17 & 100\% \\ \hline
+Bring-up script (fake hardware) & 24 & 24 & 100\% \\ \hline
+\textbf{Python total (pytest)} & \textbf{109} & \textbf{109} & \textbf{100\%} \\ \hline
+C++ reflex program: 7 suites, 232 checks (CTest) & 46 & 46 & 100\% \\ \hline
+\end{tabularx}
+\end{table}
 
 \subsection{Integration Testing}
 \label{sec:integration-tests}
 
-\textit{Results pending: filled from the laptop video runs.}
+\textbf{Reflex program with simulated sensors.} \texttt{sw-reflex --fake} replays a scripted walk: the user stands still for
+calibration, nods once, walks towards a wall on the left, passes an obstacle on the right, reaches a step down and a low
+obstacle, then crosses a patch where the ultrasonic sensor gets no echo. Measured result: the floor baseline settled at 2401~mm
+after about 2.1~s; the nod was ignored; the left beep fired at 464~mm and repeated 5~s later at 351~mm; the right beep fired at
+419~mm; the drop ($+346$~mm) and the obstacle ($-255$~mm) produced their beep patterns; the no-echo patch gave ``unknown'' and
+then ``ok''. From the sensor timestamp to the audio write, the reflex program's own processing took p50 0.09--0.25~ms and p95
+0.11--0.54~ms; on the device the confirmation readings and the audio buffer add to this (Table~\ref{tab:budget}). A Python
+client exchanged 50 pings with the running program with a median round trip of 0.10~ms, and a P1 clip interrupted a playing P2
+message.
+
+\textbf{Whole application on recorded video (outdoor testing).} The full Python application (video source, detector, tracker,
+hazard scorer, alert sink, router) ran on the laptop on two recorded head-height walks: an indoor walk through a university
+building (100~s) and an outdoor night walk in a city centre (150~s). Typed commands were fed at fixed times, including
+``goodbye'' in the middle. The camera height and tilt of these videos are estimated, so the distances are approximate.
+
+\begin{table}[H]
+\centering
+\caption{Integration runs on recorded video (laptop CPU, measured)}
+\label{tab:video-runs}
+\small
+\begin{tabularx}{\textwidth}{|L|P{3.6cm}|P{3.6cm}|}
+\hline
+\textbf{Measure} & \textbf{Indoor walk (100~s)} & \textbf{Outdoor walk (150~s)} \\ \hline
+Hazard announcements & 2 (person ahead, twice) & 4 (person ahead twice, motorcycle left, car left) \\ \hline
+Announcements per minute & 1.2 & 1.6 \\ \hline
+Announcements after ``goodbye'' & 2 & 3 \\ \hline
+``What is in front of me'' answers & ``Nothing detected in front''; ``Person on your right, about 2 metres'' & ``Motorcycle on your right, about 5 metres''; ``Nothing detected in front'' \\ \hline
+Detection time per frame (laptop) & 16--24~ms alone; 40--68~ms with both runs at once & 24--30~ms alone; 40--55~ms with both runs at once \\ \hline
+\end{tabularx}
+\end{table}
+
+The first outdoor run exposed a fault: objects near the horizon received distances of 37--78~m and closing speeds above
+30~m/s from one-pixel jitter, so the urgency term announced far-away people and cars (14 announcements in 150~s). Distances above
+10~m are now treated as ``far'' and closing speeds are capped at 15~m/s (unit test UT-06). The repeated run gave 4 announcements,
+all for objects 4--6~m away. The runs also showed a hazard phrase interrupting a playing information phrase, as designed. Both
+announcement rates are below the 2 per minute limit of USE-2.
 
 \subsection{System Test Cases on the Glasses}
 \label{sec:system-tests}
 
-\textit{Pending.}
+The following tests run on the assembled glasses after the bring-up checks (\texttt{tools/bringup.py}: I2C addresses 0x29, 0x30
+and 0x40, sensor readings, left/right mapping, audio channels, camera, microphone, GPS, fan, shutdown button). Each test maps to a
+requirement in Chapter~\ref{ch:req}.
+
+\begin{table}[H]
+\centering
+\caption{System test cases on the assembled glasses (scheduled)}
+\label{tab:system-tests}
+\small
+\begin{tabularx}{\textwidth}{|P{1.2cm}|P{1.6cm}|L|L|}
+\hline
+\textbf{ID} & \textbf{Req.} & \textbf{Procedure} & \textbf{Pass criterion} \\ \hline
+ST-01 & PER-3 & Hand moved in front of each ToF sensor 30 times; latency logged by \texttt{sw-reflex --latency-log} & p95 $<$ 100~ms; beep on the correct ear \\ \hline
+ST-02 & FR-1.2 & Walk towards a marked step down and a 15~cm box on the classroom tile floor, 10 times each & Alert before the user reaches them in at least 9 of 10 runs; no drop alerts on flat floor \\ \hline
+ST-03 & PER-2 & A person steps into view ahead 20 times; timestamps from frame to clip start & p95 $<$ 500~ms \\ \hline
+ST-04 & USE-2 & Fixed indoor route with stairs and doors, 3 runs & No missed stairs or doors; at most 2 false alerts per minute; no repeat of an object within 8~s \\ \hline
+ST-05 & FR-5.2 & Outdoor route on campus with parked vehicles and poles & Hazards announced with the correct side \\ \hline
+ST-06 & PER-4 & ``What is in front of me'' 20 times & p95 $<$ 1.5~s from the end of the command to the start of the answer \\ \hline
+ST-07 & FR-3, FR-4 & Read 3 printed pages; identify 7 denominations, front and back & Pages read correctly; notes identified \\ \hline
+ST-08 & REL-1, REL-2 & Kill the Python process while walking towards a wall & Beeps continue; Python restarted within 2~s \\ \hline
+ST-09 & REL-4 & 60 minutes on battery with alerts on & No crash; \texttt{vcgencmd get\_throttled} $=$ 0x0; battery voltage logged \\ \hline
+\end{tabularx}
+\end{table}
