@@ -64,7 +64,7 @@ venv/bin/python tools/bringup.py --only reflex
 
 **D7 decision point (evening of Dec 7):** if `sw-reflex --sensors-only` does not read both VL53L0X,
 use the Python sensors: `venv/bin/python -m modules.sensors.range_py --seconds 20` must print
-`floor baseline ~2400 mm` and a BEEP when you hold a hand < 50 cm from a side sensor. C++ keeps the
+a BEEP when you hold a hand < 50 cm from a side sensor and `BEEP front` when you face a wall from < 1.5 m. C++ keeps the
 arbiter + audio.
 
 ## 4. Calibration on the real glasses (step 8.4)
@@ -72,20 +72,19 @@ arbiter + audio.
 1. **Angles** with a phone inclinometer app (or protractor), glasses lying on a flat table on their
    arms (arms = horizontal), phone flat against each sensor face:
    - camera tilt (target 13 deg down, +/- 2) and check the image is not rolled;
-   - HC-SR04 tilt (target 42 deg down, +/- 3);
+   - HC-SR04 tilt (target 7 deg down, +/- 3; D51);
    - both VL53L0X level and ~11 deg outward.
 2. **Camera height**: wear the glasses, stand straight, measure floor to camera lens with a tape
    (expected ~1.60 m).
 3. Put the numbers in `config.py`: `CAMERA_HEIGHT_M`, `CAMERA_TILT_DEG`, and the HC-SR04 tilt /
    height constants (use the names `config.py` has after integration). Redeploy.
-4. **Cross-check the HC-SR04 angle**: wearing the glasses, standing still on the classroom tile floor
-   where the demo happens: `venv/bin/python tools/bringup.py --only sonar --tilt <measured> --height <measured>`.
-   The `sonar_floor` line shows the measured slant vs expected (1.60 / sin 42 deg = 2.39 m) and the
-   tilt it implies. A big difference means the angle on the glasses is not what the inclinometer said.
-5. **Floor baseline**: the floor monitor learns it itself in the first 2 s after start (standing
-   still). On the demo floor, run the reflex (or `range_py`) 3 times and note the baseline each time
-   (should agree within ~50 mm). Then walk: no "drop" on flat tiles, "drop" at a real step down,
-   "obstacle" for a bag on the floor ~1.8 m ahead.
+4. **Cross-check the HC-SR04**: `venv/bin/python tools/bringup.py --only sonar --tilt <measured> --height <measured>`.
+   It asks you to face a wall from 1.0 m (`sonar` line: median ~1000 mm) and then open space on the
+   classroom tiles (`sonar_front` line: no echoes under 3.5 m). Echoes from open space mean the sensor
+   sees the floor (tilted too far down): the line prints the tilt that would explain them.
+5. **Front guard walk**: run the reflex, walk at a wall / door edge / a standing person: one beep
+   (four fast high tones) about 1.5 m before it, a repeat every 3 s while you stay close, and no
+   beeps walking an empty corridor. Tune `front.close_mm` in `reflex/reflex.ini` if needed.
 6. **Camera distances**: mark 1, 2, 3 m on the floor; `modules.perception.run` distances within +/- 20 %.
 7. **ToF left/right**: `bringup.py --only tof` mapping line must PASS.
 
@@ -122,8 +121,8 @@ Never run both at once: they fight over the camera and the headphones.
 | I2C shows only 0x29 | XSHUT wires missing/not connected, or the XSHUT sequence did not run (no readdress to 0x30) | check GPIO21 (pin 40) LEFT and GPIO16 (pin 36) RIGHT continuity to the boards' XSHUT pads; rerun `bringup.py --only i2c` |
 | I2C shows only 0x30 (no 0x29) | XSHUT has no effect: both sensors were awake when 0x30 was written, so both moved | same as above; the XSHUT line must reach each board |
 | No I2C devices at all | I2C disabled, or SDA/SCL/3V3/GND broken in the glasses cable | `ls /dev/i2c-1` (else pi_setup.sh + reboot); check pins 3 (SDA), 5 (SCL), 17 (3V3), 9 (GND); `i2cdetect -y 1` |
-| HC-SR04 always no echo | TRIG/ECHO swapped or open, divider wrong, no 5 V, or the floor > 4 m / out of the beam | TRIG GPIO23 (pin 16), ECHO via 1.5k to GPIO24 (pin 18), 2.2k to GND (pin 30), VCC pin 4; aim at a floor; measure ~3 V at pin 18 while pinging |
-| HC-SR04 jumpy on tiles | shiny tiles reflect the ping away at 42 deg; head nods change the slant (+0.27/-0.20 m for +/-5 deg) | test on the actual demo tile; median-of-5 + 4 consecutive already ignore short spikes; if many no-echoes, steepen the tilt a few degrees (shorter range = stronger echo) and re-measure the baseline |
+| HC-SR04 always no echo | TRIG/ECHO swapped or open, divider wrong, no 5 V, or nothing within 4 m (normal in open space) | TRIG GPIO23 (pin 16), ECHO via 1.5k to GPIO24 (pin 18), 2.2k to GND (pin 30), VCC pin 4; face a wall 1 m away; measure ~3 V at pin 18 while pinging |
+| HC-SR04 beeps in an empty corridor | tilted too far down: the beam's lower edge reaches the floor inside 4 m | tilt it up towards 7 deg (`bringup.py --only sonar` shows the implied tilt); or lower `front.out_of_range_mm` |
 | No sound in the headphones | wrong ALSA device, volume 0, plug not fully in, or another process has the card | `aplay -l` lists Headphones; `alsamixer -c Headphones`; `speaker-test -D plughw:Headphones -c 2 -t sine`; stop other services |
 | Mic silent (RMS ~0) | I2S overlay missing, wiring, or SEL not grounded | `arecord -l` lists sph0645; BCLK GPIO18 (pin 12), LRCL GPIO19 (pin 35), DOUT GPIO20 (pin 38), SEL to GND (pin 39), 3V pin 1; I2S overlay line still in config.txt |
 | Camera not detected | ribbon reversed / not seated, or bent | `rpicam-hello --list-cameras`; contacts face the HDMI ports on the Pi end; reseat both ends, power off first |

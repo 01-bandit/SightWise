@@ -4,11 +4,19 @@
     google-chrome --headless --disable-gpu --hide-scrollbars --window-size=2480,3508 \
         --screenshot=docs/diagram/sightwise_wiring_v3.png docs/diagram/sightwise_wiring_v3.svg
 
+Report copy (no assembler notes):  python3 docs/diagram/make_wiring_diagram.py --report, then the same
+chrome command with report/figs/wiring_v3.svg -> report/figs/wiring_v3.png
+
 Source of truth for pins/angles: docs/shop_spec.md. Change both together.
 """
 
 import math
+import sys
 from pathlib import Path
+
+# --report: the copy used in the FYP report (report/figs/wiring_v3.svg): same drawing, without the
+# notes addressed to whoever assembles the hardware (contact, send-back list, "call before changing").
+REPORT = "--report" in sys.argv
 
 W, H = 2480, 3508
 FONT = "Noto Sans, Liberation Sans, Arial, sans-serif"
@@ -64,8 +72,11 @@ out.append('<defs><marker id="arr" markerUnits="userSpaceOnUse" markerWidth="24"
            '<path d="M0,0 L24,12 L0,24 z" fill="#333"/></marker></defs>')
 rect(0, 0, W, H, fill="#ffffff", stroke="#ffffff", rx=0)
 text(40, 80, "SightWise smart glasses - wiring and mounting diagram", 54, "bold")
-text(40, 130, "For the fitting shop  |  v3, 3 Dec 2026  |  Raspberry Pi 4  |  All pin numbers are PHYSICAL header pins (1-40)  |  Full text: shop_spec.md", 26, fill="#444")
-text(W - 40, 80, "Contact: Muhammad Hammad ur Rehman", 26, "bold", "end", "#444")
+if REPORT:
+    text(40, 130, "v3  |  Raspberry Pi 4  |  All pin numbers are PHYSICAL header pins (1-40)", 26, fill="#444")
+else:
+    text(40, 130, "For the fitting shop  |  v3, 5 Dec 2026  |  Raspberry Pi 4  |  All pin numbers are PHYSICAL header pins (1-40)  |  Full text: shop_spec.md", 26, fill="#444")
+    text(W - 40, 80, "Contact: Muhammad Hammad ur Rehman", 26, "bold", "end", "#444")
 
 # ---------------------------------------------------------------------------- section 1: wiring
 section(160, "1. WIRING  -  every wire, both ends  (colour = suggested wire colour)")
@@ -425,14 +436,19 @@ for i, s in enumerate([
     "[ ] Fuse fitted, switch OFF while connecting",
     "[ ] ToF boards labelled #1 LEFT / #2 RIGHT",
     "[ ] Heatsink on, fan blows across it, vents in box",
+] + ([
+    "AFTER MOUNTING: measure every angle with an",
+    "inclinometer; do NOT reflash the SD card.",
+] if REPORT else [
     "SEND BACK: wiring photos, side photo + measured",
     "angles, any changes. Do NOT reflash the SD card.",
-]):
+])):
     text(kx + 24, ty + 90 + 38 * i, s, 21, "bold" if i >= 6 else "normal", fill="#b00020" if i >= 6 else "#222")
 
-text(W / 2, H - 30, "SightWise FYP-2  |  FAST-NUCES Islamabad  |  If anything here cannot be done, call before changing it  -  especially angles and the two XSHUT wires.", 21, anchor="middle", fill="#555")
+text(W / 2, H - 30, "SightWise FYP-2  |  FAST-NUCES Islamabad" + ("" if REPORT else "  |  If anything here cannot be done, call before changing it  -  especially angles and the two XSHUT wires."), 21, anchor="middle", fill="#555")
 out.append("</svg>")
 
-p = Path(__file__).with_name("sightwise_wiring_v3.svg")
+p = (Path(__file__).resolve().parents[2] / "report" / "figs" / "wiring_v3.svg") if REPORT \
+    else Path(__file__).with_name("sightwise_wiring_v3.svg")
 p.write_text("\n".join(out))
 print(p)

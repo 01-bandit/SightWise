@@ -2,7 +2,7 @@
 <defs><marker id="arr" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="20" refY="12" orient="auto"><path d="M0,0 L24,12 L0,24 z" fill="#333"/></marker></defs>
 <rect x="0" y="0" width="2480" height="3508" rx="0" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
 <text x="40" y="80" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="54" font-weight="bold" text-anchor="start" fill="#111">SightWise smart glasses - wiring and mounting diagram</text>
-<text x="40" y="130" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="start" fill="#444">For the fitting shop  |  v3, 3 Dec 2026  |  Raspberry Pi 4  |  All pin numbers are PHYSICAL header pins (1-40)  |  Full text: shop_spec.md</text>
+<text x="40" y="130" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="start" fill="#444">For the fitting shop  |  v3, 5 Dec 2026  |  Raspberry Pi 4  |  All pin numbers are PHYSICAL header pins (1-40)  |  Full text: shop_spec.md</text>
 <text x="2440" y="80" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="end" fill="#444">Contact: Muhammad Hammad ur Rehman</text>
 <rect x="40" y="160" width="2400" height="54" rx="8" fill="#1f3b57" stroke="#1f3b57" stroke-width="2"/>
 <text x="64" y="198" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="30" font-weight="bold" text-anchor="start" fill="#fff">1. WIRING  -  every wire, both ends  (colour = suggested wire colour)</text>

@@ -9,7 +9,7 @@
 <text x="230.0" y="224.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">left / right, head height</text>
 <rect x="60" y="290" width="340" height="120" rx="10" fill="#fff4e5" stroke="#c77700" stroke-width="2.5"/>
 <text x="230.0" y="345.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">HC-SR04</text>
-<text x="230.0" y="369.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">42° down: floor monitor</text>
+<text x="230.0" y="369.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">7° down: head-height guard</text>
 <rect x="60" y="450" width="340" height="120" rx="10" fill="#fff4e5" stroke="#c77700" stroke-width="2.5"/>
 <text x="230.0" y="505.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Headphones</text>
 <text x="230.0" y="529.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">3.5 mm jack, stereo</text>
@@ -30,16 +30,16 @@
 <text x="665.0" y="236.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">sonar @15 Hz</text>
 <rect x="830" y="150" width="260" height="110" rx="10" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2.5"/>
 <text x="960.0" y="188.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Filters</text>
-<text x="960.0" y="212.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">median, 2-of-2 / 4-of-4</text>
-<text x="960.0" y="236.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">confirmation</text>
+<text x="960.0" y="212.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">median of 3,</text>
+<text x="960.0" y="236.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">2 readings in a row</text>
 <rect x="530" y="300" width="270" height="110" rx="10" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2.5"/>
 <text x="665.0" y="338.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Side guard</text>
 <text x="665.0" y="362.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">ToF &lt; 0.5 m -&gt; beep</text>
 <text x="665.0" y="386.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">5 s cooldown</text>
 <rect x="830" y="300" width="260" height="110" rx="10" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2.5"/>
-<text x="960.0" y="338.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Floor monitor</text>
-<text x="960.0" y="362.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">baseline ± step/obstacle</text>
-<text x="960.0" y="386.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">no echo = unknown</text>
+<text x="960.0" y="338.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Front guard</text>
+<text x="960.0" y="362.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">sonar &lt; 1.5 m -&gt; beep</text>
+<text x="960.0" y="386.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">3 s cooldown</text>
 <rect x="530" y="450" width="560" height="120" rx="10" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2.5"/>
 <text x="810.0" y="493.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Alert arbiter + audio</text>
 <text x="810.0" y="517.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">P0 beep &gt; P1 hazard &gt; P2 info; stale drop</text>
@@ -78,7 +78,7 @@
 <rect x="860" y="1070" width="520" height="110" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
 <text x="1120.0" y="1108.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Alert sink + phrase catalog</text>
 <text x="1120.0" y="1132.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">phrase IDs -&gt; pre-rendered clips (Piper)</text>
-<text x="1120.0" y="1156.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">free text -&gt; espeak-ng</text>
+<text x="1120.0" y="1156.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">free text -&gt; Piper (on device)</text>
 <polyline points="830,780 860,780" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
 <polyline points="1380,780 1410,780" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
 <polyline points="830,960 860,960" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
@@ -92,14 +92,14 @@
 <rect x="1200" y="300" width="360" height="130" rx="10" fill="#fdeef4" stroke="#b0306a" stroke-width="2.5"/>
 <text x="1380.0" y="348.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">ZeroMQ (ipc://)</text>
 <text x="1380.0" y="372.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">PUSH alerts {priority, clip, ttl}</text>
-<text x="1380.0" y="396.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">PUB range + floor events</text>
+<text x="1380.0" y="396.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#333">PUB range + beep events</text>
 <polyline points="1380,1070 1380,430" fill="none" stroke="#b0306a" stroke-width="2.5" marker-end="url(#ap)"/>
 <text x="1395" y="640" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="start" fill="#444">P1/P2 alerts</text>
 <polyline points="1200,500 1090,510" fill="none" stroke="#b0306a" stroke-width="2.5" marker-end="url(#ap)"/>
 <polyline points="1090,205 1450,205 1450,300" fill="none" stroke="#b0306a" stroke-width="2.5" marker-end="url(#ap)"/>
-<text x="1270" y="195" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#444">range / floor events</text>
+<text x="1270" y="195" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#444">range / beep events</text>
 <polyline points="1560,365 1700,365 1700,720" fill="none" stroke="#b0306a" stroke-width="2.5" marker-end="url(#ap)"/>
-<text x="1715" y="560" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="start" fill="#444">floor state</text>
+<text x="1715" y="560" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="start" fill="#444">range readings</text>
 <polyline points="400,205 530,205" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
 <text x="465" y="195" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#444">I2C, GPIO</text>
 <polyline points="400,350 470,350 470,235 530,235" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>

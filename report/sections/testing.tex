@@ -28,9 +28,9 @@ UT-04 & FR-2.2 & Hazard score: stairs 2.4~m ahead; person 2.4~m and 3.0~m ahead;
 UT-05 & FR-2.3 & Score above the threshold on consecutive frames; tracker ID switch & One alert per 8~s; no repeat after the ID switch & Pass \\ \hline
 UT-06 & FR-2.2 & Far box (12--14~m) jumping between frames; control: person walking from 4~m to 2~m & No alert; exactly one alert & Pass \\ \hline
 UT-07 & FR-1.1 & ToF: one close reading; two consecutive close readings; still close after the cooldown & No beep; beep; repeat after 5~s & Pass \\ \hline
-UT-08 & FR-1.2 & Floor baseline from the first 2~s, then a step down and a low obstacle & DROP and OBSTACLE after 4 consecutive filtered readings, not after 3 & Pass \\ \hline
-UT-09 & FR-1.2 & Two-reading spike (head nod) & No state change & Pass \\ \hline
-UT-10 & FR-1.3 & Missing echoes, alone and mixed with readings & State UNKNOWN, never DROP & Pass \\ \hline
+UT-08 & FR-1.2 & Ultrasonic: a wall approached from 3.5~m at 1.2~m/s & Exactly one beep, with the median between 1.25 and 1.5~m & Pass \\ \hline
+UT-09 & FR-1.2 & Ultrasonic: one stray echo at 0.9~m; a person standing 1.2~m ahead for 4~s & No beep; two beeps at least 3~s apart & Pass \\ \hline
+UT-10 & FR-1.3 & Ultrasonic: no echo, readings beyond 4~m and a wall at 2.5~m & No beep & Pass \\ \hline
 UT-11 & FR-1.5 & Arbiter: P2 playing when P1 arrives; P1 playing when P0 arrives; a message older than its TTL & P2 cut short; P1 cut short; stale message dropped & Pass \\ \hline
 UT-12 & FR-1.5 & Mute on, then P0, P1 and P2 & Only P0 plays & Pass \\ \hline
 UT-13 & SEC-3 & Every command and event message through the JSON protocol, plus malformed input & Round trip identical; malformed input rejected & Pass \\ \hline
@@ -53,25 +53,24 @@ UT-18 & -- & Bring-up script in fake mode with a failing GPS & GPS reported as F
 Perception: class map, tracker, hazard scorer, hazard score & 29 & 29 & 100\% \\ \hline
 Alert sink, phrase catalogue, router, application wiring & 24 & 24 & 100\% \\ \hline
 Inter-process protocol and client (including the real reflex binary) & 15 & 15 & 100\% \\ \hline
-Python fallback range sensors (side guard, floor monitor) & 17 & 17 & 100\% \\ \hline
-Bring-up script (fake hardware) & 24 & 24 & 100\% \\ \hline
-\textbf{Python total (pytest)} & \textbf{109} & \textbf{109} & \textbf{100\%} \\ \hline
-C++ reflex program: 7 suites, 232 checks (CTest) & 46 & 46 & 100\% \\ \hline
+Python fallback range sensors (side guard, front guard) & 19 & 19 & 100\% \\ \hline
+Bring-up script (fake hardware) & 25 & 25 & 100\% \\ \hline
+\textbf{Python total (pytest)} & \textbf{112} & \textbf{112} & \textbf{100\%} \\ \hline
+C++ reflex program: 7 suites, 245 checks (CTest) & 51 & 51 & 100\% \\ \hline
 \end{tabularx}
 \end{table}
 
 \subsection{Integration Testing}
 \label{sec:integration-tests}
 
-\textbf{Reflex program with simulated sensors.} \texttt{sw-reflex --fake} replays a scripted walk: the user stands still for
-calibration, nods once, walks towards a wall on the left, passes an obstacle on the right, reaches a step down and a low
-obstacle, then crosses a patch where the ultrasonic sensor gets no echo. Measured result: the floor baseline settled at 2401~mm
-after about 2.1~s; the nod was ignored; the left beep fired at 464~mm and repeated 5~s later at 351~mm; the right beep fired at
-419~mm; the drop ($+346$~mm) and the obstacle ($-255$~mm) produced their beep patterns; the no-echo patch gave ``unknown'' and
-then ``ok''. From the sensor timestamp to the audio write, the reflex program's own processing took p50 0.09--0.25~ms and p95
-0.11--0.54~ms; on the device the confirmation readings and the audio buffer add to this (Table~\ref{tab:budget}). A Python
-client exchanged 50 pings with the running program with a median round trip of 0.10~ms, and a P1 clip interrupted a playing P2
-message.
+\textbf{Reflex program with simulated sensors.} \texttt{sw-reflex --fake} replays a scripted walk: the user walks towards
+a wall on the left, approaches a closed door straight ahead at 1.2~m/s, passes an obstacle on the right, receives one stray
+ultrasonic echo, and then has a person standing 1.2~m in front for 4~s. Measured result: the left beep fired at 464~mm and
+repeated 5~s later at 351~mm; the right beep fired at 419~mm; the front beep fired when the door was 1341~mm away; the stray
+echo was ignored; the person caused a front beep at 1200~mm and one repeat 3~s later. From the sensor timestamp to the
+audio write, the reflex program's own processing took p50 0.22~ms and p95 0.31~ms (6 beeps); on the device the
+confirmation readings and the audio buffer add to this (Table~\ref{tab:budget}). A Python client exchanged 50 pings with
+the running program with a median round trip of 0.10~ms, and a P1 clip interrupted a playing P2 message.
 
 \textbf{Whole application on recorded video (outdoor testing).} The full Python application (video source, detector, tracker,
 hazard scorer, alert sink, router) ran on the laptop on two recorded head-height walks: an indoor walk through a university
@@ -116,7 +115,7 @@ requirement in Chapter~\ref{ch:req}.
 \hline
 \textbf{ID} & \textbf{Req.} & \textbf{Procedure} & \textbf{Pass criterion} \\ \hline
 ST-01 & PER-3 & Hand moved in front of each ToF sensor 30 times; latency logged by \texttt{sw-reflex --latency-log} & p95 $<$ 100~ms; beep on the correct ear \\ \hline
-ST-02 & FR-1.2 & Walk towards a marked step down and a 15~cm box on the classroom tile floor, 10 times each & Alert before the user reaches them in at least 9 of 10 runs; no drop alerts on flat floor \\ \hline
+ST-02 & FR-1.2 & Walk towards a wall, the edge of an open door and a standing person, 10 times each; then walk an empty corridor on the classroom tile floor & Front beep 1.3--1.7~m before the obstacle in at least 9 of 10 runs; no beeps in the empty corridor (the floor must not trigger) \\ \hline
 ST-03 & PER-2 & A person steps into view ahead 20 times; timestamps from frame to clip start & p95 $<$ 500~ms \\ \hline
 ST-04 & USE-2 & Fixed indoor route with stairs and doors, 3 runs & No missed stairs or doors; at most 2 false alerts per minute; no repeat of an object within 8~s \\ \hline
 ST-05 & FR-5.2 & Outdoor route on campus with parked vehicles and poles & Hazards announced with the correct side \\ \hline

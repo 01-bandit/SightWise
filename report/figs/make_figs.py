@@ -89,7 +89,7 @@ def architecture():
     s.t(1000, 50, "SightWise v3 runtime architecture (Raspberry Pi 4)", 34, "bold")
     # hardware column
     s.group(30, 90, 400, 1120, "HARDWARE", "hw")
-    hw = [("2 x VL53L0X", "left / right, head height", 145), ("HC-SR04", "42° down: floor monitor", 290),
+    hw = [("2 x VL53L0X", "left / right, head height", 145), ("HC-SR04", "7° down: head-height guard", 290),
           ("Headphones", "3.5 mm jack, stereo", 450), ("Camera Module 3", "720p stream + 12 MP still", 720),
           ("SPH0645 mic", "I2S", 900), ("NEO-M8N GPS", "UART", 1070)]
     ys = {}
@@ -99,9 +99,9 @@ def architecture():
     # sw-reflex
     s.group(500, 90, 620, 520, "sw-reflex  (C++, CPU core 3, highest priority)", "cpp")
     s.box(530, 150, 270, 110, "Sensor threads", ["ToF x2 @30 Hz", "sonar @15 Hz"], "cpp", 18)
-    s.box(830, 150, 260, 110, "Filters", ["median, 2-of-2 / 4-of-4", "confirmation"], "cpp", 18)
+    s.box(830, 150, 260, 110, "Filters", ["median of 3,", "2 readings in a row"], "cpp", 18)
     s.box(530, 300, 270, 110, "Side guard", ["ToF < 0.5 m -> beep", "5 s cooldown"], "cpp", 18)
-    s.box(830, 300, 260, 110, "Floor monitor", ["baseline ± step/obstacle", "no echo = unknown"], "cpp", 18)
+    s.box(830, 300, 260, 110, "Front guard", ["sonar < 1.5 m -> beep", "3 s cooldown"], "cpp", 18)
     s.box(530, 450, 560, 120, "Alert arbiter + audio", ["P0 beep > P1 hazard > P2 info; stale drop", "ALSA device kept open (no 138 ms aplay start)"], "cpp", 18)
     s.ar([(665, 260), (665, 300)]); s.ar([(960, 260), (960, 300)])
     s.ar([(800, 205), (830, 205)])
@@ -114,7 +114,7 @@ def architecture():
     s.box(530, 900, 300, 120, "Voice thread", ["Vosk STT (offline)", "-> command router"], "py", 18)
     s.box(860, 900, 520, 120, "On-request tasks (worker)", ["scan / what's in front, OCR (Tesseract),", "currency (YOLO cls) on 12 MP still"], "py", 18)
     s.box(1410, 900, 520, 120, "Navigation thread", ["GPS + offline OSM graph (NetworkX)", "turn-by-turn, never blocks alerts"], "py", 18)
-    s.box(860, 1070, 520, 110, "Alert sink + phrase catalog", ["phrase IDs -> pre-rendered clips (Piper)", "free text -> espeak-ng"], "py", 18)
+    s.box(860, 1070, 520, 110, "Alert sink + phrase catalog", ["phrase IDs -> pre-rendered clips (Piper)", "free text -> Piper (on device)"], "py", 18)
     s.ar([(830, 780), (860, 780)]); s.ar([(1380, 780), (1410, 780)])
     s.ar([(830, 960), (860, 960)])
     s.ar([(1120, 840), (1120, 900)], label="answers from tracks", lx=1240, ly=876)
@@ -123,11 +123,11 @@ def architecture():
     s.ar([(1120, 1020), (1120, 1070)])
     s.ar([(1670, 1020), (1670, 1125), (1380, 1125)])
     # IPC
-    s.box(1200, 300, 360, 130, "ZeroMQ (ipc://)", ["PUSH alerts {priority, clip, ttl}", "PUB range + floor events"], "ipc", 18)
+    s.box(1200, 300, 360, 130, "ZeroMQ (ipc://)", ["PUSH alerts {priority, clip, ttl}", "PUB range + beep events"], "ipc", 18)
     s.ar([(1380, 1070), (1380, 430)], color="#b0306a", pink=True, label="P1/P2 alerts", lx=1395, ly=640, la="start")
     s.ar([(1200, 500), (1090, 510)], color="#b0306a", pink=True)
-    s.ar([(1090, 205), (1450, 205), (1450, 300)], color="#b0306a", pink=True, label="range / floor events", lx=1270, ly=195)
-    s.ar([(1560, 365), (1700, 365), (1700, 720)], color="#b0306a", pink=True, label="floor state", lx=1715, ly=560, la="start")
+    s.ar([(1090, 205), (1450, 205), (1450, 300)], color="#b0306a", pink=True, label="range / beep events", lx=1270, ly=195)
+    s.ar([(1560, 365), (1700, 365), (1700, 720)], color="#b0306a", pink=True, label="range readings", lx=1715, ly=560, la="start")
     # hardware links (straight where the rows line up)
     s.ar([(400, 205), (530, 205)], label="I2C, GPIO", lx=465, ly=195)
     s.ar([(400, 350), (470, 350), (470, 235), (530, 235)])
@@ -212,30 +212,28 @@ def sequence():
     s.save("sequence_proactive")
 
 
-# ------------------------------------------------------------------------------------------------ state diagram (floor monitor)
-def floor_state():
+# ------------------------------------------------------------------------------------------------ state diagram (front guard)
+def front_state():
     s = Svg(1700, 820)
-    s.t(850, 46, "State transitions: HC-SR04 floor monitor (sw-reflex)", 32, "bold")
-    def st(x, y, name, sub, kind="cpp", w=300):
+    s.t(850, 46, "State transitions: HC-SR04 front guard (sw-reflex)", 32, "bold")
+    def st(x, y, name, sub, kind="cpp", w=320):
         s.box(x, y, w, 110, name, [sub], kind, 18, rx=50)
-    st(80, 330, "CALIBRATING", "2 s standing still")
-    st(620, 120, "OK", "baseline known")
-    st(1220, 120, "DROP", "two low tones", "warn")
-    st(1220, 540, "OBSTACLE", "fast high tones", "warn")
-    st(620, 540, "UNKNOWN", "no echo / < 50 % valid", "ext")
+    st(80, 330, "CLEAR", "median >= 1.5 m or no echo")
+    st(640, 120, "CONFIRMING", "1 close median")
+    st(1240, 330, "BEEP", "4 fast high tones, both ears", "warn")
+    st(640, 560, "COOLDOWN", "3 s, no beep", "ext")
     s.o.append('<circle cx="40" cy="385" r="16" fill="#333"/>')
     s.ar([(56, 385), (80, 385)])
-    s.ar([(380, 350), (620, 190)], label=">= 50 % valid -> baseline = median", lx=470, ly=245)
-    s.ar([(380, 420), (620, 580)], label="< 50 % valid", lx=470, ly=530)
-    s.ar([(920, 160), (1220, 160)], label="median > base + 0.20 m, 4x")
-    s.ar([(1220, 210), (920, 210)], label="back near baseline (4 s cooldown)", lx=1070, ly=240)
-    s.ar([(900, 230), (1260, 540)], label="median < base − 0.18 m, 4x", lx=1150, ly=380)
-    s.ar([(1220, 620), (920, 220)], label="", )
-    s.ar([(740, 230), (740, 540)], label="no echo", lx=760, ly=390, la="start")
-    s.ar([(800, 540), (800, 230)], label="echo again", lx=815, ly=470, la="start")
-    s.ar([(620, 610), (230, 610), (230, 440)], label="'recalibrate' command", lx=420, ly=600)
-    s.t(850, 780, "A no-echo reading never counts as a drop: smooth tiles can scatter the ping away.", 20, it=True, fill="#b00020")
-    s.save("state_floor_monitor")
+    s.ar([(400, 350), (640, 190)], label="median < 1.5 m", lx=470, ly=245)
+    s.ar([(640, 215), (400, 380)], label="next median >= 1.5 m", lx=610, ly=345)
+    s.ar([(960, 190), (1270, 330)], label="2nd close median in a row", lx=1170, ly=230)
+    s.ar([(1320, 440), (960, 600)], label="beep played", lx=1200, ly=545)
+    s.ar([(860, 560), (1290, 440)], label="still < 1.5 m after 3 s: repeat", lx=1010, ly=480)
+    s.ar([(640, 615), (240, 615), (240, 440)], label="obstacle gone", lx=440, ly=600)
+    s.t(850, 760, "Median of the last 3 readings; a reading of 4 m or more, or no echo within 30 ms, counts as far away.", 20, it=True, fill="#333")
+    s.t(850, 790, "At 7 deg down the beam meets the floor about 4 m ahead, so the floor itself never triggers a beep.", 20, it=True, fill="#b00020")
+    s.save("state_front_guard")
+
 
 
 # ------------------------------------------------------------------------------------------------ activity (proactive detection)
@@ -357,6 +355,6 @@ if __name__ == "__main__":
     box_and_line()
     pipeline()
     sequence()
-    floor_state()
+    front_state()
     activity()
     charts()

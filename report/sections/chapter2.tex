@@ -30,12 +30,12 @@ optional and not part of the demonstration build.
 \textbf{Event} & \textbf{System response} & \textbf{Priority} \\ \hline
 Obstacle closer than 0.5~m on the left or right at head height & Beep on the matching ear; repeat after 5~s if it
 is still close & P0 (beep) \\ \hline
-Floor 1.6--2.0~m ahead drops away (step down) & Two low tones & P0 (beep) \\ \hline
-Low obstacle on the floor ahead & Fast high tones & P0 (beep) \\ \hline
+Obstacle closer than 1.5~m straight ahead at head or chest height & Four fast high tones in both ears; repeat
+after 3~s if it is still close & P0 (beep) \\ \hline
 Camera hazard crosses the hazard-score threshold & Short phrase with class, side and distance, e.g. ``stairs
 ahead, close''; at most once per object per 8~s & P1 (hazard) \\ \hline
 Zebra crossing or traffic light seen (outdoor) & Short information phrase & P2 (info) \\ \hline
-Ultrasonic gets no echo (e.g. smooth floor) & Floor state ``unknown''; no alert & none \\ \hline
+Ultrasonic gets no echo (nothing within 4~m) & Treated as open space; no alert & none \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -46,10 +46,11 @@ Ultrasonic gets no echo (e.g. smooth floor) & Floor state ``unknown''; no alert 
   \item The system shall read the left and right time-of-flight sensors at least 20 times per second each and
         beep on the matching side when an obstacle is closer than 0.5~m for two consecutive readings.
         \textbf{(changed)}
-  \item The system shall calibrate the floor distance seen by the downward ultrasonic sensor at start-up and
-        alert when the floor distance increases by more than 0.20~m (step down) or decreases by more than
-        0.18~m (low obstacle) for four consecutive filtered readings. \textbf{(new)}
-  \item The system shall never treat a missing ultrasonic echo as a drop. \textbf{(new)}
+  \item The system shall read the forward ultrasonic sensor about 15 times per second and beep in both ears when
+        an obstacle at head or chest height is closer than 1.5~m for two consecutive filtered readings, repeating
+        after 3~s while it stays close. \textbf{(changed)}
+  \item The system shall treat a missing ultrasonic echo or a reading beyond 4~m as open space, never as an
+        obstacle. \textbf{(new)}
   \item The range alerts shall run continuously from boot, without user activation, and shall not stop when the
         voice assistant is closed with ``goodbye''. \textbf{(changed)}
   \item Beeps shall take priority over all spoken output. \textbf{(new)}
@@ -188,7 +189,8 @@ delay must stay below about 100~ms:
         shall be below 100~ms.
 \end{enumerate}
 The side guard is a last-moment warning that complements the cane; the 0.5~m threshold is a tuning parameter that
-can be raised after the walk tests.
+can be raised after the walk tests. The forward ultrasonic guard fires at 1.5~m, so the same 100~ms limit still leaves
+about 1.3~m, roughly 0.9~s at walking speed, for the user to react and stop.
 
 \textbf{On-request answers.} ``What is in front of me'' and similar commands are not safety-critical. Vosk needs
 about 0.5~s of silence to finalise a command, so:

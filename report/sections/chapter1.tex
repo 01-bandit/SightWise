@@ -32,7 +32,7 @@ on a phone or the cloud. Table~\ref{tab:existing} compares the products closest 
 \textbf{Feature} & \textbf{OrCam MyEye \citep{orcam}} & \textbf{Envision Glasses \citep{envision}} & \textbf{Be My Eyes on Ray-Ban Meta \citep{bemyeyes}} & \textbf{Sight Wise} \\ \hline
 Object / scene description & Yes, on request & Yes, on request (app) & Yes, through a phone and remote volunteers or AI & Yes, on request and \emph{automatic} hazard announcements \\ \hline
 Distance alerts & No & No & No & Yes: range-sensor beeps and camera distance estimates \\ \hline
-Floor and step warning & No & No & No & Yes: downward ultrasonic floor monitor \\ \hline
+Head-height obstacle warning & No & No & No & Yes: forward ultrasonic and two side time-of-flight sensors \\ \hline
 Text reading & Yes & Yes & Yes & Yes (English; Urdu planned) \\ \hline
 Pakistani currency & No & No & Through a volunteer & Yes, 7 denominations \\ \hline
 Works offline & Partly & Partly (cloud features) & No & Yes, all core features \\ \hline
@@ -66,8 +66,8 @@ on low-cost hardware that works offline.
 
 In scope:
 \begin{itemize}
-  \item Proactive hazard alerts while walking: range-sensor beeps for close obstacles at head height and on the
-        floor ahead, and spoken camera warnings for hazards such as people, vehicles, stairs, doors, furniture,
+  \item Proactive hazard alerts while walking: range-sensor beeps for close obstacles at head and chest height
+        ahead and to the sides, and spoken camera warnings for hazards such as people, vehicles, stairs, doors, furniture,
         poles and potholes, with direction and distance.
   \item On-request features: ``what is in front of me'', reading printed English text, recognising Pakistani
         banknotes, ``where am I'' and offline turn-by-turn navigation.
@@ -90,8 +90,8 @@ A separate C++ program, \texttt{sw-reflex}, owns the range sensors and the audio
 \begin{enumerate}
   \item Two VL53L0X time-of-flight sensors at the hinges guard head height on the left and right (up to about
         1.2~m) and beep on the matching ear when an obstacle is closer than 0.5~m.
-  \item An HC-SR04 ultrasonic sensor tilted 42$^\circ$ down watches the floor 1.6--2.0~m ahead; a change from the
-        calibrated floor distance signals a step down or a low obstacle.
+  \item An HC-SR04 ultrasonic sensor over the nose bridge, tilted 7$^\circ$ down, guards head and chest height
+        straight ahead and beeps in both ears when an obstacle is closer than 1.5~m.
   \item An alert arbiter plays beeps before spoken hazards and spoken hazards before information, and drops
         stale messages.
   \item It runs independently of the Python application, so a crash or a busy moment there never delays a beep.
@@ -153,7 +153,7 @@ logged (Section~\ref{sec:integration-tests}); outdoor test cases on the glasses 
 Section~\ref{sec:system-tests}. \\ \hline
 Accuracy is critical; consider LiDAR or other sensors for 360-degree detection & Range-sensor options including
 single-point and spinning LiDAR and depth cameras were compared (Section~\ref{sec:hw-selection}). Coverage was
-redesigned: two side ToF sensors, a floor-facing ultrasonic sensor and camera distance from ground-plane geometry
+redesigned: two side ToF sensors, a forward ultrasonic sensor at head height and camera distance from ground-plane geometry
 (Figure~\ref{fig:coverage}). 360$^\circ$ sensing and room reconstruction were analysed and deferred with reasons
 (Section~\ref{sec:alternatives}). \\ \hline
 Hardware selection research is weak & Comparison tables for range sensors, compute boards and power with the reason

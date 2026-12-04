@@ -151,31 +151,32 @@ are starting values chosen from the walking-speed analysis and will be tuned in 
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Floor Monitor}
+\subsection{Ultrasonic Front Guard}
 
-The downward ultrasonic sensor measures the slant distance to the floor ahead. The echo pulse width $\Delta t$ is timed from
-kernel edge timestamps, and $d = \Delta t \times 343~\text{m/s} / 2$ (sound travels to the floor and back). The floor monitor
-follows the state diagram in Figure~\ref{fig:state-floor}:
+The HC-SR04 looks straight ahead, 7$^\circ$ down. The echo pulse width $\Delta t$ is timed from kernel edge timestamps,
+and $d = \Delta t \times 343~\text{m/s} / 2$ (sound travels to the obstacle and back), so a wall 1.5~m away returns an
+8.7~ms pulse. The front guard uses the same rule as the side guard with its own numbers and follows the state diagram in
+Figure~\ref{fig:state-front}:
 
 \begin{algorithm}[H]
-\caption{Floor monitor (runs in \texttt{sw-reflex})}
+\caption{Ultrasonic front guard (runs in \texttt{sw-reflex})}
 \begin{algorithmic}[1]
-\State collect readings for 2~s while the user stands still
-\If{at least 50\% are valid} \State baseline $\gets$ median; state $\gets$ OK \Else \State state $\gets$ UNKNOWN; retry \EndIf
-\Loop\ for each new reading $r$
-  \If{$r$ is missing (no echo within 30~ms)} \State state $\gets$ UNKNOWN; \textbf{continue} \Comment{never a drop} \EndIf
-  \State $m \gets$ median of the last 5 valid readings
-  \If{$m >$ baseline $+ 0.20$~m for 4 consecutive readings} \State state $\gets$ DROP; beep two low tones
-  \ElsIf{$m <$ baseline $- 0.18$~m for 4 consecutive readings} \State state $\gets$ OBSTACLE; beep fast high tones
-  \Else \State state $\gets$ OK
+\Loop\ every 66~ms (about 15 readings per second)
+  \State send a 10~$\mu$s trigger pulse; time the echo pulse
+  \If{no echo within 30~ms \textbf{or} $d \ge 4$~m} \State $d \gets \infty$ \Comment{open space, never an obstacle} \EndIf
+  \State $m \gets$ median of the last 3 readings
+  \If{$m < 1.5$~m} \State close $\gets$ close $+ 1$ \Else \State close $\gets 0$ \EndIf
+  \If{close $\ge 2$ \textbf{and} at least 3~s since the last front beep}
+    \State play four fast high tones in both ears (P0); publish a beep event; close $\gets 0$
   \EndIf
-  \State publish a floor event when the state changes; 4~s cooldown between beeps
 \EndLoop
 \end{algorithmic}
 \end{algorithm}
 
-The median removes single bad echoes, and the four-reading rule (about 0.27~s at 15~Hz) ignores the brief change caused by a
-head nod while still reacting before the user reaches the step.
+The median removes a single stray echo, and two close medians in a row add only about 0.13~s at 15~Hz. Walking at
+1.4~m/s, the user is still about 1.3~m from the obstacle when the beep starts, about 0.9~s before contact. If the obstacle
+stays close, the beep repeats every 3~s; the threshold is a configuration value (\texttt{reflex.ini}) to be tuned in the walk
+tests.
 
 \subsection{Side Guard and Alert Arbiter}
 
