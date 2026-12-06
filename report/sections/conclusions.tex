@@ -12,15 +12,16 @@ safety aid. The main results are:
         side and distance, where distance comes from camera geometry instead of box size.
   \item Sensor coverage redesigned around where cane users get hurt: two time-of-flight sensors at head height on both sides
         and a forward ultrasonic sensor that guards head and chest height up to 1.5~m ahead, where the cane gives no warning.
-  \item Measured performance work on the Raspberry Pi~4: camera capture from 120 to 5~ms, processing per frame from 316 to
-        about 187~ms, and a quantization study showing that INT8 is unsafe for the indoor model while NCNN and a smaller input
-        size give the real speed-up.
+  \item Measured performance work on the Raspberry Pi~4: camera capture and colour conversion from about 120 to 5~ms,
+        processing per frame from 316 to about 187~ms indoors, and a quantization study showing that INT8 is unsafe for the
+        indoor model while NCNN and a smaller input size give the real speed-up.
   \item Requirements and tests tied to numbers that can be checked: performance targets derived from walking speed, sensor
         range and reaction time, and unit tests for every safety-critical rule.
 \end{itemize}
 
 Limitations remain. End-to-end latencies on the assembled glasses are projected, not yet measured, and walk tests are
-pending. No range sensor watches the floor directly in front of the user: steps down closer than about 2.4~m are left to the
+pending. The outdoor model runs at about 3.8 frames per second, below the 5~FPS requirement, and its projected hazard
+latency (538~ms) is above the 500~ms target; the indoor pipeline meets both. No range sensor watches the floor directly in front of the user: steps down closer than about 2.4~m are left to the
 white cane, and the camera announces stairs and potholes only once they are in view. Soft surfaces such as clothing absorb
 ultrasound and may be detected late. The side guard warns late by design and supports, not replaces, the white cane.
 Reading is English only for the demonstration.
@@ -33,6 +34,8 @@ Reading is English only for the demonstration.
   \item \textbf{Depth sensing:} add a second, floor-facing ultrasonic sensor with an inertial sensor to compensate head motion
         (step-down warnings), and visual-inertial odometry, or a small depth camera, which would also make the room-reconstruction idea (Section~\ref{sec:alternatives})
         feasible.
+  \item \textbf{Outdoor speed:} export the outdoor model at 416~px and test an INT8 runtime that is faster on the
+        Cortex-A72 (the outdoor model lost only 0.011 mAP50 with INT8), then re-measure PER-1 and PER-2.
   \item \textbf{Faster compute:} move to a Raspberry Pi~5 and a C++ NCNN detector, and evaluate newer NMS-free detectors such
         as YOLO26 after retraining.
   \item \textbf{Urdu:} Urdu text reading with Tesseract's Urdu model, and later Urdu voice commands.

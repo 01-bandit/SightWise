@@ -27,8 +27,36 @@
 % Figures/tables float to the next spot with room ([!htbp]) instead of being forced here ([H]), which
 % left half-empty pages; placeins keeps every float inside its own section so it never drifts past
 % the next heading.
-\usepackage[section]{placeins}
+\usepackage[section,above,below]{placeins}  % floats may share the page where the next section starts
 \usepackage{needspace}
+\usepackage{pdflscape}   % landscape pages for the wide unit-test table and the wiring diagram
+\usepackage{rotating}    % sidewaysfigure: a wide diagram on its own rotated page, text keeps flowing
+\usepackage{afterpage}   % start a landscape page only after the current page is full (no half-empty page)
+% Function and class names in tables: never broken inside a name (FYP-2 review: "cv2.adaptiveThreshold"
+% was split mid-word). Long names are split by hand with \allowbreak at a dot or underscore.
+% \fn{name}: typewriter, may break only after "_" or "." (never inside a word, never hyphenated).
+\ExplSyntaxOn
+\tl_new:N \l__sw_fn_tl
+\NewDocumentCommand{\fn}{m}{
+  \tl_set:Nn \l__sw_fn_tl {#1}
+  \tl_replace_all:Nnn \l__sw_fn_tl {\_} {\_\allowbreak}
+  \tl_replace_all:Nnn \l__sw_fn_tl {.} {.\allowbreak}
+  \texttt{\hyphenchar\font=-1 \l__sw_fn_tl}
+}
+\ExplSyntaxOff
+
+% Front-matter page numbers. The department class numbers the title, contents and list pages 2, 3, 4, 5
+% and then 0 (it sets the page counter to 0 while still on the List of Tables). With the switch on, the
+% front matter (contents, lists, abstract) is numbered i, ii, iii, ... and Chapter 1 starts at page 1.
+% Set \romanfrontmatterfalse to get the class's original numbering back.
+\newif\ifromanfrontmatter
+\romanfrontmattertrue
+\usepackage{etoolbox}
+\ifromanfrontmatter
+  \pretocmd{\maketitle}{\pagenumbering{roman}}{}{\PackageWarning{thesis}{maketitle patch 1 failed}}
+  \patchcmd{\maketitle}{\pagenumbering{arabic}}{}{}{\PackageWarning{thesis}{maketitle patch 2 failed}}
+  \patchcmd{\maketitle}{\setcounter{page}{0}}{}{}{\PackageWarning{thesis}{maketitle patch 3 failed}}
+\fi
 \renewcommand{\topfraction}{0.85}
 \renewcommand{\textfraction}{0.1}
 \renewcommand{\floatpagefraction}{0.75}
@@ -45,6 +73,7 @@
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \renewcommand{\arraystretch}{1.25}
 \captionsetup{font=small, labelfont=bf}
+\setlength{\emergencystretch}{1.5em}  % stretch spaces a little rather than run a line into the margin
 
 % Information about the Thesis
 % -----------------------------------------------------------------------------
@@ -68,6 +97,10 @@
 \addcontentsline{toc}{chapter}{Abstract}
 \input{sections/abstract}
 
+\ifromanfrontmatter
+  \clearpage
+  \pagenumbering{arabic}
+\fi
 \include{sections/chapter1}
 \include{sections/chapter2}
 \include{sections/chapter3}

@@ -10,41 +10,13 @@ are scheduled for the bring-up day and are listed with their pass criteria.
 
 Python modules are tested with pytest and the C++ reflex program with its own test executables run by CTest. Hardware is
 replaced by scripted fakes (simulated range readings, a silent audio sink, temporary local sockets), so every rule can be
-tested on any computer.
-
-{\small
-\begin{xltabular}{\textwidth}{|P{1.1cm}|P{1.4cm}|L|L|P{1.1cm}|}
-\caption{Unit test cases (selection; all automated)}\label{tab:unit-cases}\\
-\hline
-\textbf{ID} & \textbf{Req.} & \textbf{Test objective and input} & \textbf{Expected result} & \textbf{Status} \\ \hline
-\endfirsthead
-\hline
-\textbf{ID} & \textbf{Req.} & \textbf{Test objective and input} & \textbf{Expected result} & \textbf{Status} \\ \hline
-\endhead
-UT-01 & FR-2.1 & Outdoor duplicates ``Car''/``car'' and ``Speed Breaker''/``speed\_breaker'' through the class map & One canonical name each & Pass \\ \hline
-UT-02 & FR-2.3 & Tracker: the same object with 3 missed frames, then with 4 missed frames & ID kept after 3; new ID after 4 & Pass \\ \hline
-UT-03 & FR-2.3 & Tracker: a new object; a different class at the same place & Needs 2 hits before it is confirmed; never matched across classes & Pass \\ \hline
-UT-04 & FR-2.2 & Hazard score: stairs 2.4~m ahead; person 2.4~m and 3.0~m ahead; fast car on the side; still chair on the side & Alert, alert, no alert, alert, no alert (Table~\ref{tab:score-examples}) & Pass \\ \hline
-UT-05 & FR-2.3 & Score above the threshold on consecutive frames; tracker ID switch & One alert per 8~s; no repeat after the ID switch & Pass \\ \hline
-UT-06 & FR-2.2 & Far box (12--14~m) jumping between frames; control: person walking from 4~m to 2~m & No alert; exactly one alert & Pass \\ \hline
-UT-07 & FR-1.1 & ToF: one close reading; two consecutive close readings; still close after the cooldown & No beep; beep; repeat after 5~s & Pass \\ \hline
-UT-08 & FR-1.2 & Ultrasonic: a wall approached from 3.5~m at 1.2~m/s & Exactly one beep, with the median between 1.25 and 1.5~m & Pass \\ \hline
-UT-09 & FR-1.2 & Ultrasonic: one stray echo at 0.9~m; a person standing 1.2~m ahead for 4~s & No beep; two beeps at least 3~s apart & Pass \\ \hline
-UT-10 & FR-1.3 & Ultrasonic: no echo, readings beyond 4~m and a wall at 2.5~m & No beep & Pass \\ \hline
-UT-11 & FR-1.5 & Arbiter: P2 playing when P1 arrives; P1 playing when P0 arrives; a message older than its TTL & P2 cut short; P1 cut short; stale message dropped & Pass \\ \hline
-UT-12 & FR-1.5 & Mute on, then P0, P1 and P2 & Only P0 plays & Pass \\ \hline
-UT-13 & SEC-3 & Every command and event message through the JSON protocol, plus malformed input & Round trip identical; malformed input rejected & Pass \\ \hline
-UT-14 & REL-1 & Python client sends an alert while the reflex program is not running & Returns false, warns once, never raises & Pass \\ \hline
-UT-15 & FR-8.4 & ``goodbye'' command & Conversation ends; perception and safety keep running & Pass \\ \hline
-UT-16 & FR-6.3 & ``take me to \ldots'' followed at once by another command & Second command answered while the route is planned & Pass \\ \hline
-UT-17 & FR-8.2 & Phrase catalogue & Every hazard class has phrases for 3 sides $\times$ 2 distance bands; IDs unique; each $\le$ 6 words & Pass \\ \hline
-UT-18 & -- & Bring-up script in fake mode with a failing GPS & GPS reported as FAIL with a wiring hint; all other checks PASS & Pass \\ \hline
-\end{xltabular}
-}
+tested on any computer. Table~\ref{tab:unit-cases} lists the main cases in the format of the template; the automated test
+that implements each case is named in the \emph{Steps} column (Python: \texttt{tests/unit/}, C++:
+\texttt{reflex/tests/}). Table~\ref{tab:unit-results} gives the totals of the last full run.
 
 \begin{table}[!htbp]
 \centering
-\caption{Unit test execution results}
+\caption{Unit test execution results (last full run)}
 \label{tab:unit-results}
 \small
 \begin{tabularx}{\textwidth}{|L|P{1.9cm}|P{1.9cm}|P{1.7cm}|}
@@ -60,6 +32,83 @@ C++ reflex program: 7 suites, 245 checks (CTest) & 51 & 51 & 100\% \\ \hline
 \end{tabularx}
 \end{table}
 
+\afterpage{%
+\begin{landscape}
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\linewidth}{|P{1.0cm}|P{2.6cm}|P{2.4cm}|L|P{2.6cm}|P{2.6cm}|P{1.9cm}|P{2.0cm}|P{0.9cm}|}
+\caption{Unit test cases (all automated)}\label{tab:unit-cases}\\
+\hline
+\textbf{Test case ID} & \textbf{Test objective} & \textbf{Precondition} & \textbf{Steps} & \textbf{Test data} &
+\textbf{Expected result} & \textbf{Post-condition} & \textbf{Actual result} & \textbf{Pass/ fail} \\ \hline
+\endfirsthead
+\hline
+\textbf{Test case ID} & \textbf{Test objective} & \textbf{Precondition} & \textbf{Steps} & \textbf{Test data} &
+\textbf{Expected result} & \textbf{Post-condition} & \textbf{Actual result} & \textbf{Pass/ fail} \\ \hline
+\endhead
+UT-01 & Merge duplicate outdoor labels (FR-2.1) & Class map built from both models' label lists & Map each raw label to
+its canonical class (\fn{test\_duplicates\_merge}) & ``Car'', ``car'', ``Speed Breaker'', ``speed\_breaker'' & One
+canonical name per pair & Class map unchanged & As expected & Pass \\ \hline
+UT-02 & Keep a track through a short occlusion (FR-2.3) & New tracker; object confirmed & Feed the object, drop it for 3
+frames, then for 4 frames (\fn{test\_id\_kept\_through\_}\allowbreak\fn{three\_missed\_frames}, \fn{test\_new\_id\_after\_}\allowbreak\fn{four\_missed\_frames}) & One box, same class & Same ID after 3 misses;
+new ID after 4 & Old track deleted after 4 misses & As expected & Pass \\ \hline
+UT-03 & Confirm new tracks; never match across classes (FR-2.3) & New tracker & Feed a new object; then a different
+class at the same place (\fn{test\_new\_object\_gets\_}\allowbreak\fn{new\_id\_and\_needs\_two\_hits}, \fn{test\_different\_class\_}\allowbreak\fn{same\_place\_is\_not\_matched}) & A chair
+box, a second box 500~px away; then a table box at the chair's place & New object confirmed only after 2 hits; the table
+gets its own ID & Two tracks & As expected &
+Pass \\ \hline
+UT-04 & Hazard score decides correctly (FR-2.2) & Real score formula, user at 1.4~m/s & Score each situation of
+Table~\ref{tab:score-examples} (\fn{test\_hazard\_score.py}) & Stairs 2.4~m ahead; person 2.4~m and 3.0~m ahead; car
+6~m left at 6~m/s; still chair 1.5~m right & Alert, alert, no alert, alert, no alert & None (pure function) & As
+expected & Pass \\ \hline
+UT-05 & No repeated announcements (FR-2.3) & Scorer with threshold 0.6, re-arm 0.4 & Constant hazard for 6~s; score
+sequence 0.9, 0.9, 0.55, 0.55, 0.9, 0.3, 0.9 (\fn{test\_one\_alert\_}\allowbreak\fn{per\_cooldown}, \fn{test\_hysteresis\_}\allowbreak\fn{rearm\_needs\_score\_below\_off}) & One track, score
+forced & 1 alert in 6~s; 2 alerts in the sequence (re-armed only below 0.4) & Track disarmed after each alert & As
+expected & Pass \\ \hline
+UT-06 & Far, jittering boxes do not alert (FR-2.2) & Real scorer, 720p geometry & Box bottom jumps between rows 250
+and 260 for 10 frames; control: person walks from 4~m to 2~m (\fn{test\_far\_jumping\_}\allowbreak\fn{box\_does\_not\_alert}, \fn{test\_near\_person\_}\allowbreak\fn{walking\_towards\_alerts}) & Person
+box at 12.8--14~m; then 4.0 to 2.0~m in 15 frames & No alert; exactly one alert & None & As expected & Pass \\ \hline
+UT-07 & Side guard needs confirmation and repeats (FR-1.1) & ToF policy: 0.5~m, confirm 2, cooldown 5~s & One close
+reading; two in a row; stay close past 5~s (\fn{single\_close\_reading\_}\allowbreak\fn{is\_ignored}, \fn{two\_consecutive\_close\_}\allowbreak\fn{medians\_beep}, \fn{cooldown\_five\_seconds\_}\allowbreak\fn{then\_repeat}) & Scripted
+distances in mm & No beep; beep; repeat after 5~s & Cooldown timer running & As expected & Pass \\ \hline
+UT-08 & Front guard beeps near 1.5~m (FR-1.2) & Front policy: 1.5~m, confirm 2, 15~Hz & Approach a wall from 3.5~m to
+0.5~m at 1.2~m/s, one reading per 66~ms (\fn{front\_wall\_approached\_}\allowbreak\fn{at\_walking\_speed\_beeps\_near\_1500}) & 3500 to 500~mm in 79~mm steps & Exactly one
+beep, median between 1250 and 1500~mm & One beep event & As expected & Pass \\ \hline
+UT-09 & Front guard rejects stray echoes; repeats for a standing person (FR-1.2) & Front policy as above & One echo at
+0.9~m among no-echo readings; a person 1.2~m ahead for 4~s (\fn{front\_single\_}\allowbreak\fn{reading\_glitch\_ignored}, \fn{front\_person\_standing\_}\allowbreak\fn{close\_repeats\_after\_cooldown}) & $-1$, 900, $-1$~mm;
+constant 1200~mm & No beep; two beeps at least 3~s apart & -- & As expected & Pass \\ \hline
+UT-10 & Open space never beeps (FR-1.3) & Front policy as above & 200 readings of no echo or beyond 4~m, then a wall at
+2.5~m (\fn{front\_open\_space\_}\allowbreak\fn{never\_beeps}) & $-1$ and 4300~mm; 2500~mm & No beep & -- & As expected & Pass \\ \hline
+UT-11 & Arbiter priorities and stale drop (FR-1.5) & Arbiter with a fake audio sink & P1 arrives while P2 plays; P0 while P1
+plays; submit a message older than its TTL (\fn{p1\_interrupts\_playing\_p2}, \fn{p0\_interrupts\_p1\_but\_}\allowbreak\fn{p2\_does\_not\_interrupt\_p1}, \fn{stale\_dropped\_on\_}\allowbreak\fn{submit\_and\_on\_dequeue}) & Alerts
+with priorities 0--2 and TTLs & P2 cut short; P1 cut short; stale message dropped & Queue empty & As expected & Pass
+\\ \hline
+UT-12 & Beeps can never be muted (FR-1.5) & Arbiter muted & Submit P0, P1 and P2 (\fn{mute\_drops\_p1\_p2\_}\allowbreak\fn{never\_p0}) & One alert of each
+priority & Only P0 plays & Still muted & As expected & Pass \\ \hline
+UT-13 & Message protocol round trip (SEC-3) & -- & Encode and decode every command and event; feed malformed input
+(\fn{test\_protocol.py}, C++ \fn{test\_protocol}) & Valid messages; 9 malformed alerts & Identical round trip; malformed input rejected &
+-- & As expected & Pass \\ \hline
+UT-14 & Python survives a missing reflex program (REL-1) & \texttt{sw-reflex} not running & Send an alert
+(\fn{test\_reflex\_down\_}\allowbreak\fn{returns\_false\_and\_never\_raises}) & One P1 alert & Returns false, warns once, never raises & Application keeps running & As expected
+& Pass \\ \hline
+UT-15 & ``Goodbye'' ends only the conversation (FR-8.4) & Router with perception and safety stubs & Say ``goodbye''
+(\fn{test\_goodbye\_does\_not\_}\allowbreak\fn{stop\_perception\_or\_safety}) & Text command & Conversation ends; perception and safety keep running & Both still
+running & As expected & Pass \\ \hline
+UT-16 & Navigation never blocks other commands (FR-6.3) & Navigation stub that plans slowly & ``Take me to \ldots'', then
+``what is in front of me'', then ``stop navigation'' (\fn{test\_navigation\_does\_not\_}\allowbreak\fn{block\_scan\_and\_stop\_cancels}) & Text commands & Both replies within 0.2~s
+while the route is planned; stop cancels & No navigation running & As expected & Pass \\ \hline
+UT-17 & Phrase catalogue is complete and short (FR-8.2, USE-1) & Catalogue module loaded & Check every hazard class and
+system message (\fn{test\_phrases.py}) & All phrase IDs & Phrases for 3 sides $\times$ 2 distance bands; IDs unique; $\le$ 6
+words & -- & As expected & Pass \\ \hline
+UT-18 & Bring-up script explains failures (--) & Fake hardware with a failing GPS & Run all checks
+(\fn{test\_each\_simulated\_}\allowbreak\fn{failure\_has\_a\_hint}) & Simulated failure of each device & GPS reported as FAIL with a wiring hint; others PASS & Report
+printed & As expected & Pass \\ \hline
+\end{xltabular}
+}
+\end{landscape}
+}
+
 \subsection{Integration Testing}
 \label{sec:integration-tests}
 
@@ -73,9 +122,13 @@ confirmation readings and the audio buffer add to this (Table~\ref{tab:budget}).
 the running program with a median round trip of 0.10~ms, and a P1 clip interrupted a playing P2 message.
 
 \textbf{Whole application on recorded video (outdoor testing).} The full Python application (video source, detector, tracker,
-hazard scorer, alert sink, router) ran on the laptop on two recorded head-height walks: an indoor walk through a university
-building (100~s) and an outdoor night walk in a city centre (150~s). Typed commands were fed at fixed times, including
-``goodbye'' in the middle. The camera height and tilt of these videos are estimated, so the distances are approximate.
+hazard scorer, alert sink, router) ran on the laptop on two head-height walking videos that we did not record ourselves;
+both are published on Wikimedia Commons under Creative Commons licences. The indoor video is a 100~s head-mounted walk
+through a university building (CITEC, Bielefeld) by R\"udiger M\"uller \citep{video_citec}; the outdoor video is the
+first 150~s of a night walk in the centre of Tehran by Glimpse of Tehran \citep{video_tehran}. They were used because
+the glasses were not yet assembled; the same tests are repeated with the glasses' own camera in ST-04 and ST-05. Typed
+commands were fed at fixed times, including ``goodbye'' in the middle. The camera height and tilt of these videos are
+estimated (indoor 1.7~m and 20$^\circ$ down, outdoor 1.5~m and level), so the distances are approximate.
 
 \begin{table}[!htbp]
 \centering
@@ -111,16 +164,16 @@ requirement in Chapter~\ref{ch:req}.
 \caption{System test cases on the assembled glasses (scheduled)}
 \label{tab:system-tests}
 \small
-\begin{tabularx}{\textwidth}{|P{1.2cm}|P{1.6cm}|L|L|}
+\begin{tabularx}{\textwidth}{|P{1.2cm}|P{1.9cm}|L|L|}
 \hline
 \textbf{ID} & \textbf{Req.} & \textbf{Procedure} & \textbf{Pass criterion} \\ \hline
 ST-01 & PER-3 & Hand moved in front of each ToF sensor 30 times; latency logged by \texttt{sw-reflex --latency-log} & p95 $<$ 100~ms; beep on the correct ear \\ \hline
-ST-02 & FR-1.2 & Walk towards a wall, the edge of an open door and a standing person, 10 times each; then walk an empty corridor on the classroom tile floor & Front beep 1.3--1.7~m before the obstacle in at least 9 of 10 runs; no beeps in the empty corridor (the floor must not trigger) \\ \hline
-ST-03 & PER-2 & A person steps into view ahead 20 times; timestamps from frame to clip start & p95 $<$ 500~ms \\ \hline
+ST-02 & FR-1.2, PER-4 & Walk towards a wall, the edge of an open door and a standing person, 10 times each, with the latency log on; then walk an empty corridor on the classroom tile floor & Front beep 1.3--1.7~m before the obstacle in at least 9 of 10 runs; p95 $<$ 200~ms; no beeps in the empty corridor \\ \hline
+ST-03 & PER-1, PER-2 & A person steps into view ahead 20 times in each mode; timestamps from frame to clip start; frame rate logged & Indoor and outdoor: at least 5 frames per second and p95 $<$ 500~ms \\ \hline
 ST-04 & USE-2 & Fixed indoor route with stairs and doors, 3 runs & No missed stairs or doors; at most 2 false alerts per minute; no repeat of an object within 8~s \\ \hline
 ST-05 & FR-5.2 & Outdoor route on campus with parked vehicles and poles & Hazards announced with the correct side \\ \hline
-ST-06 & PER-4 & ``What is in front of me'' 20 times & p95 $<$ 1.5~s from the end of the command to the start of the answer \\ \hline
-ST-07 & FR-3, FR-4 & Read 3 printed pages; identify 7 denominations, front and back & Pages read correctly; notes identified \\ \hline
+ST-06 & PER-5 & ``What is in front of me'' 20 times & p95 $<$ 1.5~s from the end of the command to the start of the answer \\ \hline
+ST-07 & FR-3, FR-4, PER-6 & Read 3 printed pages; identify 7 denominations, front and back, held about 25~cm in front of the glasses & Pages read correctly; notes identified; answers start within 3~s \\ \hline
 ST-08 & REL-1, REL-2 & Kill the Python process while walking towards a wall & Beeps continue; Python restarted within 2~s \\ \hline
 ST-09 & REL-4 & 60 minutes on battery with alerts on & No crash; \texttt{vcgencmd get\_throttled} $=$ 0x0; battery voltage logged \\ \hline
 \end{tabularx}

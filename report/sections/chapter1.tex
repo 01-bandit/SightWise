@@ -17,19 +17,45 @@ research, lower latency through better quantization and threading, and testing o
 \section{Existing Solutions}
 \label{sec:existing}
 
-Assistive devices for blind users fall into two groups. Electronic travel aids, such as ultrasonic canes
-and belts, detect obstacles but say nothing about what the obstacle is \citep{dakopoulos2010eta}.
-Camera-based smart glasses describe the scene and read text but rarely warn about collisions, and most rely
-on a phone or the cloud. Table~\ref{tab:existing} compares the products closest to Sight Wise.
+Assistive devices for blind users fall into three groups. The white cane is cheap and reliable but only checks the
+ground about a metre ahead. Electronic travel aids, such as ultrasonic canes and belts, detect obstacles but say nothing
+about what the obstacle is \citep{dakopoulos2010eta}. Camera-based smart glasses describe the scene and read text but
+rarely warn about collisions, and most rely on a phone or the cloud. Table~\ref{tab:existing} summarises each solution
+and its limitations, and Table~\ref{tab:existing-features} compares the products closest to Sight Wise feature by
+feature.
 
 \begin{table}[!htbp]
 \centering
-\caption{Comparison of Sight Wise with existing commercial solutions}
+\caption{Comparison of existing solutions}
 \label{tab:existing}
 \small
-\begin{tabularx}{\textwidth}{|P{2.6cm}|L|L|L|L|}
+\begin{tabularx}{\textwidth}{|P{3.2cm}|L|L|}
 \hline
-\textbf{Feature} & \textbf{OrCam MyEye \citep{orcam}} & \textbf{Envision Glasses \citep{envision}} & \textbf{Be My Eyes on Ray-Ban Meta \citep{bemyeyes}} & \textbf{Sight Wise} \\ \hline
+\textbf{System name} & \textbf{System overview} & \textbf{System limitations} \\ \hline
+White cane & Long cane swept in front of the feet; the standard mobility aid & Checks only the ground about 1~m
+ahead; gives no warning at head or chest height, where many collisions happen \citep{manduchi2011accidents} \\ \hline
+Ultrasonic canes and belts (electronic travel aids) \citep{dakopoulos2010eta} & An ultrasonic sensor vibrates or beeps
+when an obstacle is close & Report only that something is near, not what it is; no reading, currency or navigation
+features \\ \hline
+OrCam MyEye \citep{orcam} & Camera clipped to glasses; reads text and recognises faces and products on request &
+Expensive (thousands of USD); no distance or collision warnings; no Pakistani currency \\ \hline
+Envision Glasses \citep{envision} & Smart glasses with a camera; text reading and scene description through an app &
+Expensive; several features need the cloud; no collision warnings \\ \hline
+Be My Eyes on Ray-Ban Meta \citep{bemyeyes} & Camera glasses connected to a phone; a remote volunteer or an AI service
+describes the scene & Needs the internet and a paired phone; nothing proactive; privacy depends on a remote
+service \\ \hline
+\end{tabularx}
+\end{table}
+
+{\footnotesize
+\begin{xltabular}{\textwidth}{|P{2.6cm}|L|L|L|L|}
+\caption{Feature comparison of Sight Wise with the commercial glasses}\label{tab:existing-features}\\
+\hline
+\textbf{Feature} & \textbf{OrCam MyEye} & \textbf{Envision Glasses} & \textbf{Be My Eyes on Ray-Ban Meta} & \textbf{Sight Wise} \\ \hline
+\endfirsthead
+\hline
+\textbf{Feature} & \textbf{OrCam MyEye} & \textbf{Envision Glasses} & \textbf{Be My Eyes on Ray-Ban Meta} & \textbf{Sight Wise} \\ \hline
+\endhead
 Object / scene description & Yes, on request & Yes, on request (app) & Yes, through a phone and remote volunteers or AI & Yes, on request and \emph{automatic} hazard announcements \\ \hline
 Distance alerts & No & No & No & Yes: range-sensor beeps and camera distance estimates \\ \hline
 Head-height obstacle warning & No & No & No & Yes: forward ultrasonic and two side time-of-flight sensors \\ \hline
@@ -39,13 +65,13 @@ Works offline & Partly & Partly (cloud features) & No & Yes, all core features \
 Navigation & No & No & No (phone apps) & Offline turn-by-turn on an OpenStreetMap graph \\ \hline
 Voice interaction & Gestures & Touch pad, voice & Voice (internet) & Offline voice commands \\ \hline
 Approximate cost & High (thousands of USD) & High (thousands of USD) & Glasses plus a phone & Low: off-the-shelf parts \\ \hline
-\end{tabularx}
-\end{table}
+\end{xltabular}
+}
 
-The products above are strong at describing and reading, but none of them warns about an approaching
-obstacle or a step. They also depend on the internet or a paired phone for their most useful features.
-Sight Wise targets that gap: local, low-cost, proactive safety alerts combined with the everyday on-request
-features. It is meant as a \emph{secondary} aid, used together with a white cane, not as a replacement.
+The products in Tables~\ref{tab:existing} and~\ref{tab:existing-features} are strong at describing and reading, but
+none of them warns about an approaching obstacle. The glasses also depend on the internet or a paired phone for their
+most useful features. Sight Wise targets that gap: local, low-cost, proactive safety alerts combined with the everyday
+on-request features. It is meant as a \emph{secondary} aid, used together with a white cane, not as a replacement.
 
 \section{Problem Statement}
 
@@ -111,8 +137,9 @@ On request, the camera takes a full-resolution 12-megapixel still, finds and str
 reads it aloud sentence by sentence. Urdu reading is planned once it is tested on the device.
 
 \subsection{Module 4: Currency Detection and Denomination Recognition}
-A YOLO11 classifier recognises the front and back of Pakistani notes of Rs.~10, 20, 50, 100, 500, 1000 and 5000
-from a full-resolution still and speaks the denomination.
+A YOLOv8-nano classifier recognises the front and back of Pakistani notes of Rs.~10, 20, 50, 100, 500, 1000 and 5000
+from a full-resolution still and speaks the denomination (99.9\% top-1 accuracy on 729 validation images,
+Section~\ref{sec:algo-currency}).
 
 \subsection{Module 5: Outdoor Obstacle Awareness}
 An outdoor YOLO11-nano model (vehicles, people, poles, potholes, speed breakers, trees, bins and others) feeds the
@@ -121,8 +148,8 @@ warnings.
 
 \subsection{Module 6: Navigation and Offline GPS Routing}
 A NEO-M8N GPS receiver and an offline road graph of Islamabad built from OpenStreetMap \citep{osm, boeing2017osmnx}
-give ``where am I'' answers and turn-by-turn directions. Navigation now runs in its own thread, so it no longer
-blocks other commands or alerts.
+give ``where am I'' answers and turn-by-turn directions, and re-plan the route when the user is more than 40~m off it.
+Navigation now runs in its own thread, so it no longer blocks other commands or alerts.
 
 \subsection{Module 7: Location Sharing and Family Dashboard (Optional)}
 The FYP-1 prototype that shares the user's location over Wi-Fi is kept out of the demonstration build so that the
@@ -140,14 +167,15 @@ synthesised sentence by sentence on the device; eSpeak NG \citep{espeakng} is ke
 Table~\ref{tab:feedback} lists every remark from the FYP-1 evaluation and the FYP-2 mid evaluation and where this
 report answers it.
 
-\begin{table}[!htbp]
-\centering
-\caption{Evaluator remarks and how they were addressed}
-\label{tab:feedback}
-\small
-\begin{tabularx}{\textwidth}{|P{4.6cm}|L|}
+{\small
+\begin{xltabular}{\textwidth}{|P{4.6cm}|L|}
+\caption{Evaluator remarks and how they were addressed}\label{tab:feedback}\\
 \hline
 \textbf{Remark} & \textbf{Response} \\ \hline
+\endfirsthead
+\hline
+\textbf{Remark} & \textbf{Response} \\ \hline
+\endhead
 Outdoor testing needs to be done & The outdoor perception pipeline was run on recorded outdoor video and its events
 logged (Section~\ref{sec:integration-tests}); outdoor test cases on the glasses are listed in
 Section~\ref{sec:system-tests}. \\ \hline
@@ -169,21 +197,32 @@ the text width, headings are numbered only by LaTeX, and the reference list uses
 The team must understand the code & Each algorithm in Chapter~\ref{ch:impl} is explained with its mathematics; the
 code carries explanatory comments for each module. \\ \hline
 Equal contribution from every member & Work division in Section~\ref{sec:work}. \\ \hline
-\end{tabularx}
-\end{table}
+\end{xltabular}
+}
 
 \section{Work Division}
 \label{sec:work}
 
-The work was divided among the three team members as follows.
-\begin{itemize}
-  \item \textbf{Anhar Munir:} outdoor perception: training and exporting the outdoor model, the quantization
-        and on-device benchmarks, outdoor testing on recorded video, and the camera stream optimisation.
-  \item \textbf{Muhammad Hammad ur Rehman:} indoor perception and the proactive core (class map, tracker,
-        hazard scorer), the C++ reflex program (sensors, alert arbiter, audio), and the command router and
-        system integration.
-  \item \textbf{Ali Hamza:} currency recognition on full-resolution stills, hardware selection research and
-        the power chain, and the phrase catalogue and voice clips.
-  \item \textbf{All members:} architecture, the hardware specification for the glasses, testing,
-        documentation and the demonstration.
-\end{itemize}
+Table~\ref{tab:work} shows how the work was divided among the three team members.
+
+\begin{table}[!htbp]
+\centering
+\caption{Work division}
+\label{tab:work}
+\small
+\begin{tabularx}{\textwidth}{|P{3.6cm}|L|}
+\hline
+\textbf{Member} & \textbf{Responsibilities} \\ \hline
+Anhar Munir & Outdoor perception: training and exporting the outdoor model, the quantization study and on-device
+benchmarks, outdoor testing on recorded video, and the camera stream optimisation. Navigation (Module~6): GPS reading,
+the offline OpenStreetMap road graph and place search, route planning and re-planning, and the background navigation
+thread. \\ \hline
+Muhammad Hammad ur Rehman & Indoor perception and the proactive core (class map, tracker, hazard scorer); the C++ reflex
+program (sensors, alert arbiter, audio); text reading (Module~3: page detection, straightening, preprocessing and
+Tesseract on the full-resolution still); the command router and system integration. \\ \hline
+Ali Hamza & Currency recognition (Module~4) on full-resolution stills; hardware selection research and the power chain;
+the phrase catalogue and the pre-rendered voice clips. \\ \hline
+All members & Architecture, the hardware specification for the glasses, testing, documentation and the
+demonstration. \\ \hline
+\end{tabularx}
+\end{table}

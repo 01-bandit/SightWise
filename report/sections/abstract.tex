@@ -1,20 +1,15 @@
 Sight Wise is a pair of offline smart glasses that helps visually impaired people walk safely and handle daily
-tasks. FYP-1 delivered on-request features: indoor and outdoor object detection, text reading, Pakistani
-currency recognition and offline GPS navigation, all triggered by voice. Evaluators asked for outdoor testing,
-better hardware research, more accurate obstacle detection and lower latency. This report covers the
-final iteration, which makes the system \emph{proactive}: it warns the user about hazards while they walk,
+tasks. The first iteration answered voice commands: object detection, text reading, Pakistani currency recognition and
+GPS navigation. Evaluators asked for outdoor testing, stronger hardware research, more accurate obstacle detection and
+lower latency. This final iteration makes the system \emph{proactive}: it warns about hazards while the user walks,
 without being asked.
 
-The device runs on a Raspberry Pi~4 worn at the back of the neck, with a camera, an ultrasonic sensor and two
-time-of-flight sensors on the glasses. The software is split into two processes. A small C++ program reads the
-range sensors, decides which alert plays first and keeps the audio device open, so an obstacle beep does not
-wait for the rest of the system. A Python process runs a YOLO11-nano detector, a Kalman/IoU tracker and a hazard
-scorer that estimates each object's distance from the camera's known height and tilt, then speaks short
-pre-recorded phrases. The ultrasonic sensor looks straight ahead at head and chest height, where a white cane gives
-no warning, and beeps when an obstacle comes within 1.5~m.
+A Raspberry Pi~4 worn at the neck runs two processes. A small C++ program reads two side time-of-flight sensors and a
+forward ultrasonic sensor at head and chest height, where a white cane gives no warning, and owns the audio output, so
+a beep never waits for the rest of the system. A Python process runs a YOLO11-nano detector, a Kalman/IoU tracker and a
+hazard scorer that estimates distance from the camera's height and tilt, then plays short pre-recorded phrases.
 
-Measured on the Raspberry Pi, camera capture fell from 120~ms to 5~ms and the processing time per frame from
-316~ms to about 187~ms. Quantization experiments showed that INT8 lost 0.22 mAP50 on the indoor model, so FP16
-and FP32 NCNN models are used. End-to-end alert latency on the final glasses is projected from these measurements
-at under 100~ms for a range beep and about 400~ms for a spoken hazard; walk tests on the assembled glasses are
-planned before the final demonstration.
+On the Pi, capture and colour conversion fell from about 120~ms to 5~ms and the frame time from 316 to 187~ms; INT8
+quantization cost the indoor model 0.22 mAP50, so FP16 and FP32 models are used. Projected alert latencies are 77~ms
+(side beep), 143~ms (front beep) and 388~ms (spoken hazard, indoor); the outdoor pipeline still misses its targets.
+Walk tests on the assembled glasses follow before the final demonstration.

@@ -3,20 +3,23 @@
 
 This chapter lists the functional and non-functional requirements of the final system. Requirements carried over
 from FYP-1 keep their meaning; requirements that are new or changed in FYP-2 are marked \textbf{(new)} or
-\textbf{(changed)}. Each requirement has an identifier so that the test cases in Chapter~\ref{ch:impl} can refer to
-it.
+\textbf{(changed)}, and the FYP-1 requirements that were removed or replaced are listed with the reason in
+Table~\ref{tab:req-changes} at the end of the functional requirements. Each requirement has an identifier so that the
+test cases in Chapter~\ref{ch:impl} can refer to it.
 
 \section{Use-case/Event Response Table/Storyboarding}
 
-Figure~\ref{fig:usecase} shows the actors and use cases from FYP-1. FYP-2 adds two system-initiated use cases that
-need no command from the user: \emph{receive range alert} (triggered by the range sensors) and \emph{receive hazard
-announcement} (triggered by the camera). They are listed in the event-response table below. Location sharing is
-optional and not part of the demonstration build.
+Figure~\ref{fig:usecase} shows the actors and use cases of the final system. Compared with FYP-1 it adds two
+system-initiated use cases that need no command from the user, \emph{receive range beep} (triggered by the range
+sensors) and \emph{receive hazard announcement} (triggered by the camera), and the commands \emph{switch indoor /
+outdoor mode}, \emph{ask where am I}, \emph{stop navigation} and \emph{end conversation}. \emph{Re-route on deviation}
+extends navigation when the user is more than 40~m off the route. Location sharing is optional, disabled in the
+demonstration build and therefore not drawn. The system-initiated events are listed in Table~\ref{tab:events}.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.85\textwidth]{usecase.png}
-  \caption{Use case diagram of the Sight Wise system (from FYP-1)}
+  \includegraphics[width=0.9\textwidth]{usecase_v3.png}
+  \caption{Use case diagram of the final Sight Wise system}
   \label{fig:usecase}
 \end{figure}
 
@@ -79,7 +82,8 @@ Ultrasonic gets no echo (nothing within 4~m) & Treated as open space; no alert &
 \begin{enumerate}[label=FR-4.\arabic*]
   \item On ``identify currency'', the system shall classify the note in a full-resolution still. \textbf{(changed)}
   \item The system shall support Rs.~10, 20, 50, 100, 500, 1000 and 5000 notes, front and back. \textbf{(changed)}
-  \item The system shall speak the denomination, or ask the user to hold the note closer when the confidence is low.
+  \item The system shall speak the denomination and side when the classifier's confidence is at least 0.85; below that
+        it shall say that it is not sure and name the most likely note. \textbf{(changed)}
 \end{enumerate}
 
 \subsection{Module 5: Outdoor Obstacle Awareness}
@@ -100,6 +104,7 @@ Ultrasonic gets no echo (nothing within 4~m) & Treated as open space; no alert &
   \item Navigation shall run in the background and shall not block other commands or alerts; ``stop navigation''
         shall cancel it. \textbf{(changed)}
   \item The system shall tell the user when the GPS has no fix.
+  \item The system shall re-plan the route from the current position when the user is more than 40~m off it.
 \end{enumerate}
 
 \subsection{Module 7: Location Sharing and Family Dashboard (Optional)}
@@ -116,6 +121,42 @@ Ultrasonic gets no echo (nothing within 4~m) & Treated as open space; no alert &
   \item Free text (OCR results, answers) shall be spoken with an offline text-to-speech engine.
   \item \textbf{(changed)} Saying ``goodbye'' shall end the conversation only; the safety functions shall keep running.
 \end{enumerate}
+
+\subsection{Requirements Removed or Replaced since FYP-1}
+
+Table~\ref{tab:req-changes} lists the FYP-1 requirements that no longer apply in their original form.
+
+{\small
+\begin{xltabular}{\textwidth}{|P{5.2cm}|P{2.3cm}|L|}
+\caption{FYP-1 requirements that were removed or replaced}\label{tab:req-changes}\\
+\hline
+\textbf{FYP-1 requirement} & \textbf{Status} & \textbf{Reason / replacement} \\ \hline
+\endfirsthead
+\hline
+\textbf{FYP-1 requirement} & \textbf{Status} & \textbf{Reason / replacement} \\ \hline
+\endhead
+Module 1: escalate alert urgency as the obstacle gets closer & Replaced by FR-1.1, FR-1.2 & A beep fires once at a
+fixed distance and repeats every 5~s (sides) or 3~s (front) while the obstacle stays close. Escalating tones need
+continuous distance tracking, which the median-and-confirm rule deliberately avoids to reject stray echoes. \\ \hline
+Module 1: one VL53L0X sensor & Replaced by FR-1.1, FR-1.2 & Two side ToF sensors and a forward ultrasonic sensor
+(Section~\ref{sec:hw-selection}). \\ \hline
+Module 5: steering advice such as ``car approaching from left, move right'' & Removed & The system gives class, side
+and distance only; wrong steering advice could lead the user into danger. \\ \hline
+Module 5: fuse ToF readings with the detections & Replaced by FR-1.1--FR-1.5, FR-5.2 & The range path runs in its own
+C++ process so it never waits for the camera; the camera estimates distance from geometry
+(Section~\ref{sec:algo-distance}). \\ \hline
+Module 6: route with GraphHopper; NEO-6M receiver; bone-conduction speakers & Replaced by FR-6.1--FR-6.5 & Shortest
+path on an offline NetworkX graph built from OpenStreetMap; NEO-M8N receiver; wired headphones. Re-routing is kept
+(FR-6.5). \\ \hline
+Module 7: Flask dashboard over Wi-Fi & Optional, disabled & Keeps the demonstration build fully offline (FR-7.1). \\ \hline
+Module 8: speak all output with pyttsx3 & Replaced by FR-8.2, FR-8.3 & Pre-rendered Piper clips for alerts, Piper on the
+device for free text. \\ \hline
+Usability: at most five voice commands & Replaced by USE-4 & Eight commands; mode switching and ``goodbye'' were
+added. \\ \hline
+Performance: alert within 200~ms, response within 350~ms, 10~FPS & Replaced by PER-1--PER-6 & Re-derived from walking
+speed, sensor range and reaction time (Section~\ref{sec:nfr-perf}). \\ \hline
+\end{xltabular}
+}
 
 \section{Non-Functional Requirements}
 
@@ -174,23 +215,33 @@ frames, so the time budget is spent as two frame periods plus the alert latency:
 With $t_{\text{alert}} \le 0.5$~s this requires $T_{\text{frame}} \le 0.21$~s, i.e.\ at least about 5 frames per
 second. This gives:
 \begin{enumerate}[label=PER-\arabic*]
-  \item The camera pipeline shall process at least 5 frames per second (frame period $\le$ 200~ms).
+  \item The camera pipeline shall process at least 5 frames per second (frame period $\le$ 200~ms) in both modes.
   \item From the frame in which a hazard is confirmed to the start of the spoken phrase, the 95th percentile
         latency shall be below 500~ms.
 \end{enumerate}
-The old 10~FPS figure is not needed for safety and is not reachable on a Raspberry Pi~4 with the current models
-(measured 5.3~FPS, Section~\ref{sec:perf}).
+The old 10~FPS figure is not needed for safety and is not reachable on a Raspberry Pi~4 with the current models.
+Section~\ref{sec:perf} shows that the indoor pipeline meets PER-1 and PER-2 (5.3~FPS measured, about 390~ms projected)
+but the outdoor pipeline does not yet (about 3.8~FPS and 540~ms projected); this is an open item.
 
-\textbf{Range beeps.} Every 100~ms of delay lets the user walk $1.4 \times 0.1 = 0.14$~m closer. The side guard
-fires at 0.5~m; to keep at least about 0.35~m between the user and the obstacle at the moment of the beep, the
-delay must stay below about 100~ms:
+\textbf{Range beeps.} Every 100~ms of delay lets the user walk $1.4 \times 0.1 = 0.14$~m closer. The two range guards
+fire at different distances, so they get different limits. The latency is measured from the first reading that crosses
+the threshold to the start of the beep, so it includes the time to confirm the obstacle with further readings.
+\begin{itemize}
+  \item \textbf{Side guard (0.5~m).} To keep at least about 0.35~m between the user and the obstacle when the beep
+        starts, the delay must stay below about 100~ms.
+  \item \textbf{Front guard (1.5~m).} A delay of 200~ms lets the user walk 0.28~m, so the beep still starts 1.22~m from
+        the obstacle. After reacting ($1.4 \times 0.3 = 0.42$~m) the user has 0.8~m left, more than the 0.7~m needed to
+        stop. A longer limit than the side guard lets the slower ultrasonic sensor (15 readings per second) confirm an
+        obstacle with two filtered readings, which rejects stray echoes.
+\end{itemize}
 \begin{enumerate}[label=PER-\arabic*, resume]
-  \item From the range reading that crosses the threshold to the start of the beep, the 95th percentile latency
+  \item From the side time-of-flight reading that crosses 0.5~m to the start of the beep, the 95th percentile latency
         shall be below 100~ms.
+  \item From the ultrasonic reading that crosses 1.5~m to the start of the beep, the 95th percentile latency shall be
+        below 200~ms.
 \end{enumerate}
 The side guard is a last-moment warning that complements the cane; the 0.5~m threshold is a tuning parameter that
-can be raised after the walk tests. The forward ultrasonic guard fires at 1.5~m, so the same 100~ms limit still leaves
-about 1.3~m, roughly 0.9~s at walking speed, for the user to react and stop.
+can be raised after the walk tests.
 
 \textbf{On-request answers.} ``What is in front of me'' and similar commands are not safety-critical. Vosk needs
 about 0.5~s of silence to finalise a command, so:
@@ -198,7 +249,7 @@ about 0.5~s of silence to finalise a command, so:
   \item From the end of the user's command to the start of the spoken answer to ``what is in front of me'', the
         95th percentile latency shall be below 1.5~s.
   \item Reading and currency answers shall start within 3~s of the command (they need a 12-megapixel still,
-        about 0.4~s, plus recognition).
+        about 0.45~s, plus recognition).
 \end{enumerate}
 
 \subsection{Security}

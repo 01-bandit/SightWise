@@ -27,7 +27,7 @@ using a typical height for the class; if that is also impossible it reports ``cl
 horizontal angle of the box centre, $\beta = \arctan\!\big((c_x - W/2)/f_x\big)$: within $\pm11^\circ$ (the middle third of the
 66$^\circ$ field of view) is ``ahead'', otherwise ``left'' or ``right''.
 
-\begin{algorithm}[H]
+\begin{algorithm}[!htbp]
 \caption{Distance and side of a detection}
 \begin{algorithmic}[1]
 \Function{Distance}{box, class}
@@ -63,7 +63,7 @@ Detections alone flicker from frame to frame, so the same chair would be announc
 of SORT \citep{bewley2016sort} keeps one identity per object. Each track holds a constant-velocity Kalman filter
 \citep{kalman1960filter} over the box centre, area and aspect ratio. For every frame:
 
-\begin{algorithm}[H]
+\begin{algorithm}[!htbp]
 \caption{Tracker update for one frame}
 \begin{algorithmic}[1]
 \Function{Update}{detections, $t$}
@@ -132,7 +132,7 @@ A person ahead is therefore announced about 1.7~s before contact at walking spee
 limited to once every 8~s, so a tracker identity switch does not cause a repeat. The constants (1~m, 3.5~m, 1~s, 4~s, 0.65)
 are starting values chosen from the walking-speed analysis and will be tuned in the walk tests.
 
-\begin{algorithm}[H]
+\begin{algorithm}[!htbp]
 \caption{Hazard scorer for one frame}
 \begin{algorithmic}[1]
 \Function{Score}{tracks, $t$}
@@ -158,7 +158,7 @@ and $d = \Delta t \times 343~\text{m/s} / 2$ (sound travels to the obstacle and 
 8.7~ms pulse. The front guard uses the same rule as the side guard with its own numbers and follows the state diagram in
 Figure~\ref{fig:state-front}:
 
-\begin{algorithm}[H]
+\begin{algorithm}[!htbp]
 \caption{Ultrasonic front guard (runs in \texttt{sw-reflex})}
 \begin{algorithmic}[1]
 \Loop\ every 66~ms (about 15 readings per second)
@@ -173,8 +173,10 @@ Figure~\ref{fig:state-front}:
 \end{algorithmic}
 \end{algorithm}
 
-The median removes a single stray echo, and two close medians in a row add only about 0.13~s at 15~Hz. Walking at
-1.4~m/s, the user is still about 1.3~m from the obstacle when the beep starts, about 0.9~s before contact. If the obstacle
+The median removes a single stray echo. Because the median of three needs two close readings and the rule needs two
+close medians, the beep comes on the third reading after the threshold is crossed, about 0.13~s at 15~Hz (PER-4 allows
+0.2~s). Walking at 1.4~m/s, the user is still about 1.3~m from the obstacle when the beep starts, about 0.9~s before
+contact. If the obstacle
 stays close, the beep repeats every 3~s; the threshold is a configuration value (\texttt{reflex.ini}) to be tuned in the walk
 tests.
 
@@ -183,7 +185,7 @@ tests.
 Each time-of-flight reading goes through a median of three. Two consecutive filtered readings below 0.5~m produce a P0 beep on
 the matching ear, followed by a 5~s cooldown per sensor. All sound passes through one arbiter:
 
-\begin{algorithm}[H]
+\begin{algorithm}[!htbp]
 \caption{Alert arbiter (runs in \texttt{sw-reflex})}
 \begin{algorithmic}[1]
 \Function{Submit}{alert}
@@ -203,15 +205,24 @@ the matching ear, followed by a 5~s cooldown per sensor. All sound passes throug
 Muting (for example during reading) silences P1 and P2 only; beeps can never be muted.
 
 \subsection{Reading and Currency on a Full-Resolution Still}
+\label{sec:algo-currency}
 
-FYP-1 captured every frame at 12 megapixels, which cost 120~ms per frame and slowed detection. Now the camera streams
-1280$\times$720 for detection and switches to a 4608$\times$2592 still only when the user asks to read or identify currency
-(about 0.4~s including autofocus when the lens is already focused). The OCR pipeline finds the page as the largest contour
+FYP-1 captured every frame at 12 megapixels, which cost about 120~ms per frame (capture plus colour conversion,
+Section~\ref{sec:perf}) and slowed detection. Now the camera streams 1280$\times$720 for detection and switches to a
+4608$\times$2592 still only when the user asks to read or identify currency (about 0.45~s measured when continuous
+autofocus has already focused the lens; otherwise a full autofocus cycle runs first). The OCR pipeline finds the page as the largest contour
 after Canny edge detection, crops it at full resolution, straightens the text using the angle of the minimum-area rectangle
 around the text pixels, removes noise (non-local means), boosts contrast (CLAHE), binarises with an adaptive threshold and runs
-Tesseract \citep{smith2007tesseract} in its LSTM mode on a uniform text block. The currency classifier (YOLO11 classification,
-14 classes: seven denominations, front and back) runs on the same still and speaks the denomination when its confidence is at
-least 0.85, otherwise it asks the user to hold the note closer.
+Tesseract \citep{smith2007tesseract} in its LSTM mode on a uniform text block.
+
+The currency classifier is a YOLOv8-nano classification model (\texttt{yolov8n-cls}, pretrained on ImageNet) fine-tuned on
+Pakistani banknote images at 224$\times$224~px with 14 classes: seven denominations (Rs.~10, 20, 50, 100, 500, 1000 and
+5000), front and back. Training was set to 50 epochs with early stopping after 10 epochs without improvement; it stopped
+after 23 epochs and the best weights are from epoch 13. On the held-out validation split of 729 images it reached a top-1
+accuracy of 99.86\% (one image wrong) and a top-5 accuracy of 100\% (values stored in the model checkpoint). These images
+come from the same collection as the training images, so system test ST-07 checks the classifier with real notes held in
+front of the glasses. It runs on the same still as OCR; when the top-1 confidence is at least 0.85 it says, for example,
+``You are holding a 500 rupee note, front side''; below that it says it is not sure and names the most likely note.
 
 \subsection{Command Routing}
 
@@ -235,14 +246,14 @@ Pi~4. INT8 quantization stores weights as 8-bit integers \citep{jacob2018quantiz
 \begin{tabularx}{\textwidth}{|P{1.9cm}|P{2.1cm}|P{1.2cm}|P{1.3cm}|P{1.6cm}|L|P{1.6cm}|}
 \hline
 \textbf{Model} & \textbf{Format} & \textbf{Size (MB)} & \textbf{mAP50} & \textbf{$\Delta$ vs FP32} & \textbf{Worst safety-class $\Delta$AP50} & \textbf{Pi infer (ms)} \\ \hline
-\multirow{4}{*}{Indoor 416} & ONNX FP32 & 10.0 & 0.600 & -- & -- & 194.7 \\ \cline{2-7}
+\multirow{4}{=}{Indoor 416} & ONNX FP32 & 10.0 & 0.600 & -- & -- & 194.7 \\ \cline{2-7}
  & ONNX INT8 & 4.2 & 0.381 & $-0.219$ & $-0.452$ (stool) & not run \\ \cline{2-7}
  & NCNN FP32 & 9.9 & 0.600 & 0.000 & 0.000 & 157.1 \\ \cline{2-7}
  & NCNN FP16 & 5.0 & 0.600 & $+0.000$ & 0.000 (door) & 157.4 \\ \hline
-\multirow{3}{*}{Indoor 640} & ONNX FP32 & 10.1 & 0.620 & -- & -- & 443.4 \\ \cline{2-7}
+\multirow{3}{=}{Indoor 640} & ONNX FP32 & 10.1 & 0.620 & -- & -- & 443.4 \\ \cline{2-7}
  & ONNX INT8 & 4.3 & 0.390 & $-0.230$ & $-0.995$ (stool) & not run \\ \cline{2-7}
  & NCNN FP16 & 5.1 & 0.618 & $-0.002$ & $-0.065$ (stairs) & 369.5 \\ \hline
-\multirow{5}{*}{Outdoor 512} & ONNX FP32 & 11.7 & 0.747 & -- & -- & 323.5 \\ \cline{2-7}
+\multirow{5}{=}{Outdoor 512} & ONNX FP32 & 11.7 & 0.747 & -- & -- & 323.5 \\ \cline{2-7}
  & ONNX INT8 & 5.4 & 0.736 & $-0.011$ & $-0.060$ (pothole) & not run \\ \cline{2-7}
  & OpenVINO INT8 & 3.4 & 0.744 & $-0.003$ & $-0.031$ (traffic lights) & not run \\ \cline{2-7}
  & NCNN FP32 & 11.6 & 0.747 & 0.000 & 0.000 & 238.5 \\ \cline{2-7}
@@ -291,10 +302,10 @@ Table~\ref{tab:baseline} is the measured starting point: the FYP-1 code on the R
 \begin{tabularx}{\textwidth}{|L|P{2.2cm}|P{2.2cm}|P{2.2cm}|}
 \hline
 \textbf{Stage} & \textbf{p50 (ms)} & \textbf{p95 (ms)} & \textbf{max (ms)} \\ \hline
-Indoor: camera capture (12~MP) & 119.9 & 127.3 & 134.2 \\ \hline
+Indoor: camera capture incl.\ RGB-to-BGR copy (12~MP) & 119.9 & 127.3 & 134.2 \\ \hline
 Indoor: detection & 196.2 & 209.9 & 295.4 \\ \hline
 Indoor: whole frame & 315.5 & 333.5 & 417.2 \\ \hline
-Outdoor: camera capture (12~MP) & 115.9 & 118.2 & 120.6 \\ \hline
+Outdoor: camera capture incl.\ RGB-to-BGR copy (12~MP) & 115.9 & 118.2 & 120.6 \\ \hline
 Outdoor: detection & 299.4 & 306.1 & 321.6 \\ \hline
 Outdoor: whole frame & 415.6 & 423.1 & 437.4 \\ \hline
 espeak-ng time to first audio & 19.8 & 197.3 & 197.3 \\ \hline
@@ -306,11 +317,17 @@ The changes, in order of measured effect:
 \begin{enumerate}
   \item \textbf{Stable power.} On a laptop USB port the Pi was under-voltage and throttled, and every stage was 1.4--1.9 times
         slower (indoor frame 548.6~ms instead of 315.5~ms). The battery chain is therefore set to 5.1~V and checked under load.
-  \item \textbf{Camera stream at 720p.} Streaming 1280$\times$720 from the sensor's 2304$\times$1296 binned mode instead of
-        12-megapixel frames cut capture from 72.5~ms to 5.4~ms and removed a 49.9~ms colour-conversion copy. Detection also got
-        slightly faster (194.7 $\rightarrow$ 181.4~ms), probably because less memory was being moved (Figure~\ref{fig:lat-stages}).
-  \item \textbf{Full-resolution stills only on request.} Reading and currency still get the full 12~MP image, in 0.40~s when
-        the autofocus is already locked.
+  \item \textbf{Camera stream at 720p.} A separate probe timed each stage in both camera modes with the deployed indoor model
+        (Figure~\ref{fig:lat-stages}). Streaming 1280$\times$720 from the sensor's 2304$\times$1296 binned mode instead of
+        12-megapixel frames cut \texttt{capture\_array()} from 72.5~ms to 5.4~ms and removed the 49.9~ms RGB-to-BGR copy that
+        the old code made of every 12~MP frame. Together these were 122.4~ms in the probe; the baseline run in
+        Table~\ref{tab:baseline} times them as one ``capture'' stage (119.9~ms). Detection also became faster, from 194.7 to
+        181.4~ms: both figures are the deployed NCNN FP16 model at 416~px including Ultralytics' pre- and post-processing,
+        and the difference is the time to resize a 12~MP frame instead of a 720p frame to the model input. (Table~\ref{tab:quant}
+        gives inference only, 157.4~ms for this model; the equal 194.7~ms there is the ONNX FP32 model, a different
+        measurement.) The whole frame went from 317.1 to 186.8~ms in the probe, in line with the 315.5~ms baseline.
+  \item \textbf{Full-resolution stills only on request.} Reading and currency still get the full 12~MP image, in about 0.45~s
+        when continuous autofocus has already focused the lens.
   \item \textbf{Audio device kept open.} Starting \texttt{aplay} for every alert cost 138~ms. \texttt{sw-reflex} opens the ALSA
         device once and writes cached clips into it.
   \item \textbf{Separate processes, core pinning and processing only the newest frame}, as described in Section~\ref{sec:runtime}.
@@ -319,71 +336,106 @@ The changes, in order of measured effect:
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.9\textwidth]{chart_latency_stages.png}
-  \caption{Per-frame latency before and after the camera changes, indoor model (measured)}
+  \caption{Per-frame latency in the two camera modes, indoor model (measured in one probe)}
   \label{fig:lat-stages}
 \end{figure}
 
 \subsection{Projected End-to-End Alert Latency}
 
 Table~\ref{tab:budget} builds each alert path from measured stage times. These are worst-case budgets, not measurements;
-the end-to-end paths will be measured on the assembled glasses with timestamps logged at each stage.
+the end-to-end paths will be measured on the assembled glasses with timestamps logged at each stage (system tests ST-01 to
+ST-03). For the outdoor model the 720p detection time has not been measured on its own, so the budget uses its measured
+end-to-end time on the Raspberry Pi (256.6~ms, \texttt{models/outdoor/pi\_comparison.md}); for the indoor model the same
+benchmark gives 182.1~ms, within 1~ms of the 181.4~ms measured on the camera stream.
 
 \begin{table}[!htbp]
 \centering
 \caption{Alert latency budget (projected from measured stages)}
 \label{tab:budget}
 \small
-\begin{tabularx}{\textwidth}{|L|P{2.6cm}|P{4.2cm}|}
+\begin{tabularx}{\textwidth}{|L|P{2.3cm}|P{5.0cm}|}
 \hline
 \textbf{Stage} & \textbf{Time (ms)} & \textbf{Source} \\ \hline
-\multicolumn{3}{|l|}{\textbf{Range obstacle $\rightarrow$ beep} (target p95 $<$ 100~ms)} \\ \hline
-Two consecutive ToF readings at $\sim$30~Hz & $\le$ 66 & 33~ms timing budget per reading \\ \hline
-Median filter and decision & $<$ 1 & in-memory \\ \hline
+\multicolumn{3}{|l|}{\textbf{Side ToF obstacle $\rightarrow$ beep} (PER-3: p95 $<$ 100~ms)} \\ \hline
+Two more readings to confirm (median of 3, then 2 close medians) at $\sim$30~Hz & $\le$ 66 & 33~ms timing budget per reading \\ \hline
+Median filter and decision & $<$ 1 & 0.22~ms p50 measured (\texttt{--fake} run) \\ \hline
 Write the beep to the open ALSA device & $\approx$ 10 & audio buffer size (projected) \\ \hline
-\textbf{Total} & \textbf{$\approx$ 77} & projected \\ \hline
-\multicolumn{3}{|l|}{\textbf{Camera hazard $\rightarrow$ start of spoken phrase} (target p95 $<$ 500~ms)} \\ \hline
-Wait for the next frame to start processing & $\le$ 187 & one frame period (measured stages) \\ \hline
-Capture + detection & 186.8 & 5.4 + 181.4 measured \\ \hline
+\textbf{Total} & \textbf{$\approx$ 77} & projected, meets PER-3 \\ \hline
+\multicolumn{3}{|l|}{\textbf{Front ultrasonic obstacle $\rightarrow$ beep} (PER-4: p95 $<$ 200~ms)} \\ \hline
+Two more readings to confirm at $\sim$15~Hz & $\le$ 132 & 66~ms ping interval \\ \hline
+Median filter and decision & $<$ 1 & as above \\ \hline
+Write the beep to the open ALSA device & $\approx$ 10 & projected \\ \hline
+\textbf{Total} & \textbf{$\approx$ 143} & projected, meets PER-4 \\ \hline
+\multicolumn{3}{|l|}{\textbf{Camera hazard $\rightarrow$ start of spoken phrase} (PER-2: p95 $<$ 500~ms)} \\ \hline
+Wait for the next frame to start processing & $\le$ 187 / 262 & one frame period, indoor / outdoor \\ \hline
+Capture + detection & 186.8 / 262.0 & indoor: 5.4 + 181.4 measured; outdoor: 5.4 + 256.6 measured \\ \hline
 Tracker and hazard scorer, 5 objects & $\approx$ 3 & 0.65~ms measured on the laptop, $\times$4--5 for the Pi \\ \hline
 ZeroMQ message to \texttt{sw-reflex} & $<$ 1 & local socket \\ \hline
 Start the cached clip & $\approx$ 10 & projected \\ \hline
-\textbf{Total} & \textbf{$\approx$ 388} & projected \\ \hline
+\textbf{Total, indoor} & \textbf{$\approx$ 388} & projected, meets PER-2 \\ \hline
+\textbf{Total, outdoor} & \textbf{$\approx$ 538} & projected, misses PER-2 \\ \hline
 \end{tabularx}
 \end{table}
+
+\textbf{Open item: the outdoor pipeline.} At 262~ms per frame the outdoor model runs at about 3.8 frames per second, below
+the 5~FPS of PER-1, and its projected hazard latency (538~ms) is above the 500~ms of PER-2. The indoor model meets both. Two
+measured results point to the fix: reducing the indoor input from 640 to 416~px cut inference by 57\% for a 0.02 mAP50
+loss, and the outdoor model lost only 0.011 mAP50 with INT8 (Table~\ref{tab:quant}). An outdoor export at 416~px, and an
+INT8 runtime that is faster on the Cortex-A72, will be measured against PER-1 and PER-2 before the outdoor walk test;
+until then outdoor hazard phrases arrive about 40~ms later than the target.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.9\textwidth]{chart_alert_paths.png}
-  \caption{Alert paths: v2 (measured audio start, projected range path) against v3 (projected)}
+  \caption{Alert latency: measured audio start (v2) and projected end-to-end paths (v3)}
   \label{fig:alert-paths}
 \end{figure}
 
 \section{External APIs/SDKs}
 
+Table~\ref{tab:apis} lists the third-party libraries, SDKs and system interfaces used in the implementation. Versions are
+those installed on the Raspberry Pi; the laptop used for development and tests runs the same major versions.
+
 {\small
-\begin{xltabular}{\textwidth}{|P{2.8cm}|P{2.2cm}|L|P{3.8cm}|}
-\caption{Third-party libraries and tools}\label{tab:apis}\\
+\begin{xltabular}{\textwidth}{|P{3.0cm}|P{3.1cm}|L|P{4.1cm}|}
+\caption{Third-party APIs and SDKs}\label{tab:apis}\\
 \hline
-\textbf{Library / tool} & \textbf{Version} & \textbf{Purpose} & \textbf{Main function / class used} \\ \hline
+\textbf{API and version} & \textbf{Description} & \textbf{Purpose of usage} & \textbf{API endpoint/function/class used} \\ \hline
 \endfirsthead
 \hline
-\textbf{Library / tool} & \textbf{Version} & \textbf{Purpose} & \textbf{Main function / class used} \\ \hline
+\textbf{API and version} & \textbf{Description} & \textbf{Purpose of usage} & \textbf{API endpoint/function/class used} \\ \hline
 \endhead
-Ultralytics YOLO \citep{jocher2024yolo11} & 8.4 & Training, export and inference of the detectors and the currency classifier & \path{YOLO()}, \path{model.predict()}, \path{model.export()} \\ \hline
-NCNN \citep{ncnn2017} & 1.0.20260526 & Fast CPU inference on the Pi & loaded through Ultralytics \\ \hline
-Picamera2 & 0.3 & Camera stream and stills & \path{Picamera2.capture_array()}, \path{switch_mode_and_capture_array()} \\ \hline
-OpenCV & 5.0 & Image processing for OCR, video input on the laptop & \path{cv2.Canny}, \path{cv2.adaptiveThreshold} \\ \hline
-SciPy & 1.x & Hungarian assignment in the tracker & \path{linear_sum_assignment} \\ \hline
-Tesseract OCR \citep{smith2007tesseract} & 5.x & Text recognition & \path{pytesseract.image_to_string} \\ \hline
-Vosk \citep{vosk} & 0.3.45 & Offline speech recognition & \path{KaldiRecognizer.AcceptWaveform} \\ \hline
-Piper \citep{piper} & 1.9 & Neural voice: alert clips rendered offline, free text spoken on the device & \path{PiperVoice.synthesize()} \\ \hline
-eSpeak NG \citep{espeakng} & 1.5x & Fallback speech if the Piper voice fails to load & \path{espeak-ng} command \\ \hline
-ZeroMQ / pyzmq \citep{hintjens2013zeromq} & 4.3 / 26--27 & Messages between the two processes & PUSH/PULL, PUB/SUB sockets \\ \hline
-ALSA (libasound) & 1.2 & Low-latency audio output in C++ & \path{snd_pcm_open}, \path{snd_pcm_writei} \\ \hline
-libgpiod & 2.x & Ultrasonic echo timing with kernel timestamps & edge-event requests \\ \hline
-Linux i2c-dev & kernel & VL53L0X driver & \path{ioctl(I2C_RDWR)} \\ \hline
-NetworkX \citep{hagberg2008networkx}, OSMnx \citep{boeing2017osmnx} & 3.x & Offline road graph and shortest paths & \path{read_graphml}, \path{shortest_path} \\ \hline
-pytest & 8.x & Unit tests & test functions, fixtures \\ \hline
+Ultralytics YOLO 8.4 \citep{jocher2024yolo11} & Deep-learning library for detection and classification models & Training,
+export and inference of the two detectors and the currency classifier & \fn{YOLO()}, \fn{model.predict()},
+\fn{model.export()} \\ \hline
+NCNN 1.0.20260526 \citep{ncnn2017} & Neural-network inference engine optimised for ARM CPUs & Runs the detectors on the
+Pi (16--26\% faster than ONNX Runtime) & NCNN model files, loaded through \fn{YOLO()} \\ \hline
+Picamera2 0.3.37 & Python interface to the Raspberry Pi camera stack & 720p stream for detection, 12~MP stills for
+reading and currency & \fn{capture\_array()}, \fn{switch\_mode\_and\_}\allowbreak\fn{capture\_array()},
+\fn{autofocus\_cycle()} \\ \hline
+OpenCV 5.0 & Computer-vision library & Page detection and image clean-up for OCR; video input on the laptop &
+\fn{cv2.Canny()}, \fn{cv2.minAreaRect()}, \fn{cv2.createCLAHE()}, \fn{cv2.adaptive}\allowbreak\fn{Threshold()} \\ \hline
+SciPy 1.15 & Scientific computing library & Optimal assignment of detections to tracks (Hungarian method) &
+\fn{scipy.optimize.}\allowbreak\fn{linear\_sum\_assignment()} \\ \hline
+Tesseract OCR 5 + pytesseract 0.3.13 \citep{smith2007tesseract} & Open-source OCR engine (LSTM) and its Python wrapper &
+Text recognition on the cleaned page & \fn{pytesseract.}\allowbreak\fn{image\_to\_string()} \\ \hline
+Vosk 0.3.45 \citep{vosk} & Offline speech recognition toolkit (Kaldi) & English voice commands without internet &
+\fn{Model}, \fn{KaldiRecognizer.}\allowbreak\fn{AcceptWaveform()} \\ \hline
+Piper 1.9 \citep{piper} & Offline neural text-to-speech & Alert clips rendered once on the laptop; free text spoken on the
+device & \fn{PiperVoice.load()}, \fn{PiperVoice.}\allowbreak\fn{synthesize()} \\ \hline
+eSpeak NG 1.5x \citep{espeakng} & Formant speech synthesiser & Fallback voice if the Piper model fails to load &
+\fn{espeak-ng} command \\ \hline
+ZeroMQ 4.3 / pyzmq 26 \citep{hintjens2013zeromq} & Message-queue library & Messages between the Python process and
+\texttt{sw-reflex} over local sockets & \fn{PUSH}/\fn{PULL} and \fn{PUB}/\fn{SUB} sockets, \fn{zmq.NOBLOCK} \\ \hline
+ALSA (libasound) 1.2 & Linux audio API & Low-latency beeps and clips from C++, device kept open &
+\fn{snd\_pcm\_open()}, \fn{snd\_pcm\_writei()} \\ \hline
+libgpiod 2 & Linux GPIO character-device library & Ultrasonic trigger pulse and echo timing with kernel timestamps &
+\fn{gpiod\_chip\_}\allowbreak\fn{request\_lines()}, edge events with kernel timestamps \\ \hline
+Linux i2c-dev & Kernel I2C interface & VL53L0X driver written in C++ & \fn{ioctl(I2C\_RDWR)} \\ \hline
+NetworkX 3.2 \citep{hagberg2008networkx}, OSMnx 2.1 \citep{boeing2017osmnx} & Graph library; OpenStreetMap
+downloader & OSMnx built the Islamabad road graph once; NetworkX loads it and finds routes & \fn{nx.read\_graphml()},
+\fn{nx.shortest\_path()}, \fn{ox.load\_graphml()} \\ \hline
+pytest 9.2 & Python test framework & Unit tests of the Python modules & test functions, fixtures \\ \hline
 \end{xltabular}
 }
 

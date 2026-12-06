@@ -32,12 +32,12 @@ The architecture style is \emph{layered with an event-driven core}: a lower, tim
 upper, best-effort layer (perception and voice) that talk through messages. Figure~\ref{fig:arch} maps the modules to
 processes and threads.
 
-\begin{figure}[!htbp]
+\begin{sidewaysfigure}
   \centering
-  \includegraphics[width=\textwidth]{architecture_v3.png}
+  \includegraphics[width=\textheight,height=0.92\textwidth,keepaspectratio]{architecture_v3.png}
   \caption{Runtime architecture: processes, threads and messages on the Raspberry Pi~4}
   \label{fig:arch}
-\end{figure}
+\end{sidewaysfigure}
 
 \begin{table}[!htbp]
 \centering
@@ -109,9 +109,11 @@ Figure~\ref{fig:coverage} shows what each sensor sees for a user 1.70~m tall (se
   \item \textbf{HC-SR04, 7$^\circ$ down, straight ahead.} Its beam is about 30$^\circ$ wide \citep{hcsr04}, so tilted
         7$^\circ$ down it spans from 8$^\circ$ above to 22$^\circ$ below horizontal. At 1.5~m ahead that covers heights from
         $1.60 - 1.5\tan 22^\circ = 0.99$~m to $1.60 + 1.5\tan 8^\circ = 1.81$~m: chest to above the head. The lower edge meets
-        the floor $1.60/\tan 22^\circ = 3.96$~m ahead, beyond the sensor's 4~m range, so the floor never echoes and any
-        reading under 4~m is a real object. The sensor beeps when something is closer than 1.5~m, about 1.1~s before
-        contact at 1.4~m/s. It detects any surface that reflects sound, including glass doors, poles and signs that the
+        the floor $1.60/\tan 22^\circ = 3.96$~m ahead. The sensor measures the slant distance along the beam, which is
+        $1.60/\sin 22^\circ = 4.27$~m there, beyond the 4~m cut-off at which readings count as open space, so with the head
+        level the floor gives no reading. More importantly, the floor can never be closer than 1.60~m (straight down),
+        which is more than the 1.5~m beep threshold, so even when the user looks down the floor alone cannot cause a
+        beep. The sensor beeps when something is closer than 1.5~m, about 1.1~s before contact at 1.4~m/s. It detects any surface that reflects sound, including glass doors, poles and signs that the
         camera's detector was not trained on.
   \item \textbf{Two VL53L0X, level, 11$^\circ$ outward.} Each has a 25$^\circ$ field of view and about 1.2~m range in its default
         mode \citep{st_vl53l0x}. Turned 11$^\circ$ out, their cones meet just in front of the nose and guard head height on both
@@ -167,7 +169,7 @@ Table~\ref{tab:compute} compares the boards considered for the neck unit.
 \begin{tabularx}{\textwidth}{|P{2.8cm}|P{2.8cm}|P{1.6cm}|P{1.4cm}|L|}
 \hline
 \textbf{Board} & \textbf{Processor} & \textbf{Typical power} & \textbf{Price (USD)} & \textbf{Verdict} \\ \hline
-Raspberry Pi 4 (4~GB) \citep{rpi4} & 4$\times$ Cortex-A72, 1.5~GHz & 3--6~W & 55 & \textbf{Chosen}: already owned, CSI camera, I2C/I2S/UART, large software support; measured 5.3~FPS for the indoor model. \\ \hline
+Raspberry Pi 4 (4~GB) \citep{rpi4} & 4$\times$ Cortex-A72, 1.5~GHz & 3--6~W & 55 & \textbf{Chosen}: already owned, CSI camera, I2C/I2S/UART, large software support; measured 5.3~FPS for the indoor model (outdoor about 3.8~FPS, Section~\ref{sec:perf}). \\ \hline
 Raspberry Pi 5 (4~GB) & 4$\times$ Cortex-A76, 2.4~GHz & 4--8~W & 60 & Faster (about 2--3$\times$), but needs a 5~A supply and more cooling; kept as the first upgrade. \\ \hline
 Jetson Orin Nano & 6$\times$ A78AE + GPU & 7--25~W & 249 & Rejected: power draw needs a much larger battery; cost. \\ \hline
 Pi 4 + Coral USB TPU & Edge TPU, 4 TOPS & +2~W & +60 & Rejected: needs full INT8 models, which lost accuracy on our indoor model (Table~\ref{tab:quant}). \\ \hline
@@ -209,8 +211,8 @@ future work.
 \section{Design Models}
 
 Sight Wise follows a procedural, event-driven design: voice commands start on-request pipelines, and sensor and camera
-events start alert pipelines. The FYP-1 activity diagrams, data flow diagrams and system-level diagrams still describe
-the on-request features; new diagrams describe the proactive features.
+events start alert pipelines. All diagrams in this section describe the final (FYP-2) system; the FYP-1 diagrams,
+which showed INT8 models, GraphHopper, pyttsx3, the NEO-6M receiver and the Flask dashboard, were redrawn.
 
 \FloatBarrier
 \subsection{Activity Diagrams}
@@ -219,55 +221,61 @@ Figure~\ref{fig:act-proactive} shows the new proactive hazard loop, which runs f
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.62\textwidth]{activity_proactive.png}
+  \includegraphics[width=0.8\textwidth]{activity_proactive.png}
   \caption{Activity diagram: proactive hazard detection (new in FYP-2)}
   \label{fig:act-proactive}
 \end{figure}
 
-The on-request activity diagrams from FYP-1 are kept, with two changes: OCR and currency now capture a full-resolution
-still instead of a stream frame, and the scene answer reads the tracker's current objects instead of running a separate
-detection.
+Figures~\ref{fig:act-req1} and~\ref{fig:act-req2} show the on-request modules. Two things changed from FYP-1: reading
+and currency now capture a full-resolution still instead of a stream frame, and ``what is in front of me'' answers
+from the tracker's current objects instead of running a separate detection.
 
 \begin{figure}[!htbp]
   \centering
-  \begin{minipage}{0.24\textwidth}\centering\includegraphics[width=\textwidth]{act_detection.png}\\ \small (a) Object detection\end{minipage}\hfill
-  \begin{minipage}{0.24\textwidth}\centering\includegraphics[width=\textwidth]{act_ocr.png}\\ \small (b) OCR\end{minipage}\hfill
-  \begin{minipage}{0.24\textwidth}\centering\includegraphics[width=\textwidth]{act_currency.png}\\ \small (c) Currency\end{minipage}\hfill
-  \begin{minipage}{0.24\textwidth}\centering\includegraphics[width=\textwidth]{act_navigation.png}\\ \small (d) Navigation\end{minipage}
-  \caption{Activity diagrams of the on-request modules (from FYP-1)}
-  \label{fig:act-fyp1}
+  \begin{minipage}[t]{0.495\textwidth}\centering\includegraphics[width=\textwidth]{act_scan_v3.png}\end{minipage}\hfill
+  \begin{minipage}[t]{0.495\textwidth}\centering\includegraphics[width=\textwidth]{act_ocr_v3.png}\end{minipage}
+  \caption{Activity diagrams of the on-request modules: (a) scene answer, (b) text reading}
+  \label{fig:act-req1}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{minipage}[t]{0.495\textwidth}\centering\includegraphics[width=\textwidth]{act_currency_v3.png}\end{minipage}\hfill
+  \begin{minipage}[t]{0.495\textwidth}\centering\includegraphics[width=\textwidth]{act_nav_v3.png}\end{minipage}
+  \caption{Activity diagrams of the on-request modules: (c) currency, (d) navigation}
+  \label{fig:act-req2}
 \end{figure}
 
 \FloatBarrier
 \subsection{Data Flow Diagrams}
 
-The context diagram (Figure~\ref{fig:dfd0}) shows Sight Wise with its external entities. Figures~\ref{fig:dfd1} and
-\ref{fig:dfd2} decompose the system processes and the navigation process. In FYP-2 the range sensors and camera also feed
-the alert process directly, without a voice command (Figure~\ref{fig:arch}). The family browser is optional and disabled
-in the demonstration build.
+The context diagram (Figure~\ref{fig:dfd0}) shows Sight Wise with its external entities; no data leaves the device.
+Figure~\ref{fig:dfd1} decomposes the system into seven processes. The camera and the range sensors feed the perception
+process (P2) and the range guard (P3) directly, without a voice command, and every sound reaches the user through the
+alert arbiter (P7) with a priority: P0 beeps from P3, P1 hazard phrases from P2 and P2 answers from the other
+processes. Figure~\ref{fig:dfd2} decomposes the navigation process.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.55\textwidth]{dfd0.png}
+  \includegraphics[width=0.8\textwidth]{dfd0_v3.png}
   \caption{Data flow diagram, level 0 (context)}
   \label{fig:dfd0}
 \end{figure}
 
-\begin{figure}[!htbp]
+\begin{sidewaysfigure}
   \centering
-  \includegraphics[width=\textwidth]{dfd1.png}
-  \caption{Data flow diagram, level 1 (system processes)}
+  \includegraphics[width=\textheight,height=0.92\textwidth,keepaspectratio]{dfd1_v3.png}
+  \caption{Data flow diagram, level 1 (system processes). Pink flows go to the alert arbiter with their priority.}
   \label{fig:dfd1}
-\end{figure}
+\end{sidewaysfigure}
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.6\textwidth]{dfd2.png}
-  \caption{Data flow diagram, level 2 (navigation process)}
+  \includegraphics[width=0.85\textwidth]{dfd2_v3.png}
+  \caption{Data flow diagram, level 2 (P6 navigation)}
   \label{fig:dfd2}
 \end{figure}
 
-\FloatBarrier
 \subsection{Sequence Diagrams}
 
 Figure~\ref{fig:seq-proactive} shows the two proactive paths. The camera path crosses both processes; the range path stays
@@ -280,68 +288,77 @@ inside \texttt{sw-reflex}, which is why it can meet the 100~ms target.
   \label{fig:seq-proactive}
 \end{figure}
 
+Figure~\ref{fig:seq-system} shows the on-request commands. Every answer is sent to the arbiter as a P2 message, so a
+beep or a hazard phrase can interrupt it.
+
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.8\textwidth]{sequence_system.png}
-  \caption{System-level sequence diagram of the on-request commands (from FYP-1)}
+  \includegraphics[width=\textwidth]{sequence_requests_v3.png}
+  \caption{Sequence diagram of the on-request commands}
   \label{fig:seq-system}
 \end{figure}
 
 \FloatBarrier
 \subsection{State Transition Diagrams}
 
+Figure~\ref{fig:state-system} shows the system as four regions that run at the same time: the range guard, perception,
+the conversation and navigation. Saying ``goodbye'' only moves the conversation region to \emph{conversation ended};
+the other regions keep running. Figure~\ref{fig:state-front} details the front guard inside region A.
+
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{state_front_guard.png}
-  \caption{State transition diagram of the ultrasonic front guard (new in FYP-2)}
-  \label{fig:state-front}
+  \includegraphics[width=\textwidth]{state_system_v3.png}
+  \caption{System-level state transition diagram}
+  \label{fig:state-system}
 \end{figure}
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.6\textwidth]{state_system.png}
-  \caption{System-level state transition diagram (from FYP-1)}
-  \label{fig:state-system}
+  \includegraphics[width=0.9\textwidth]{state_front_guard.png}
+  \caption{State transition diagram of the ultrasonic front guard}
+  \label{fig:state-front}
 \end{figure}
 
 \section{Data Design}
 
-Sight Wise has no database of user data. Models, maps and voice clips are files on the SD card, loaded once at start-up;
-everything else lives in memory for a fraction of a second.
+No user database: models, maps and clips are loaded from files once; all else stays in memory.
 
-\begin{table}[!htbp]
-\centering
-\caption{Data entities}
-\label{tab:data}
-\small
-\begin{tabularx}{\textwidth}{|P{3.3cm}|P{2.4cm}|P{3cm}|L|}
+{\footnotesize\renewcommand{\arraystretch}{1.05}
+\begin{xltabular}{\textwidth}{|P{3.0cm}|P{2.3cm}|L|P{3.3cm}|}
+\caption{Data entities}\label{tab:data}\\
 \hline
 \textbf{Entity} & \textbf{Storage} & \textbf{Format} & \textbf{Used by} \\ \hline
-Indoor and outdoor detectors & SD card, loaded once & NCNN (\texttt{.param}/\texttt{.bin}), FP16/FP32 & Perception thread \\ \hline
+\endfirsthead
+\hline
+\textbf{Entity} & \textbf{Storage} & \textbf{Format} & \textbf{Used by} \\ \hline
+\endhead
+Detectors & SD card & NCNN, FP16 indoor / FP32 outdoor & Perception thread \\ \hline
 Currency classifier & SD card & Ultralytics \texttt{.pt} & Task worker \\ \hline
 Vosk language model & SD card & Kaldi model directory & Voice thread \\ \hline
-Road graph of Islamabad & SD card & GraphML + cached pickle; place names in SQLite & Navigation thread \\ \hline
-Voice clips & SD card, cached in RAM by \texttt{sw-reflex} & 22.05~kHz mono WAV, one per phrase ID & Arbiter \\ \hline
-Phrase catalogue & Python module & ID $\rightarrow$ text & Alert sink, clip generator \\ \hline
+Road graph, place names & SD card & GraphML + cached pickle; SQLite & Navigation thread \\ \hline
+Voice clips & SD card; RAM cache & 22.05~kHz mono WAV, one per phrase ID & Arbiter \\ \hline
+Phrase catalogue & Python module & ID $\rightarrow$ text & Alert sink, clip tool \\ \hline
 Reflex settings & SD card & INI file & \texttt{sw-reflex} \\ \hline
-Latest frame & RAM, single slot & NumPy array 720$\times$1280$\times$3 & Camera and perception threads \\ \hline
-Track & RAM & ID, class, Kalman state, hits, misses & Tracker, hazard scorer, scene answer \\ \hline
-Hazard event & RAM & track ID, class, side, distance, closing speed, score, time & Alert sink \\ \hline
-Range mailbox & RAM (C++) & latest mm + timestamp per sensor & Side guard, front guard \\ \hline
-Alert message & ZeroMQ message & JSON: type, priority, clip or wav, ttl, time & Python $\rightarrow$ arbiter \\ \hline
-Range/beep event & ZeroMQ message & JSON: sensor, mm, time & \texttt{sw-reflex} $\rightarrow$ Python \\ \hline
-\end{tabularx}
-\end{table}
+Latest frame & RAM (1 slot) & NumPy array 720$\times$1280$\times$3 & Camera, perception threads \\ \hline
+Track & RAM & ID, class, Kalman state, hits, misses & Tracker, scorer, scene answer \\ \hline
+Hazard event & RAM & track ID, class, side, distance, speed, score & Alert sink \\ \hline
+Range mailbox & RAM (C++) & latest mm + time, per sensor & Side guard, front guard \\ \hline
+Alert message & ZeroMQ & JSON: type, priority, clip or wav, ttl, time & Python $\rightarrow$ arbiter \\ \hline
+Range/beep event & ZeroMQ & JSON: sensor, mm, time & \texttt{sw-reflex} $\rightarrow$ Python \\ \hline
+\end{xltabular}
+}
 
 \section{Domain Model}
 
-Figure~\ref{fig:domain} shows the domain model from FYP-1. FYP-2 adds four entities: a \emph{Track} (an object followed
-across frames) has a class and a position; the \emph{Hazard Scorer} turns tracks into \emph{Hazard Events}; and every
-spoken or beeped output is an \emph{Alert} with a priority and a time-to-live, owned by the \emph{Arbiter}.
+Figure~\ref{fig:domain} shows the domain model of the final system. Compared with FYP-1 it adds a \emph{Track} (an
+object followed across frames), the \emph{ClassInfo} that gives each class its role and harm weight, the
+\emph{HazardEvent} raised from a track, the \emph{RangeReading} from each range sensor, and the \emph{Alert} with a
+priority and a time-to-live that every beep or phrase becomes before the \emph{Arbiter} plays it. The FYP-1 entities for
+location sharing (location share, guardian, dashboard session) are left out because that module is disabled.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.85\textwidth]{domain_model.png}
-  \caption{Domain model (from FYP-1; FYP-2 additions described in the text)}
+  \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{domain_v3.png}
+  \caption{Domain model of the final system}
   \label{fig:domain}
 \end{figure}
