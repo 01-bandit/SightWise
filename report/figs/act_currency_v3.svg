@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="795" viewBox="0 0 840 795">
+<defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#333"/></marker><marker id="ap" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#b0306a"/></marker><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#1f5fa8" stroke-width="5"/></pattern></defs>
+<rect width="840" height="795" fill="#fff"/>
+<text x="420.0" y="40" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="middle" fill="#111">(c) "Identify currency"</text>
+<circle cx="300" cy="90" r="16" fill="#333"/>
+<polyline points="300,106 300,110" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="90" y="110" width="420" height="90" rx="14" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="300.0" y="148.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">Load classifier</text>
+<text x="300.0" y="178.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">(once, YOLOv8n-cls)</text>
+<polyline points="300,200 300,235" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="90" y="235" width="420" height="90" rx="14" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="300.0" y="273.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">Autofocus; capture</text>
+<text x="300.0" y="303.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">12 MP still</text>
+<polyline points="300,325 300,360" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="90" y="360" width="420" height="90" rx="14" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="300.0" y="398.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">Classify at 224 px:</text>
+<text x="300.0" y="428.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">14 classes (7 notes x 2 sides)</text>
+<polyline points="300,450 300,485" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<polygon points="300,485.0 480.0,545 300,605.0 120.0,545" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="300" y="538.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">Top-1 confidence</text>
+<text x="300" y="567.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">&gt;= 0.85?</text>
+<rect x="550" y="500" width="270" height="90" rx="14" fill="#f3ecfb" stroke="#6a3d9a" stroke-width="2.5"/>
+<text x="685.0" y="538.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">"Not confident.</text>
+<text x="685.0" y="566.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">It may be Rs. N"</text>
+<polyline points="480,545 550,545" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="500" y="533" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">no</text>
+<text x="312" y="630" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">yes</text>
+<polyline points="300,605 300,650" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="90" y="650" width="420" height="90" rx="14" fill="#f3ecfb" stroke="#6a3d9a" stroke-width="2.5"/>
+<text x="300.0" y="688.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">"You are holding a</text>
+<text x="300.0" y="718.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">N rupee note, front side"</text>
+<circle cx="300" cy="785" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<circle cx="300" cy="785" r="10" fill="#333"/>
+<polyline points="300,740 300,767" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+</svg>

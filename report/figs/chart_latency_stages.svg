@@ -1,49 +1,49 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760">
 <defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#333"/></marker><marker id="ap" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#b0306a"/></marker><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#1f5fa8" stroke-width="5"/></pattern></defs>
 <rect width="1600" height="760" fill="#fff"/>
-<text x="800.0" y="46" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="30" font-weight="bold" text-anchor="middle" fill="#111">Per-frame latency on the Raspberry Pi 4, indoor model (p50, ms)</text>
-<line x1="140" y1="590.0" x2="1540" y2="590.0" stroke="#e3e3e3" stroke-width="1.5"/>
-<text x="128" y="597.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">0</text>
-<line x1="140" y1="523.8524081857645" x2="1540" y2="523.8524081857645" stroke="#e3e3e3" stroke-width="1.5"/>
-<text x="128" y="530.8524081857645" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">50</text>
-<line x1="140" y1="457.704816371529" x2="1540" y2="457.704816371529" stroke="#e3e3e3" stroke-width="1.5"/>
-<text x="128" y="464.704816371529" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">100</text>
-<line x1="140" y1="391.55722455729347" x2="1540" y2="391.55722455729347" stroke="#e3e3e3" stroke-width="1.5"/>
-<text x="128" y="398.55722455729347" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">150</text>
-<line x1="140" y1="325.4096327430579" x2="1540" y2="325.4096327430579" stroke="#e3e3e3" stroke-width="1.5"/>
-<text x="128" y="332.4096327430579" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">200</text>
-<line x1="140" y1="259.26204092882244" x2="1540" y2="259.26204092882244" stroke="#e3e3e3" stroke-width="1.5"/>
-<text x="128" y="266.26204092882244" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">250</text>
-<line x1="140" y1="193.11444911458693" x2="1540" y2="193.11444911458693" stroke="#e3e3e3" stroke-width="1.5"/>
-<text x="128" y="200.11444911458693" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">300</text>
-<line x1="140" y1="126.96685730035136" x2="1540" y2="126.96685730035136" stroke="#e3e3e3" stroke-width="1.5"/>
-<text x="128" y="133.96685730035136" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="end" fill="#555">350</text>
-<line x1="140" y1="110" x2="140" y2="590" stroke="#333" stroke-width="2"/>
-<line x1="140" y1="590" x2="1540" y2="590" stroke="#333" stroke-width="2"/>
-<text x="40" y="350.0" transform="rotate(-90 40 350.0)" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#333">milliseconds</text>
-<rect x="183.8" y="431.4" width="125.2" height="158.6" fill="#c77700" stroke="#c77700" stroke-width="2"/>
-<text x="246.375" y="423.37807482946323" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">119.9</text>
-<rect x="315.0" y="582.9" width="125.2" height="7.1" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
-<text x="377.625" y="574.8560600840626" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">5.4</text>
-<text x="315.0" y="622" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#222">camera capture</text>
-<rect x="533.8" y="524.0" width="125.2" height="66.0" fill="#c77700" stroke="#c77700" stroke-width="2"/>
-<text x="596.375" y="515.984703369393" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">49.9</text>
-<rect x="665.0" y="590.0" width="125.2" height="0.0" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
-<text x="727.625" y="582.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">0</text>
-<text x="665.0" y="622" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#222">RGB→BGR copy</text>
-<rect x="883.8" y="330.4" width="125.2" height="259.6" fill="#c77700" stroke="#c77700" stroke-width="2"/>
-<text x="946.375" y="322.43684972093985" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">196.2</text>
-<rect x="1015.0" y="350.0" width="125.2" height="240.0" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
-<text x="1077.625" y="342.01653689795353" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">181.4</text>
-<text x="1015.0" y="622" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#222">detection</text>
-<rect x="1233.8" y="172.6" width="125.2" height="417.4" fill="#c77700" stroke="#c77700" stroke-width="2"/>
-<text x="1296.375" y="164.60869565217394" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">315.5</text>
-<rect x="1365.0" y="342.9" width="125.2" height="247.1" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
-<text x="1427.625" y="334.87259698201615" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#222">186.8</text>
-<text x="1365.0" y="622" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="middle" fill="#222">whole frame</text>
-<rect x="140" y="690" width="28" height="22" fill="#c77700" stroke="none" stroke-width="0"/>
-<text x="178" y="708" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#111">v2 baseline (12 MP capture)</text>
-<rect x="497" y="690" width="28" height="22" fill="#1f5fa8" stroke="none" stroke-width="0"/>
-<text x="535" y="708" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#111">v3 (720p stream, no copy)</text>
-<text x="800.0" y="744" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="middle" fill="#555" font-style="italic">Sources: docs/baseline.md (frame = capture + detect), docs/probes_camera.md (stream B). The copy was measured in the probe's 12 MP mode.</text>
+<text x="800.0" y="46" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="32" font-weight="bold" text-anchor="middle" fill="#111">Per-frame latency on the Raspberry Pi 4, indoor model (p50, ms)</text>
+<line x1="140" y1="580.0" x2="1540" y2="580.0" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="588.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="end" fill="#555">0</text>
+<line x1="140" y1="515.5572923093798" x2="1540" y2="515.5572923093798" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="523.5572923093798" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="end" fill="#555">50</text>
+<line x1="140" y1="451.1145846187597" x2="1540" y2="451.1145846187597" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="459.1145846187597" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="end" fill="#555">100</text>
+<line x1="140" y1="386.67187692813957" x2="1540" y2="386.67187692813957" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="394.67187692813957" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="end" fill="#555">150</text>
+<line x1="140" y1="322.2291692375194" x2="1540" y2="322.2291692375194" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="330.2291692375194" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="end" fill="#555">200</text>
+<line x1="140" y1="257.7864615468992" x2="1540" y2="257.7864615468992" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="265.7864615468992" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="end" fill="#555">250</text>
+<line x1="140" y1="193.34375385627908" x2="1540" y2="193.34375385627908" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="201.34375385627908" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="end" fill="#555">300</text>
+<line x1="140" y1="128.90104616565895" x2="1540" y2="128.90104616565895" stroke="#e3e3e3" stroke-width="1.5"/>
+<text x="128" y="136.90104616565895" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="end" fill="#555">350</text>
+<line x1="140" y1="110" x2="140" y2="580" stroke="#333" stroke-width="2"/>
+<line x1="140" y1="580" x2="1540" y2="580" stroke="#333" stroke-width="2"/>
+<text x="40" y="345.0" transform="rotate(-90 40 345.0)" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" text-anchor="middle" fill="#333">milliseconds</text>
+<rect x="183.8" y="486.6" width="125.2" height="93.4" fill="#c77700" stroke="#c77700" stroke-width="2"/>
+<text x="246.375" y="478.55807384860077" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#222">72.5</text>
+<rect x="315.0" y="573.0" width="125.2" height="7.0" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="377.625" y="565.040187569413" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#222">5.4</text>
+<text x="315.0" y="618" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#222">capture_array</text>
+<rect x="533.8" y="515.7" width="125.2" height="64.3" fill="#c77700" stroke="#c77700" stroke-width="2"/>
+<text x="596.375" y="507.68617772476114" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#222">49.9</text>
+<rect x="665.0" y="580.0" width="125.2" height="0.0" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="727.625" y="572.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#222">0</text>
+<text x="665.0" y="618" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#222">RGB→BGR copy</text>
+<rect x="883.8" y="329.1" width="125.2" height="250.9" fill="#c77700" stroke="#c77700" stroke-width="2"/>
+<text x="946.375" y="321.06009625272515" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#222">194.7</text>
+<rect x="1015.0" y="346.2" width="125.2" height="233.8" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="1077.625" y="338.20185649843006" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#222">181.4</text>
+<text x="1015.0" y="618" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#222">detection</text>
+<rect x="1233.8" y="171.3" width="125.2" height="408.7" fill="#c77700" stroke="#c77700" stroke-width="2"/>
+<text x="1296.375" y="163.304347826087" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#222">317.1</text>
+<rect x="1365.0" y="339.2" width="125.2" height="240.8" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="1427.625" y="331.24204406784315" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#222">186.8</text>
+<text x="1365.0" y="618" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#222">whole frame</text>
+<rect x="140" y="678" width="30" height="24" fill="#c77700" stroke="none" stroke-width="0"/>
+<text x="180" y="698" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="start" fill="#111">v2: 12 MP frames (mode A)</text>
+<rect x="540.0" y="678" width="30" height="24" fill="#1f5fa8" stroke="none" stroke-width="0"/>
+<text x="580.0" y="698" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="start" fill="#111">v3: 720p stream (mode B)</text>
+<text x="800.0" y="744" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#555" font-style="italic">One probe, same model (NCNN FP16, 416 px) in both modes: docs/probes_camera.md. Whole frame = sum of the three stages.</text>
 </svg>

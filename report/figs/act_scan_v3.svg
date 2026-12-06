@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="1085" viewBox="0 0 840 1085">
+<defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#333"/></marker><marker id="ap" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#b0306a"/></marker><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#1f5fa8" stroke-width="5"/></pattern></defs>
+<rect width="840" height="1085" fill="#fff"/>
+<text x="420.0" y="40" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="middle" fill="#111">(a) "What is in front of me?"</text>
+<circle cx="300" cy="90" r="16" fill="#333"/>
+<polyline points="300,106 300,110" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="90" y="110" width="420" height="90" rx="14" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="300.0" y="148.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">Router matches the scan</text>
+<text x="300.0" y="178.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">command (whole words)</text>
+<polyline points="300,200 300,235" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<polygon points="300,235.0 480.0,295 300,355.0 120.0,295" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="300" y="288.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">Camera frame</text>
+<text x="300" y="317.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">newer than 3 s?</text>
+<rect x="550" y="250" width="270" height="90" rx="14" fill="#f3ecfb" stroke="#6a3d9a" stroke-width="2.5"/>
+<text x="685.0" y="288.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">"The camera is not</text>
+<text x="685.0" y="316.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">giving pictures"</text>
+<polyline points="480,295 550,295" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="500" y="283" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">no</text>
+<text x="312" y="380" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">yes</text>
+<polyline points="300,355 300,400" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="90" y="400" width="420" height="90" rx="14" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="300.0" y="438.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">Read confirmed tracks</text>
+<text x="300.0" y="468.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">from the world model</text>
+<polyline points="300,490 300,525" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<polygon points="300,525.0 480.0,585 300,645.0 120.0,585" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="300" y="593.05" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">Any objects?</text>
+<rect x="550" y="540" width="270" height="90" rx="14" fill="#f3ecfb" stroke="#6a3d9a" stroke-width="2.5"/>
+<text x="685.0" y="578.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">"Nothing detected</text>
+<text x="685.0" y="606.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">in front"</text>
+<polyline points="480,585 550,585" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="500" y="573" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">no</text>
+<text x="312" y="670" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">yes</text>
+<polyline points="300,645 300,690" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="90" y="690" width="420" height="90" rx="14" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="300.0" y="728.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">Sort nearest first;</text>
+<text x="300.0" y="758.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">keep up to 4</text>
+<polyline points="300,780 300,815" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="90" y="815" width="420" height="90" rx="14" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="300.0" y="853.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">Phrase per object:</text>
+<text x="300.0" y="883.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">class, side, distance</text>
+<polyline points="300,905 300,940" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="90" y="940" width="420" height="90" rx="14" fill="#f3ecfb" stroke="#6a3d9a" stroke-width="2.5"/>
+<text x="300.0" y="978.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">Speak answer</text>
+<text x="300.0" y="1008.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">(P2, Piper voice)</text>
+<circle cx="300" cy="1075" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<circle cx="300" cy="1075" r="10" fill="#333"/>
+<polyline points="300,1030 300,1057" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+</svg>

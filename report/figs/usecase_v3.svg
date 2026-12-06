@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1300" viewBox="0 0 1500 1300">
+<defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#333"/></marker><marker id="ap" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#b0306a"/></marker><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#1f5fa8" stroke-width="5"/></pattern></defs>
+<rect width="1500" height="1300" fill="#fff"/>
+<rect x="350" y="30" width="840" height="1250" rx="12" fill="#fafcff" stroke="#333" stroke-width="3"/>
+<text x="770" y="70" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="middle" fill="#111">Sight Wise (FYP-2 demonstration build)</text>
+<ellipse cx="610" cy="150" rx="220" ry="38" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="610" y="159.1" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#111">Receive range beep</text>
+<ellipse cx="610" cy="250" rx="220" ry="38" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="610" y="259.1" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#111">Receive hazard announcement</text>
+<ellipse cx="610" cy="370" rx="220" ry="38" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="610" y="379.1" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#111">Switch indoor / outdoor mode</text>
+<ellipse cx="610" cy="460" rx="220" ry="38" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="610" y="469.1" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#111">Ask what is in front</text>
+<ellipse cx="610" cy="550" rx="220" ry="38" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="610" y="559.1" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#111">Read printed text</text>
+<ellipse cx="610" cy="640" rx="220" ry="38" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="610" y="649.1" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#111">Identify currency note</text>
+<ellipse cx="610" cy="730" rx="220" ry="38" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="610" y="739.1" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#111">End conversation (goodbye)</text>
+<ellipse cx="610" cy="820" rx="220" ry="38" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="610" y="829.1" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#111">Stop navigation</text>
+<ellipse cx="610" cy="910" rx="220" ry="38" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="610" y="919.1" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#111">Ask where am I</text>
+<ellipse cx="610" cy="1000" rx="220" ry="38" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="610" y="1009.1" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#111">Navigate to a destination</text>
+<circle cx="150" cy="520" r="20" fill="#fff" stroke="#333" stroke-width="3"/>
+<line x1="150" y1="540" x2="150" y2="605" stroke="#333" stroke-width="3"/>
+<line x1="115" y1="565" x2="185" y2="565" stroke="#333" stroke-width="3"/>
+<line x1="150" y1="605" x2="120" y2="650" stroke="#333" stroke-width="3"/>
+<line x1="150" y1="605" x2="180" y2="650" stroke="#333" stroke-width="3"/>
+<text x="150" y="685" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#111">Visually</text>
+<text x="150" y="715" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#111">impaired user</text>
+<polyline points="190,570 390,150" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="190,570 390,250" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="190,570 390,370" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="190,570 390,460" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="190,570 390,550" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="190,570 390,640" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="190,570 390,730" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="190,570 390,820" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="190,570 390,910" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="190,570 390,1000" fill="none" stroke="#333" stroke-width="2"/>
+<circle cx="1350" cy="110" r="20" fill="#fff" stroke="#333" stroke-width="3"/>
+<line x1="1350" y1="130" x2="1350" y2="195" stroke="#333" stroke-width="3"/>
+<line x1="1315" y1="155" x2="1385" y2="155" stroke="#333" stroke-width="3"/>
+<line x1="1350" y1="195" x2="1320" y2="240" stroke="#333" stroke-width="3"/>
+<line x1="1350" y1="195" x2="1380" y2="240" stroke="#333" stroke-width="3"/>
+<text x="1350" y="275" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#111">Obstacle or</text>
+<text x="1350" y="305" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#111">hazard</text>
+<polyline points="1310,160 830,150" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="1310,165 823,262" fill="none" stroke="#333" stroke-width="2"/>
+<ellipse cx="1030" cy="560" rx="150" ry="38" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="1030" y="569.1" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#111">Issue voice command</text>
+<polyline points="830,370 884,551.45" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="9,6" marker-end="url(#a)"/>
+<polyline points="830,460 884,555.5" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="9,6" marker-end="url(#a)"/>
+<polyline points="830,550 884,559.55" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="9,6" marker-end="url(#a)"/>
+<polyline points="830,640 884,563.6" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="9,6" marker-end="url(#a)"/>
+<polyline points="830,730 884,567.65" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="9,6" marker-end="url(#a)"/>
+<polyline points="830,820 884,571.7" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="9,6" marker-end="url(#a)"/>
+<polyline points="830,910 884,575.75" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="9,6" marker-end="url(#a)"/>
+<polyline points="830,1000 884,579.8" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="9,6" marker-end="url(#a)"/>
+<text x="1030" y="505" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#444" font-style="italic">«include»</text>
+<ellipse cx="1030" cy="980" rx="150" ry="38" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="1030" y="989.1" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#111">Get GPS location</text>
+<polyline points="830,1000 880,986" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="9,6" marker-end="url(#a)"/>
+<polyline points="826,920 885,968" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="9,6" marker-end="url(#a)"/>
+<text x="1030" y="1045" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#444" font-style="italic">«include»</text>
+<ellipse cx="1030" cy="1160" rx="150" ry="38" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="1030" y="1169.1" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="middle" fill="#111">Re-route on deviation</text>
+<polyline points="900,1140 720,1037" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="9,6" marker-end="url(#a)"/>
+<text x="760" y="1100" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="end" fill="#444" font-style="italic">«extend»</text>
+<text x="760" y="1126" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="end" fill="#444" font-style="italic">(off route &gt; 40 m)</text>
+<circle cx="1350" cy="880" r="20" fill="#fff" stroke="#333" stroke-width="3"/>
+<line x1="1350" y1="900" x2="1350" y2="965" stroke="#333" stroke-width="3"/>
+<line x1="1315" y1="925" x2="1385" y2="925" stroke="#333" stroke-width="3"/>
+<line x1="1350" y1="965" x2="1320" y2="1010" stroke="#333" stroke-width="3"/>
+<line x1="1350" y1="965" x2="1380" y2="1010" stroke="#333" stroke-width="3"/>
+<text x="1350" y="1045" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#111">GPS</text>
+<text x="1350" y="1075" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#111">satellites</text>
+<polyline points="1180,980 1310,935" fill="none" stroke="#333" stroke-width="2"/>
+<text x="770" y="1250" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#555" font-style="italic">Location sharing (FYP-1, optional) is disabled in this build and not shown.</text>
+</svg>

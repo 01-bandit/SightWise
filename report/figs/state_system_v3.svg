@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1560" viewBox="0 0 1600 1560">
+<defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#333"/></marker><marker id="ap" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#b0306a"/></marker><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#1f5fa8" stroke-width="5"/></pattern></defs>
+<rect width="1600" height="1560" fill="#fff"/>
+<circle cx="800" cy="40" r="16" fill="#333"/>
+<rect x="620" y="80" width="360" height="90" rx="40" fill="#f3f3f3" stroke="#666666" stroke-width="2.5"/>
+<text x="800.0" y="118.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111">Booting</text>
+<text x="800.0" y="147.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">load models, open audio</text>
+<polyline points="800,56 800,80" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="20" y="230" width="1560" height="1230" rx="24" fill="none" stroke="#333" stroke-width="3"/>
+<text x="40" y="265" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="start" fill="#111">Running (four regions run at the same time)</text>
+<polyline points="800,170 800,230" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="812" y="210" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">ready</text>
+<rect x="40" y="290" width="500" height="520" rx="20" fill="none" stroke="#1f5fa8" stroke-width="3" stroke-dasharray="12,7"/>
+<text x="58" y="324" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="start" fill="#1f5fa8">A. Range guard (sw-reflex)</text>
+<rect x="110" y="380" width="360" height="100" rx="40" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="290.0" y="423.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111">Monitoring</text>
+<text x="290.0" y="452.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">ToF 30 Hz, sonar 15 Hz</text>
+<rect x="110" y="620" width="360" height="100" rx="40" fill="#fff0f0" stroke="#b00020" stroke-width="2.5"/>
+<text x="290.0" y="663.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111">Beeping (P0)</text>
+<text x="290.0" y="692.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">side ear or both ears</text>
+<polyline points="220,480 220,620" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="100" y="545" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">2 close</text>
+<text x="100" y="570" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">medians</text>
+<polyline points="340,620 340,480" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="352" y="530" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">beep done;</text>
+<text x="352" y="555" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">cooldown</text>
+<text x="352" y="580" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">5 s / 3 s</text>
+<text x="290" y="780" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#1f5fa8" font-style="italic">never paused, never muted</text>
+<rect x="580" y="290" width="980" height="520" rx="20" fill="none" stroke="#2e7d32" stroke-width="3" stroke-dasharray="12,7"/>
+<text x="598" y="324" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="start" fill="#2e7d32">B. Perception (Python)</text>
+<rect x="640" y="380" width="380" height="100" rx="40" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="830.0" y="423.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111">Indoor mode</text>
+<text x="830.0" y="452.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">27-class model, 416 px</text>
+<rect x="1120" y="380" width="400" height="100" rx="40" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="1320.0" y="423.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111">Outdoor mode</text>
+<text x="1320.0" y="452.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">18-class model, 512 px</text>
+<polyline points="1020,410 1120,410" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1070" y="398" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#333" font-style="italic">"outside"</text>
+<polyline points="1120,455 1020,455" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1070" y="490" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#333" font-style="italic">"inside"</text>
+<rect x="860" y="620" width="440" height="100" rx="40" fill="#fff0f0" stroke="#b00020" stroke-width="2.5"/>
+<text x="1080.0" y="663.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111">Announcing hazard</text>
+<text x="1080.0" y="692.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">P1 phrase to the arbiter</text>
+<polyline points="830,480 930,620" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="640" y="560" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">S &gt;= 0.6, armed,</text>
+<text x="640" y="585" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">not said in 8 s</text>
+<polyline points="1230,620 1320,480" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1290" y="560" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">sent</text>
+<rect x="40" y="850" width="1520" height="360" rx="20" fill="none" stroke="#2e7d32" stroke-width="3" stroke-dasharray="12,7"/>
+<text x="58" y="884" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="start" fill="#2e7d32">C. Conversation (Python)</text>
+<rect x="80" y="940" width="300" height="100" rx="40" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="230.0" y="983.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111">Listening</text>
+<text x="230.0" y="1012.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">Vosk on the mic</text>
+<rect x="470" y="940" width="330" height="100" rx="40" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="635.0" y="983.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111">Routing</text>
+<text x="635.0" y="1012.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">match whole words</text>
+<rect x="900" y="940" width="330" height="100" rx="40" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="1065.0" y="983.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111">Working</text>
+<text x="1065.0" y="1012.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">answer / OCR / currency</text>
+<rect x="1280" y="940" width="250" height="100" rx="40" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="1405.0" y="983.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111">Speaking</text>
+<text x="1405.0" y="1012.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">P2 via arbiter</text>
+<polyline points="380,990 470,990" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="425" y="978" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#333" font-style="italic">text</text>
+<polyline points="800,990 900,990" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="850" y="978" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#333" font-style="italic">task</text>
+<polyline points="1230,990 1280,990" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<polyline points="1405,1040 1405,1080 300,1080 300,1040" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="850" y="1070" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#333" font-style="italic">reply played</text>
+<rect x="560" y="1100" width="360" height="90" rx="40" fill="#f3f3f3" stroke="#666666" stroke-width="2.5"/>
+<text x="740.0" y="1138.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111">Conversation ended</text>
+<text x="740.0" y="1167.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">("goodbye")</text>
+<polyline points="560,1040 640,1100" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="470" y="1075" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">"goodbye"</text>
+<polyline points="560,1160 150,1160 150,1040" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="170" y="1150" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">any command reopens it</text>
+<rect x="40" y="1240" width="1520" height="190" rx="20" fill="none" stroke="#2e7d32" stroke-width="3" stroke-dasharray="12,7"/>
+<text x="58" y="1274" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="start" fill="#2e7d32">D. Navigation (background thread)</text>
+<rect x="120" y="1300" width="300" height="100" rx="40" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="270.0" y="1358.05" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111">Idle</text>
+<rect x="760" y="1300" width="420" height="100" rx="40" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="970.0" y="1343.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#111">Navigating</text>
+<text x="970.0" y="1372.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">turn every 10 s; re-plan &gt; 40 m</text>
+<polyline points="420,1330 760,1330" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="590" y="1318" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#333" font-style="italic">"take me to &lt;place&gt;" (from Routing)</text>
+<polyline points="760,1375 420,1375" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="590" y="1405" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#333" font-style="italic">arrived or "stop navigation"</text>
+<text x="1200" y="1340" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#2e7d32" font-style="italic">other commands are still</text>
+<text x="1200" y="1366" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#2e7d32" font-style="italic">answered meanwhile</text>
+<circle cx="800" cy="1530" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<circle cx="800" cy="1530" r="10" fill="#333"/>
+<polyline points="800,1460 800,1510" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="820" y="1495" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">shutdown button (SIGTERM)</text>
+</svg>

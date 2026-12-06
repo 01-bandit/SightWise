@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1560" viewBox="0 0 1240 1560">
+<defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#333"/></marker><marker id="ap" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#b0306a"/></marker><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#1f5fa8" stroke-width="5"/></pattern></defs>
+<rect width="1240" height="1560" fill="#fff"/>
+<rect x="20" y="30" width="300" height="116" fill="#fff" stroke="#6a3d9a" stroke-width="2.5"/>
+<rect x="20" y="30" width="300" height="44" fill="#f3ecfb" stroke="#6a3d9a" stroke-width="2.5"/>
+<text x="170.0" y="60" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">User</text>
+<text x="34" y="104" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">mode: indoor | outdoor</text>
+<text x="34" y="134" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">height: 1.70 m</text>
+<rect x="440" y="30" width="300" height="146" fill="#fff" stroke="#2e7d32" stroke-width="2.5"/>
+<rect x="440" y="30" width="300" height="44" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="590.0" y="60" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">VoiceCommand</text>
+<text x="454" y="104" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">text</text>
+<text x="454" y="134" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">intent</text>
+<text x="454" y="164" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">time</text>
+<rect x="860" y="30" width="300" height="116" fill="#fff" stroke="#c77700" stroke-width="2.5"/>
+<rect x="860" y="30" width="300" height="44" fill="#fff4e5" stroke="#c77700" stroke-width="2.5"/>
+<text x="1010.0" y="60" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">StillImage</text>
+<text x="874" y="104" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">image 4608 x 2592</text>
+<text x="874" y="134" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">time</text>
+<rect x="20" y="300" width="300" height="146" fill="#fff" stroke="#2e7d32" stroke-width="2.5"/>
+<rect x="20" y="300" width="300" height="44" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="170.0" y="330" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">ClassInfo</text>
+<text x="34" y="374" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">role: hazard|info|ignore</text>
+<text x="34" y="404" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">harm weight w</text>
+<text x="34" y="434" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">typical height</text>
+<rect x="440" y="300" width="300" height="116" fill="#fff" stroke="#c77700" stroke-width="2.5"/>
+<rect x="440" y="300" width="300" height="44" fill="#fff4e5" stroke="#c77700" stroke-width="2.5"/>
+<text x="590.0" y="330" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">CameraFrame</text>
+<text x="454" y="374" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">image 1280 x 720</text>
+<text x="454" y="404" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">time</text>
+<rect x="860" y="270" width="300" height="86" fill="#fff" stroke="#2e7d32" stroke-width="2.5"/>
+<rect x="860" y="270" width="300" height="44" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="1010.0" y="300" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">ReadingResult</text>
+<text x="874" y="344" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">text</text>
+<rect x="860" y="430" width="300" height="116" fill="#fff" stroke="#2e7d32" stroke-width="2.5"/>
+<rect x="860" y="430" width="300" height="44" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="1010.0" y="460" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">CurrencyResult</text>
+<text x="874" y="504" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">denomination, side</text>
+<text x="874" y="534" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">confidence</text>
+<rect x="440" y="530" width="300" height="116" fill="#fff" stroke="#2e7d32" stroke-width="2.5"/>
+<rect x="440" y="530" width="300" height="44" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="590.0" y="560" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">Detection</text>
+<text x="454" y="604" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">class, confidence</text>
+<text x="454" y="634" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">box (x1, y1, x2, y2)</text>
+<rect x="860" y="650" width="300" height="116" fill="#fff" stroke="#1f5fa8" stroke-width="2.5"/>
+<rect x="860" y="650" width="300" height="44" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="1010.0" y="680" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">RangeReading</text>
+<text x="874" y="724" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">sensor: left|right|front</text>
+<text x="874" y="754" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">distance mm, time</text>
+<rect x="20" y="770" width="300" height="146" fill="#fff" stroke="#2e7d32" stroke-width="2.5"/>
+<rect x="20" y="770" width="300" height="44" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="170.0" y="800" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">HazardEvent</text>
+<text x="34" y="844" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">class, side</text>
+<text x="34" y="874" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">distance, score S</text>
+<text x="34" y="904" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">time</text>
+<rect x="440" y="770" width="300" height="176" fill="#fff" stroke="#2e7d32" stroke-width="2.5"/>
+<rect x="440" y="770" width="300" height="44" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="590.0" y="800" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">Track</text>
+<text x="454" y="844" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">id, class</text>
+<text x="454" y="874" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">Kalman state</text>
+<text x="454" y="904" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">hits, misses</text>
+<text x="454" y="934" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">distance, side, v_c</text>
+<rect x="20" y="1070" width="300" height="146" fill="#fff" stroke="#1f5fa8" stroke-width="2.5"/>
+<rect x="20" y="1070" width="300" height="44" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="170.0" y="1100" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">Alert</text>
+<text x="34" y="1144" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">priority P0 | P1 | P2</text>
+<text x="34" y="1174" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">clip id or text</text>
+<text x="34" y="1204" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">ttl, time</text>
+<rect x="440" y="1070" width="300" height="116" fill="#fff" stroke="#2e7d32" stroke-width="2.5"/>
+<rect x="440" y="1070" width="300" height="44" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="590.0" y="1100" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">NavigationSession</text>
+<text x="454" y="1144" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">destination</text>
+<text x="454" y="1174" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">active</text>
+<rect x="860" y="1070" width="300" height="86" fill="#fff" stroke="#c77700" stroke-width="2.5"/>
+<rect x="860" y="1070" width="300" height="44" fill="#fff4e5" stroke="#c77700" stroke-width="2.5"/>
+<text x="1010.0" y="1100" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">GPSFix</text>
+<text x="874" y="1144" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">lat, lon, time</text>
+<rect x="20" y="1330" width="300" height="116" fill="#fff" stroke="#1f5fa8" stroke-width="2.5"/>
+<rect x="20" y="1330" width="300" height="44" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="170.0" y="1360" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">Arbiter</text>
+<text x="34" y="1404" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">queue (by priority)</text>
+<text x="34" y="1434" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">audio device (open)</text>
+<rect x="440" y="1330" width="300" height="116" fill="#fff" stroke="#2e7d32" stroke-width="2.5"/>
+<rect x="440" y="1330" width="300" height="44" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="590.0" y="1360" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">Route</text>
+<text x="454" y="1404" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">node list</text>
+<text x="454" y="1434" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">length m</text>
+<rect x="860" y="1330" width="300" height="86" fill="#fff" stroke="#666666" stroke-width="2.5"/>
+<rect x="860" y="1330" width="300" height="44" fill="#f3f3f3" stroke="#666666" stroke-width="2.5"/>
+<text x="1010.0" y="1360" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#111">Place</text>
+<text x="874" y="1404" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#222">name, lat, lon</text>
+<polyline points="320,85 440,85" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="380.0" y="76" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#444" font-style="italic">issues</text>
+<text x="325" y="109" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1</text>
+<text x="435" y="109" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#6a3d9a">0..*</text>
+<polyline points="740,85 860,85" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="800.0" y="76" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#444" font-style="italic">requests</text>
+<text x="745" y="109" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1</text>
+<text x="855" y="109" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#6a3d9a">0..1</text>
+<polyline points="950.0,146 950.0,270" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="960.0" y="172" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1</text>
+<text x="960.0" y="262" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">0..1</text>
+<text x="960.0" y="216.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#444" font-style="italic">read into</text>
+<polyline points="1160,120 1215,120 1215,480 1160,480" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="1220" y="300" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-style="italic" fill="#444" text-anchor="middle" transform="rotate(90 1220 300)">classified into</text>
+<text x="1165" y="144" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1</text>
+<text x="1165" y="504" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">0..1</text>
+<polyline points="590.0,416 590.0,530" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="600.0" y="442" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1</text>
+<text x="600.0" y="522" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">0..*</text>
+<text x="600.0" y="481.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#444" font-style="italic">contains</text>
+<polyline points="170.0,446 170.0,580 440,580" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="180.0" y="472" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1</text>
+<text x="180.0" y="540" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#444" font-style="italic">describes</text>
+<text x="435" y="604" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#6a3d9a">0..*</text>
+<polyline points="590.0,646 590.0,770" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="600.0" y="672" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1..*</text>
+<text x="600.0" y="762" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1</text>
+<text x="600.0" y="716.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#444" font-style="italic">updates</text>
+<polyline points="320,850 440,850" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="380.0" y="841" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#444" font-style="italic">raises</text>
+<text x="325" y="874" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">0..*</text>
+<text x="435" y="874" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#6a3d9a">1</text>
+<polyline points="100.0,916 100.0,1070" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="110.0" y="942" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1</text>
+<text x="110.0" y="1062" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1</text>
+<text x="110.0" y="1001.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#444" font-style="italic">becomes</text>
+<polyline points="1010.0,766 1010.0,1000 240.0,1000 240.0,1070" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="1020.0" y="792" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1..*</text>
+<text x="1020.0" y="940" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#444" font-style="italic">triggers (P0)</text>
+<text x="250.0" y="1062" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">0..1</text>
+<polyline points="170.0,1216 170.0,1330" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="180.0" y="1242" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">0..*</text>
+<text x="180.0" y="1322" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1</text>
+<text x="180.0" y="1281.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#444" font-style="italic">queued in</text>
+<polyline points="740,150 800,150 800,1110 740,1110" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="745" y="142" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1</text>
+<text x="806" y="610" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#444" font-style="italic">starts</text>
+<text x="745" y="1102" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">0..1</text>
+<polyline points="590.0,1186 590.0,1330" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="600.0" y="1212" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1</text>
+<text x="600.0" y="1322" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1..*</text>
+<text x="600.0" y="1266.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#444" font-style="italic">follows</text>
+<polyline points="740,1160 860,1160" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="800.0" y="1151" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#444" font-style="italic">tracks</text>
+<text x="745" y="1184" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1</text>
+<text x="855" y="1184" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#6a3d9a">0..*</text>
+<polyline points="740,1395 860,1395" fill="none" stroke="#333" stroke-width="2.2"/>
+<text x="800.0" y="1386" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#444" font-style="italic">to</text>
+<text x="745" y="1419" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#6a3d9a">1..*</text>
+<text x="855" y="1419" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="end" fill="#6a3d9a">1</text>
+<text x="620" y="1540" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#555" font-style="italic">Alert texts come from the phrase catalogue (one pre-rendered clip per phrase ID).</text>
+</svg>

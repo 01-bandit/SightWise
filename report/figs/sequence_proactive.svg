@@ -1,51 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1120" viewBox="0 0 1900 1120">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1250" viewBox="0 0 1600 1250">
 <defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#333"/></marker><marker id="ap" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#b0306a"/></marker><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#1f5fa8" stroke-width="5"/></pattern></defs>
-<rect width="1900" height="1120" fill="#fff"/>
-<text x="950" y="46" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="32" font-weight="bold" text-anchor="middle" fill="#111">Sequence: proactive alerts (camera hazard and range beep)</text>
-<rect x="25" y="80" width="230" height="70" rx="10" fill="#fff4e5" stroke="#c77700" stroke-width="2.5"/>
-<text x="140.0" y="122.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Camera</text>
-<line x1="140" y1="150" x2="140" y2="1080" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
-<rect x="295" y="80" width="230" height="70" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
-<text x="410.0" y="122.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Perception thread</text>
-<line x1="410" y1="150" x2="410" y2="1080" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
-<rect x="565" y="80" width="230" height="70" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
-<text x="680.0" y="122.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Hazard scorer</text>
-<line x1="680" y1="150" x2="680" y2="1080" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
-<rect x="835" y="80" width="230" height="70" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
-<text x="950.0" y="122.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Alert sink</text>
-<line x1="950" y1="150" x2="950" y2="1080" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
-<rect x="1105" y="80" width="230" height="70" rx="10" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2.5"/>
-<text x="1220.0" y="122.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">sw-reflex arbiter</text>
-<line x1="1220" y1="150" x2="1220" y2="1080" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
-<rect x="1375" y="80" width="230" height="70" rx="10" fill="#fff4e5" stroke="#c77700" stroke-width="2.5"/>
-<text x="1490.0" y="122.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">ToF / sonar</text>
-<line x1="1490" y1="150" x2="1490" y2="1080" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
-<rect x="1645" y="80" width="230" height="70" rx="10" fill="#fff4e5" stroke="#c77700" stroke-width="2.5"/>
-<text x="1760.0" y="122.0" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">Headphones</text>
-<line x1="1760" y1="150" x2="1760" y2="1080" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
-<polyline points="140,210 404,210" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="275.0" y="200" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#333">frame (newest only)</text>
-<text x="420" y="260" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="start" fill="#2e7d32">detect 181 ms, track</text>
-<polyline points="410,280 674,280" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="545.0" y="270" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#333">confirmed tracks</text>
-<polyline points="680,350 944,350" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="815.0" y="340" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#333">event: person ahead, 1.8 m (S &gt; threshold)</text>
-<polyline points="950,420 1214,420" fill="none" stroke="#b0306a" stroke-width="2.5" marker-end="url(#ap)"/>
-<text x="1085.0" y="410" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#333">alert P1 clip=person_ahead_close ttl 1.5 s</text>
-<text x="1230" y="470" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="start" fill="#1f5fa8">drop if stale; interrupt P2</text>
-<polyline points="1220,490 1754,490" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="1490.0" y="480" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#333">play cached clip (device open)</text>
-<rect x="30" y="550" width="1840" height="3" fill="#ddd" stroke="none" stroke-width="0"/>
-<text x="60" y="580" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#1f5fa8">in parallel, independent of Python:</text>
-<polyline points="1490,640 1226,640" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="1355.0" y="630" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#333">range 0.42 m (left), 2 readings &lt; 0.5 m</text>
-<polyline points="1220,710 1754,710" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="1490.0" y="700" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#333">P0 beep, left channel (preempts speech)</text>
-<polyline points="1220,780 956,780" fill="none" stroke="#b0306a" stroke-width="2.5" stroke-dasharray="8,6" marker-end="url(#ap)"/>
-<text x="1085.0" y="770" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#333">beep / range events (PUB)</text>
-<polyline points="1490,850 1226,850" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="1355.0" y="840" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#333">sonar median &gt; baseline + 0.20 m, 4 times</text>
-<polyline points="1220,920 1754,920" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="1490.0" y="910" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#333">P0 two low tones: step down ahead</text>
-<text x="950" y="1020" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#b00020">Target: range obstacle -&gt; beep p95 &lt; 100 ms;  camera hazard -&gt; start of phrase p95 &lt; 500 ms</text>
+<rect width="1600" height="1250" fill="#fff"/>
+<text x="800" y="44" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="30" font-weight="bold" text-anchor="middle" fill="#111">Sequence: proactive alerts (camera hazard and range beeps)</text>
+<rect x="5" y="76" width="210" height="64" rx="10" fill="#fff4e5" stroke="#c77700" stroke-width="2.5"/>
+<text x="110.0" y="115.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">Camera</text>
+<line x1="110" y1="140" x2="110" y2="1180" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="235" y="76" width="210" height="64" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="340.0" y="115.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">Perception</text>
+<line x1="340" y1="140" x2="340" y2="1180" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="465" y="76" width="210" height="64" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="570.0" y="115.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">Hazard scorer</text>
+<line x1="570" y1="140" x2="570" y2="1180" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="695" y="76" width="210" height="64" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="800.0" y="115.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">Alert sink</text>
+<line x1="800" y1="140" x2="800" y2="1180" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="925" y="76" width="210" height="64" rx="10" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="1030.0" y="115.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">sw-reflex arbiter</text>
+<line x1="1030" y1="140" x2="1030" y2="1180" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="1155" y="76" width="210" height="64" rx="10" fill="#fff4e5" stroke="#c77700" stroke-width="2.5"/>
+<text x="1260.0" y="115.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">ToF / sonar</text>
+<line x1="1260" y1="140" x2="1260" y2="1180" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="1385" y="76" width="210" height="64" rx="10" fill="#fff4e5" stroke="#c77700" stroke-width="2.5"/>
+<text x="1490.0" y="115.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">Headphones</text>
+<line x1="1490" y1="140" x2="1490" y2="1180" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<polyline points="110,200 334,200" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="225.0" y="188" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#222">newest 720p frame</text>
+<polyline points="340,250 380,250 380,276 346,276" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="390" y="270" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#2e7d32">detect (181 ms), class map, track</text>
+<polyline points="340,340 564,340" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="455.0" y="328" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#222">confirmed tracks</text>
+<polyline points="570,390 610,390 610,416 576,416" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="620" y="410" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#2e7d32">distance, side, closing speed, score S</text>
+<polyline points="570,480 794,480" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="685.0" y="468" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#222">event: person ahead, 1.8 m (S &gt;= 0.6)</text>
+<polyline points="800,555 1024,555" fill="none" stroke="#b0306a" stroke-width="2.5" marker-end="url(#ap)"/>
+<text x="915.0" y="543" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#222">P1 alert: clip person_ahead_close, ttl 1.5 s</text>
+<polyline points="1030,605 1070,605 1070,631 1036,631" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1080" y="625" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#1f5fa8">drop if stale; interrupt a P2 phrase</text>
+<polyline points="1030,695 1484,695" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1260.0" y="683" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#222">play cached clip (device already open)</text>
+<rect x="30" y="765" width="1540" height="3" fill="#ddd" stroke="none" stroke-width="0"/>
+<text x="40" y="805" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#1f5fa8">In parallel, inside sw-reflex (no Python involved):</text>
+<polyline points="1260,875 1036,875" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1145.0" y="863" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#222">left ToF: 2 medians &lt; 0.5 m</text>
+<polyline points="1030,935 1484,935" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1260.0" y="923" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#222">P0 beep, left ear (pre-empts speech)</text>
+<polyline points="1260,1005 1036,1005" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1145.0" y="993" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#222">front sonar: 2 medians &lt; 1.5 m</text>
+<polyline points="1030,1065 1484,1065" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1260.0" y="1053" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#222">P0 four fast high tones, both ears</text>
+<polyline points="1030,1135 806,1135" fill="none" stroke="#b0306a" stroke-width="2.5" stroke-dasharray="8,6" marker-end="url(#ap)"/>
+<text x="915.0" y="1123" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#222">beep / range events (PUB)</text>
+<text x="800" y="1215" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#b00020">Targets (p95): side beep &lt; 100 ms, front beep &lt; 200 ms, camera hazard to start of phrase &lt; 500 ms</text>
 </svg>

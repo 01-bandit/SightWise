@@ -1,41 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1500" viewBox="0 0 1100 1500">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1320" viewBox="0 0 1100 1320">
 <defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#333"/></marker><marker id="ap" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#b0306a"/></marker><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#1f5fa8" stroke-width="5"/></pattern></defs>
-<rect width="1100" height="1500" fill="#fff"/>
-<text x="550" y="46" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="30" font-weight="bold" text-anchor="middle" fill="#111">Activity: proactive hazard detection</text>
+<rect width="1100" height="1320" fill="#fff"/>
+<text x="550" y="46" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="32" font-weight="bold" text-anchor="middle" fill="#111">Activity: proactive hazard detection (every frame)</text>
 <circle cx="550" cy="100" r="16" fill="#333"/>
 <polyline points="550,118 550,140" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<rect x="300" y="140" width="500" height="80" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
-<text x="550.0" y="187.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#111">Grab newest 720p frame</text>
-<polyline points="550,230 550,260" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<rect x="300" y="260" width="500" height="80" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
-<text x="550.0" y="307.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#111">Run detector (indoor or outdoor model)</text>
-<polyline points="550,350 550,380" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<rect x="300" y="380" width="500" height="80" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
-<text x="550.0" y="427.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#111">Map classes (role, harm weight)</text>
-<polyline points="550,470 550,500" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<rect x="300" y="500" width="500" height="80" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
-<text x="550.0" y="547.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#111">Update tracker; keep confirmed tracks</text>
-<polyline points="550,590 550,620" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<rect x="300" y="620" width="500" height="80" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
-<text x="550.0" y="667.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#111">Distance from ground plane; side; closing speed</text>
-<polyline points="550,710 550,740" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<rect x="300" y="740" width="500" height="80" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
-<text x="550.0" y="787.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#111">Compute hazard score S</text>
-<polyline points="550,820 550,860" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<polygon points="550,860 700,920 550,980 400,920" fill="#fff" stroke="#333" stroke-width="2.5"/>
-<text x="550" y="927" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="middle" fill="#111">S &gt; threshold?</text>
-<polyline points="400,920 150,920 150,180 300,180" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="200" y="910" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#444">no</text>
-<polyline points="550,980 550,1020" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="575" y="1005" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="start" fill="#444">yes</text>
-<polygon points="550,1020 730,1080 550,1140 370,1080" fill="#fff" stroke="#333" stroke-width="2.5"/>
-<text x="550" y="1087" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="middle" fill="#111">announced &lt; 8 s ago?</text>
-<polyline points="370,1080 150,1080 150,180" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="200" y="1070" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#444">yes</text>
-<polyline points="550,1140 550,1180" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="575" y="1165" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="start" fill="#444">no</text>
-<rect x="300" y="1180" width="500" height="80" rx="10" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2.5"/>
-<text x="550.0" y="1227.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#111">Send P1 alert (phrase ID) to arbiter</text>
-<polyline points="800,1220 950,1220 950,180 800,180" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="960" y="600" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="start" fill="#444">next frame</text>
+<rect x="230" y="140" width="640" height="86" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="550.0" y="192.45" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="middle" fill="#111">Grab newest 720p frame</text>
+<polyline points="550,226 550,260" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="230" y="260" width="640" height="86" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="550.0" y="312.45" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="middle" fill="#111">Run detector (indoor or outdoor)</text>
+<polyline points="550,346 550,380" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="230" y="380" width="640" height="86" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="550.0" y="432.45" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="middle" fill="#111">Map classes (role, harm weight)</text>
+<polyline points="550,466 550,500" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="230" y="500" width="640" height="86" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="550.0" y="552.45" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="middle" fill="#111">Update tracker; keep confirmed</text>
+<polyline points="550,586 550,620" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="230" y="620" width="640" height="86" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="550.0" y="672.45" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="middle" fill="#111">Distance, side, closing speed</text>
+<polyline points="550,706 550,740" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="230" y="740" width="640" height="86" rx="10" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="550.0" y="792.45" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="middle" fill="#111">Compute hazard score S</text>
+<polyline points="550,826 550,860" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<polygon points="550,860 760,925 550,990 340,925" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="550" y="934" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#111">S &gt;= 0.6 and armed?</text>
+<polyline points="340,925 110,925 110,183 230,183" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="130" y="913" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="start" fill="#111" font-style="italic">no</text>
+<polyline points="550,990 550,1035" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="570" y="1022" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="start" fill="#111" font-style="italic">yes</text>
+<polygon points="550,1035 790,1100 550,1165 310,1100" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="550" y="1109" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#111">said in the last 8 s?</text>
+<polyline points="310,1100 110,1100 110,183" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="130" y="1088" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="start" fill="#111" font-style="italic">yes</text>
+<polyline points="550,1165 550,1210" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="570" y="1197" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="start" fill="#111" font-style="italic">no</text>
+<rect x="230" y="1210" width="640" height="86" rx="10" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="550.0" y="1262.45" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="bold" text-anchor="middle" fill="#111">Send P1 alert (phrase ID) to arbiter</text>
+<polyline points="870,1253 1000,1253 1000,183 870,183" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1012" y="640" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="start" fill="#111" font-style="italic">next</text>
+<text x="1012" y="672" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="normal" text-anchor="start" fill="#111" font-style="italic">frame</text>
 </svg>

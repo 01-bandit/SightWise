@@ -291,7 +291,7 @@ for d, lab, col in [(1.5, "1.5 m", "#e65100"), (2.42, "2.4 m", "#1f77b4")]:
     xd = gx0 + d * S
     line(xd, gy - 12, xd, gy + 12, col, 4)
     text(xd, gy + 38, lab, 21, "bold", "middle", col)
-text(60, 2526, "Orange = ultrasonic beam (lower edge meets the floor ~4.0 m ahead, past its range).  Blue = camera view (floor from 2.4 m).  Tolerance: +/-3 deg / +/-2 deg.", 19, fill="#333")
+text(60, 2526, "Orange = ultrasonic beam (floor 3.96 m ahead = 4.27 m slant range, past the 4 m cut-off).  Blue = camera (floor from 2.4 m).  Tol. +/-3 deg.", 19, fill="#333")
 
 # top view
 rect(1480, 1750, 960, 790, fill="#fcfcfc", stroke="#999", sw=2, rx=12)

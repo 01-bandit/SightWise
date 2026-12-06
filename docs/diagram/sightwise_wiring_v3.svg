@@ -364,7 +364,7 @@
 <text x="795.0" y="2478" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#e65100">1.5 m</text>
 <line x1="1098.6" y1="2428" x2="1098.6" y2="2452" stroke="#1f77b4" stroke-width="4"/>
 <text x="1098.6" y="2478" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#1f77b4">2.4 m</text>
-<text x="60" y="2526" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#333">Orange = ultrasonic beam (lower edge meets the floor ~4.0 m ahead, past its range).  Blue = camera view (floor from 2.4 m).  Tolerance: +/-3 deg / +/-2 deg.</text>
+<text x="60" y="2526" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#333">Orange = ultrasonic beam (floor 3.96 m ahead = 4.27 m slant range, past the 4 m cut-off).  Blue = camera (floor from 2.4 m).  Tol. +/-3 deg.</text>
 <rect x="1480" y="1750" width="960" height="790" rx="12" fill="#fcfcfc" stroke="#999" stroke-width="2"/>
 <text x="1500" y="1790" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="start" fill="#111">TOP VIEW (looking down on the head)</text>
 <polygon points="1960,2340 1667,1889 2253,1889" fill="#1f77b4" fill-opacity="0.07" stroke="#1f77b4" stroke-dasharray="6,6" stroke-width="2"/>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="1165" viewBox="0 0 840 1165">
+<defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#333"/></marker><marker id="ap" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#b0306a"/></marker><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#1f5fa8" stroke-width="5"/></pattern></defs>
+<rect width="840" height="1165" fill="#fff"/>
+<text x="420.0" y="40" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="middle" fill="#111">(d) "Take me to ..."</text>
+<circle cx="300" cy="90" r="16" fill="#333"/>
+<polyline points="300,106 300,110" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="90" y="110" width="420" height="90" rx="14" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="300.0" y="148.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">Start planning thread;</text>
+<text x="300.0" y="178.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">router answers at once</text>
+<polyline points="300,200 300,235" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<polygon points="300,235.0 480.0,295 300,355.0 120.0,295" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="300" y="288.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">Destination in</text>
+<text x="300" y="317.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">place database?</text>
+<rect x="550" y="250" width="270" height="90" rx="14" fill="#f3ecfb" stroke="#6a3d9a" stroke-width="2.5"/>
+<text x="685.0" y="288.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">"I could not</text>
+<text x="685.0" y="316.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">find that place"</text>
+<polyline points="480,295 550,295" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="500" y="283" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">no</text>
+<text x="312" y="380" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">yes</text>
+<polyline points="300,355 300,400" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<polygon points="300,400.0 480.0,460 300,520.0 120.0,460" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="300" y="468.05" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">GPS fix?</text>
+<rect x="550" y="415" width="270" height="90" rx="14" fill="#f3ecfb" stroke="#6a3d9a" stroke-width="2.5"/>
+<text x="685.0" y="453.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">"Waiting for</text>
+<text x="685.0" y="481.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">GPS signal" (retry)</text>
+<polyline points="480,460 550,460" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="500" y="448" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">no</text>
+<text x="312" y="545" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">yes</text>
+<polyline points="300,520 300,565" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="90" y="565" width="420" height="90" rx="14" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="300.0" y="603.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">Shortest path on the</text>
+<text x="300.0" y="633.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">offline road graph</text>
+<polyline points="300,655 300,690" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<polygon points="300,690.0 480.0,750 300,810.0 120.0,750" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="300" y="743.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">Within 20 m of</text>
+<text x="300" y="772.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">destination?</text>
+<rect x="550" y="705" width="270" height="90" rx="14" fill="#f3ecfb" stroke="#6a3d9a" stroke-width="2.5"/>
+<text x="685.0" y="757.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">"You have arrived"</text>
+<polyline points="480,750 550,750" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="500" y="738" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">yes</text>
+<text x="312" y="835" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">no</text>
+<polyline points="300,810 300,855" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<polygon points="300,855.0 480.0,915 300,975.0 120.0,915" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="300" y="908.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">More than 40 m</text>
+<text x="300" y="937.55" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" fill="#111">off the route?</text>
+<rect x="550" y="870" width="270" height="90" rx="14" fill="#f3ecfb" stroke="#6a3d9a" stroke-width="2.5"/>
+<text x="685.0" y="908.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">Re-plan from the</text>
+<text x="685.0" y="936.7" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#111">current position</text>
+<polyline points="480,915 550,915" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="500" y="903" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">yes</text>
+<text x="312" y="1000" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333" font-style="italic">no</text>
+<polyline points="300,975 300,1020" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="90" y="1020" width="420" height="90" rx="14" fill="#f3ecfb" stroke="#6a3d9a" stroke-width="2.5"/>
+<text x="300.0" y="1058.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">Speak next turn (P2);</text>
+<text x="300.0" y="1088.4" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="normal" text-anchor="middle" fill="#111">wait 10 s, repeat</text>
+<circle cx="300" cy="1155" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<circle cx="300" cy="1155" r="10" fill="#333"/>
+<polyline points="300,1110 300,1137" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+</svg>

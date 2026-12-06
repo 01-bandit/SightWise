@@ -182,90 +182,103 @@ def pipeline():
 
 # ------------------------------------------------------------------------------------------------ sequence (proactive alert)
 def sequence():
-    s = Svg(1900, 1120)
-    s.t(950, 46, "Sequence: proactive alerts (camera hazard and range beep)", 32, "bold")
-    lanes = ["Camera", "Perception thread", "Hazard scorer", "Alert sink", "sw-reflex arbiter", "ToF / sonar", "Headphones"]
-    xs = [140 + i * 270 for i in range(len(lanes))]
+    s = Svg(1600, 1250)
+    S = 22
+    s.t(800, 44, "Sequence: proactive alerts (camera hazard and range beeps)", 30, "bold")
+    lanes = ["Camera", "Perception", "Hazard scorer", "Alert sink", "sw-reflex arbiter", "ToF / sonar", "Headphones"]
+    xs = [110 + i * 230 for i in range(len(lanes))]
     for x, name in zip(xs, lanes):
-        kind = "cpp" if name in ("sw-reflex arbiter",) else ("hw" if name in ("Camera", "ToF / sonar", "Headphones") else "py")
-        s.box(x - 115, 80, 230, 70, name, [], kind, 18)
-        s.ln(x, 150, x, 1080, "#999", 2, "8,6")
+        kind = "cpp" if name == "sw-reflex arbiter" else ("hw" if name in ("Camera", "ToF / sonar", "Headphones") else "py")
+        s.box(x - 105, 76, 210, 64, name, [], kind, 21, title_size=22)
+        s.ln(x, 140, x, 1180, "#999", 2, "8,6")
+
     def msg(i, j, y, label, pink=False, dash=None):
         s.ar([(xs[i], y), (xs[j] + (-6 if j > i else 6), y)], color="#b0306a" if pink else "#333", pink=pink, dash=dash)
-        s.t((xs[i] + xs[j]) / 2, y - 10, label, 17, fill="#333")
-    y = 210
-    msg(0, 1, y, "frame (newest only)"); y += 70
-    s.t(xs[1] + 10, y - 20, "detect 181 ms, track", 16, a="start", fill="#2e7d32")
-    msg(1, 2, y, "confirmed tracks"); y += 70
-    msg(2, 2 + 1, y, "event: person ahead, 1.8 m (S > threshold)"); y += 70
-    msg(3, 4, y, "alert P1 clip=person_ahead_close ttl 1.5 s", pink=True); y += 70
-    s.t(xs[4] + 10, y - 20, "drop if stale; interrupt P2", 16, a="start", fill="#1f5fa8")
-    msg(4, 6, y, "play cached clip (device open)"); y += 90
-    s.rect(30, y - 30, 1840, 3, "#ddd")
-    s.t(60, y, "in parallel, independent of Python:", 18, "bold", "start", "#1f5fa8"); y += 60
-    msg(5, 4, y, "range 0.42 m (left), 2 readings < 0.5 m"); y += 70
-    msg(4, 6, y, "P0 beep, left channel (preempts speech)"); y += 70
-    msg(4, 3, y, "beep / range events (PUB)", pink=True, dash="8,6"); y += 70
-    msg(5, 4, y, "sonar median > baseline + 0.20 m, 4 times"); y += 70
-    msg(4, 6, y, "P0 two low tones: step down ahead"); y += 70
-    s.t(950, y + 30, "Target: range obstacle -> beep p95 < 100 ms;  camera hazard -> start of phrase p95 < 500 ms", 20, "bold", fill="#b00020")
+        s.t((xs[i] + xs[j]) / 2, y - 12, label, S, fill="#222")
+
+    def selfmsg(i, y, label, colour="#2e7d32"):
+        s.o.append(f'<polyline points="{xs[i]},{y} {xs[i]+40},{y} {xs[i]+40},{y+26} {xs[i]+6},{y+26}" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>')
+        s.t(xs[i] + 50, y + 20, label, S, a="start", fill=colour)
+
+    y = 200
+    msg(0, 1, y, "newest 720p frame"); y += 50
+    selfmsg(1, y, "detect (181 ms), class map, track"); y += 90
+    msg(1, 2, y, "confirmed tracks"); y += 50
+    selfmsg(2, y, "distance, side, closing speed, score S"); y += 90
+    msg(2, 3, y, "event: person ahead, 1.8 m (S >= 0.6)"); y += 75
+    msg(3, 4, y, "P1 alert: clip person_ahead_close, ttl 1.5 s", pink=True); y += 50
+    selfmsg(4, y, "drop if stale; interrupt a P2 phrase", "#1f5fa8"); y += 90
+    msg(4, 6, y, "play cached clip (device already open)"); y += 70
+    s.rect(30, y, 1540, 3, "#ddd"); y += 40
+    s.t(40, y, "In parallel, inside sw-reflex (no Python involved):", 22, "bold", "start", "#1f5fa8"); y += 70
+    msg(5, 4, y, "left ToF: 2 medians < 0.5 m"); y += 60
+    msg(4, 6, y, "P0 beep, left ear (pre-empts speech)"); y += 70
+    msg(5, 4, y, "front sonar: 2 medians < 1.5 m"); y += 60
+    msg(4, 6, y, "P0 four fast high tones, both ears"); y += 70
+    msg(4, 3, y, "beep / range events (PUB)", pink=True, dash="8,6"); y += 60
+    s.t(800, y + 20, "Targets (p95): side beep < 100 ms, front beep < 200 ms, camera hazard to start of phrase < 500 ms", 22, "bold", fill="#b00020")
     s.save("sequence_proactive")
 
 
 # ------------------------------------------------------------------------------------------------ state diagram (front guard)
 def front_state():
-    s = Svg(1700, 820)
-    s.t(850, 46, "State transitions: HC-SR04 front guard (sw-reflex)", 32, "bold")
-    def st(x, y, name, sub, kind="cpp", w=320):
-        s.box(x, y, w, 110, name, [sub], kind, 18, rx=50)
-    st(80, 330, "CLEAR", "median >= 1.5 m or no echo")
-    st(640, 120, "CONFIRMING", "1 close median")
-    st(1240, 330, "BEEP", "4 fast high tones, both ears", "warn")
-    st(640, 560, "COOLDOWN", "3 s, no beep", "ext")
-    s.o.append('<circle cx="40" cy="385" r="16" fill="#333"/>')
-    s.ar([(56, 385), (80, 385)])
-    s.ar([(400, 350), (640, 190)], label="median < 1.5 m", lx=470, ly=245)
-    s.ar([(640, 215), (400, 380)], label="next median >= 1.5 m", lx=610, ly=345)
-    s.ar([(960, 190), (1270, 330)], label="2nd close median in a row", lx=1170, ly=230)
-    s.ar([(1320, 440), (960, 600)], label="beep played", lx=1200, ly=545)
-    s.ar([(860, 560), (1290, 440)], label="still < 1.5 m after 3 s: repeat", lx=1010, ly=480)
-    s.ar([(640, 615), (240, 615), (240, 440)], label="obstacle gone", lx=440, ly=600)
-    s.t(850, 760, "Median of the last 3 readings; a reading of 4 m or more, or no echo within 30 ms, counts as far away.", 20, it=True, fill="#333")
-    s.t(850, 790, "At 7 deg down the beam meets the floor about 4 m ahead, so the floor itself never triggers a beep.", 20, it=True, fill="#b00020")
+    s = Svg(1500, 770)
+    s.o.append('<g transform="translate(0,-80)">')
+    def st(x, y, name, sub, kind="cpp", w=360):
+        s.box(x, y, w, 120, name, [sub], kind, 25, rx=55, title_size=28)
+    def lab(x, y, t, a="start"):
+        s.t(x, y, t, 25, a=a, fill="#222", it=True)
+    st(70, 330, "CLEAR", "median >= 1.5 m / no echo", w=380)
+    st(570, 110, "CONFIRMING", "1 close median")
+    st(1060, 330, "BEEP", "4 tones, both ears", "warn")
+    st(570, 560, "COOLDOWN", "3 s, no beep", "ext")
+    s.o.append('<circle cx="35" cy="390" r="16" fill="#333"/>')
+    s.ar([(51, 390), (70, 390)])
+    s.ar([(330, 330), (570, 175)]); lab(300, 225, "median < 1.5 m", "end")
+    s.ar([(600, 230), (380, 330)]); lab(500, 315, "next median >= 1.5 m")
+    s.ar([(930, 175), (1150, 330)]); lab(1070, 215, "2nd close median")
+    s.ar([(1200, 450), (930, 600)]); lab(1105, 560, "beep played")
+    s.ar([(850, 560), (1090, 450)]); lab(800, 470, "still < 1.5 m after 3 s")
+    s.ar([(570, 620), (220, 620), (220, 450)]); lab(395, 655, "obstacle gone", "middle")
+    s.t(750, 780, "Median of the last 3 readings; 4 m or more, or no echo within 30 ms, counts as far away.", 24, it=True, fill="#333")
+    s.t(750, 820, "The floor is never closer than 1.6 m (straight down), so the floor alone can never cause a beep.", 24, it=True, fill="#b00020")
+    s.o.append("</g>")
     s.save("state_front_guard")
-
 
 
 # ------------------------------------------------------------------------------------------------ activity (proactive detection)
 def activity():
-    s = Svg(1100, 1500)
-    s.t(550, 46, "Activity: proactive hazard detection", 30, "bold")
+    s = Svg(1100, 1320)
+    s.t(550, 46, "Activity: proactive hazard detection (every frame)", 32, "bold")
     s.o.append('<circle cx="550" cy="100" r="16" fill="#333"/>')
-    items = [("Grab newest 720p frame", "py"), ("Run detector (indoor or outdoor model)", "py"),
-             ("Map classes (role, harm weight)", "py"), ("Update tracker; keep confirmed tracks", "py"),
-             ("Distance from ground plane; side; closing speed", "py"), ("Compute hazard score S", "py")]
+    items = ["Grab newest 720p frame", "Run detector (indoor or outdoor)",
+             "Map classes (role, harm weight)", "Update tracker; keep confirmed",
+             "Distance, side, closing speed", "Compute hazard score S"]
     y = 140
-    for txt, k in items:
-        s.ar([(550, y - 22 if y == 140 else y - 30), (550, y)])
-        s.box(300, y, 500, 80, txt, [], k, 19)
+    for txt in items:
+        s.ar([(550, y - 22 if y == 140 else y - 34), (550, y)])
+        s.box(230, y, 640, 86, txt, [], "py", 24, title_size=27)
         y += 120
-    # decision
-    s.ar([(550, y - 40), (550, y)])
-    dy = y + 60
-    s.o.append(f'<polygon points="550,{y} 700,{dy} 550,{dy+60} 400,{dy}" fill="#fff" stroke="#333" stroke-width="2.5"/>')
-    s.t(550, dy + 7, "S > threshold?", 19, "bold")
-    s.ar([(400, dy), (150, dy), (150, 180), (300, 180)], label="no", lx=200, ly=dy - 10)
-    y = dy + 60
-    s.ar([(550, y), (550, y + 40)], label="yes", lx=575, ly=y + 25, la="start")
-    y += 40
-    dy2 = y + 60
-    s.o.append(f'<polygon points="550,{y} 730,{dy2} 550,{dy2+60} 370,{dy2}" fill="#fff" stroke="#333" stroke-width="2.5"/>')
-    s.t(550, dy2 + 7, "announced < 8 s ago?", 19, "bold")
-    s.ar([(370, dy2), (150, dy2), (150, 180)], label="yes", lx=200, ly=dy2 - 10)
-    y = dy2 + 60
-    s.ar([(550, y), (550, y + 40)], label="no", lx=575, ly=y + 25, la="start")
-    s.box(300, y + 40, 500, 80, "Send P1 alert (phrase ID) to arbiter", [], "cpp", 19)
-    s.ar([(800, y + 80), (950, y + 80), (950, 180), (800, 180)], label="next frame", lx=960, ly=600, la="start")
+    s.ar([(550, y - 34), (550, y)])
+    dy = y + 65
+    s.o.append(f'<polygon points="550,{y} 760,{dy} 550,{dy+65} 340,{dy}" fill="#fff" stroke="#333" stroke-width="2.5"/>')
+    s.t(550, dy + 9, "S >= 0.6 and armed?", 26, "bold")
+    s.ar([(340, dy), (110, dy), (110, 183), (230, 183)])
+    s.t(130, dy - 12, "no", 26, a="start", it=True)
+    y = dy + 65
+    s.ar([(550, y), (550, y + 45)]); s.t(570, y + 32, "yes", 26, a="start", it=True)
+    y += 45
+    dy2 = y + 65
+    s.o.append(f'<polygon points="550,{y} 790,{dy2} 550,{dy2+65} 310,{dy2}" fill="#fff" stroke="#333" stroke-width="2.5"/>')
+    s.t(550, dy2 + 9, "said in the last 8 s?", 26, "bold")
+    s.ar([(310, dy2), (110, dy2), (110, 183)])
+    s.t(130, dy2 - 12, "yes", 26, a="start", it=True)
+    y = dy2 + 65
+    s.ar([(550, y), (550, y + 45)]); s.t(570, y + 32, "no", 26, a="start", it=True)
+    s.box(230, y + 45, 640, 86, "Send P1 alert (phrase ID) to arbiter", [], "cpp", 24, title_size=27)
+    s.ar([(870, y + 88), (1000, y + 88), (1000, 183), (870, 183)])
+    s.t(1012, 640, "next", 26, a="start", it=True)
+    s.t(1012, 672, "frame", 26, a="start", it=True)
     s.save("activity_proactive")
 
 
@@ -273,8 +286,8 @@ def activity():
 def bar_chart(name, title, groups, series, unit, w=1600, h=760, note=None, maxv=None):
     """groups: list of labels; series: list of (label, colour, values, hatched_flags)."""
     s = Svg(w, h)
-    s.t(w / 2, 46, title, 30, "bold")
-    left, right, top, bottom = 140, 60, 110, 170
+    s.t(w / 2, 46, title, 32, "bold")
+    left, right, top, bottom = 140, 60, 110, 180
     pw, ph = w - left - right, h - top - bottom
     vmax = maxv or max(v for _, _, vals, _ in series for v in vals if v is not None) * 1.15
     # axis + grid
@@ -287,11 +300,11 @@ def bar_chart(name, title, groups, series, unit, w=1600, h=760, note=None, maxv=
     while v <= vmax:
         y = top + ph - v / vmax * ph
         s.ln(left, y, left + pw, y, "#e3e3e3", 1.5)
-        s.t(left - 12, y + 7, f"{v:g}", 18, a="end", fill="#555")
+        s.t(left - 12, y + 8, f"{v:g}", 24, a="end", fill="#555")
         v += step
     s.ln(left, top, left, top + ph, "#333", 2)
     s.ln(left, top + ph, left + pw, top + ph, "#333", 2)
-    s.o.append(f'<text x="40" y="{top + ph/2}" transform="rotate(-90 40 {top + ph/2})" font-family="{FONT}" font-size="20" text-anchor="middle" fill="#333">{unit}</text>')
+    s.o.append(f'<text x="40" y="{top + ph/2}" transform="rotate(-90 40 {top + ph/2})" font-family="{FONT}" font-size="26" text-anchor="middle" fill="#333">{unit}</text>')
     gw = pw / len(groups)
     bw = gw * 0.75 / len(series)
     for gi, g in enumerate(groups):
@@ -304,35 +317,35 @@ def bar_chart(name, title, groups, series, unit, w=1600, h=760, note=None, maxv=
             x = gx + si * bw
             fill = "url(#hatch)" if hatch[gi] else col
             s.o.append(f'<rect x="{x:.1f}" y="{top + ph - bh:.1f}" width="{bw - 6:.1f}" height="{bh:.1f}" fill="{fill}" stroke="{col}" stroke-width="2"/>')
-            s.t(x + (bw - 6) / 2, top + ph - bh - 8, f"{val:g}", 17, "bold", fill="#222")
-        s.t(left + gi * gw + gw / 2, top + ph + 32, g, 19, fill="#222")
+            s.t(x + (bw - 6) / 2, top + ph - bh - 8, f"{val:g}", 24, "bold", fill="#222")
+        s.t(left + gi * gw + gw / 2, top + ph + 38, g, 26, fill="#222")
     lx = left
     for lab, col, _, _ in series:
-        s.rect(lx, h - 70, 28, 22, col)
-        s.t(lx + 38, h - 52, lab, 18, a="start")
-        lx += 60 + 11 * len(lab)
+        s.rect(lx, h - 82, 30, 24, col)
+        s.t(lx + 40, h - 62, lab, 24, a="start")
+        lx += 70 + 13.2 * len(lab)
     if any(any(hh) for _, _, _, hh in series):
-        s.o.append(f'<rect x="{lx}" y="{h-70}" width="28" height="22" fill="url(#hatch)" stroke="#1f5fa8" stroke-width="2"/>')
-        s.t(lx + 38, h - 52, "projected (not yet measured on the glasses)", 18, a="start")
+        s.o.append(f'<rect x="{lx}" y="{h-82}" width="30" height="24" fill="url(#hatch)" stroke="#1f5fa8" stroke-width="2"/>')
+        s.t(lx + 40, h - 62, "projected", 24, a="start")
     if note:
-        s.t(w / 2, h - 16, note, 16, it=True, fill="#555")
+        s.t(w / 2, h - 16, note, 21, it=True, fill="#555")
     s.save(name)
 
 
 def charts():
     # measured on the Pi 4 (docs/baseline.md 2026-11-30, docs/probes_camera.md 2026-11-30)
     bar_chart("chart_latency_stages", "Per-frame latency on the Raspberry Pi 4, indoor model (p50, ms)",
-              ["camera capture", "RGB→BGR copy", "detection", "whole frame"],
-              [("v2 baseline (12 MP capture)", "#c77700", [119.9, 49.9, 196.2, 315.5], [0, 0, 0, 0]),
-               ("v3 (720p stream, no copy)", "#1f5fa8", [5.4, 0.0, 181.4, 186.8], [0, 0, 0, 0])],
+              ["capture_array", "RGB→BGR copy", "detection", "whole frame"],
+              [("v2: 12 MP frames (mode A)", "#c77700", [72.5, 49.9, 194.7, 317.1], [0, 0, 0, 0]),
+               ("v3: 720p stream (mode B)", "#1f5fa8", [5.4, 0.0, 181.4, 186.8], [0, 0, 0, 0])],
               "milliseconds",
-              note="Sources: docs/baseline.md (frame = capture + detect), docs/probes_camera.md (stream B). The copy was measured in the probe's 12 MP mode.")
-    bar_chart("chart_alert_paths", "Alert paths: measured parts vs projected end-to-end (ms)",
-              ["audio start", "range -> beep", "camera hazard -> speech"],
-              [("v2 (aplay per alert, Python thread)", "#c77700", [138.0, 338.0, None], [0, 1, 0]),
-               ("v3 (ALSA kept open, C++ reflex)", "#1f5fa8", [10.0, 80.0, 400.0], [1, 1, 1])],
-              "milliseconds", maxv=650,
-              note="Measured: aplay start 138 ms (docs/baseline.md). Others are budgets from measured stage times (see the latency-budget table).")
+              note="One probe, same model (NCNN FP16, 416 px) in both modes: docs/probes_camera.md. Whole frame = sum of the three stages.")
+    bar_chart("chart_alert_paths", "Alert latency: measured audio start and projected end-to-end paths (ms)",
+              ["audio start", "side beep", "front beep", "hazard phrase (indoor)", "hazard phrase (outdoor)"],
+              [("v2: aplay per alert (measured)", "#c77700", [138.0, None, None, None, None], [0, 0, 0, 0, 0]),
+               ("v3: ALSA kept open, C++ reflex", "#1f5fa8", [10.0, 77.0, 143.0, 388.0, 538.0], [1, 1, 1, 1, 1])],
+              "milliseconds", maxv=650, w=1700,
+              note="Targets: side < 100, front < 200, hazard phrase < 500 ms. v3 bars are budgets from measured stage times (latency-budget table).")
     # quantization (models/*/comparison.md: laptop accuracy; models/*/pi_comparison.md: Pi latency)
     bar_chart("chart_quant_map", "Accuracy after export / quantization (mAP50 on a 500-image validation subset)",
               ["indoor 416 px", "indoor 640 px", "outdoor 512 px"],

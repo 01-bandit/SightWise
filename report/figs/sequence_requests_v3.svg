@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1810" viewBox="0 0 1600 1810">
+<defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#333"/></marker><marker id="ap" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#b0306a"/></marker><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#1f5fa8" stroke-width="5"/></pattern></defs>
+<rect width="1600" height="1810" fill="#fff"/>
+<rect x="3" y="30" width="184" height="64" rx="14" fill="#f3ecfb" stroke="#6a3d9a" stroke-width="2.5"/>
+<text x="95.0" y="69.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#111">User</text>
+<line x1="95" y1="94" x2="95" y2="1760" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="204" y="30" width="184" height="64" rx="14" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="296.0" y="69.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#111">Voice thread</text>
+<line x1="296" y1="94" x2="296" y2="1760" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="405" y="30" width="184" height="64" rx="14" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="497.0" y="69.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#111">Command router</text>
+<line x1="497" y1="94" x2="497" y2="1760" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="606" y="30" width="184" height="64" rx="14" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="698.0" y="69.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#111">World model</text>
+<line x1="698" y1="94" x2="698" y2="1760" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="807" y="30" width="184" height="64" rx="14" fill="#fff4e5" stroke="#c77700" stroke-width="2.5"/>
+<text x="899.0" y="69.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#111">Camera</text>
+<line x1="899" y1="94" x2="899" y2="1760" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="1008" y="30" width="184" height="64" rx="14" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="1100.0" y="69.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#111">OCR / currency</text>
+<line x1="1100" y1="94" x2="1100" y2="1760" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="1209" y="30" width="184" height="64" rx="14" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="1301.0" y="69.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#111">Navigation thread</text>
+<line x1="1301" y1="94" x2="1301" y2="1760" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="1410" y="30" width="184" height="64" rx="14" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="1502.0" y="69.35" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#111">sw-reflex arbiter</text>
+<line x1="1502" y1="94" x2="1502" y2="1760" stroke="#999" stroke-width="2" stroke-dasharray="8,6"/>
+<polyline points="95,140 292,140" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="195.5" y="131" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">speaks a command</text>
+<polyline points="296,190 341,190 341,216" fill="none" stroke="#333" stroke-width="2.5"/>
+<polyline points="341,216 300,216" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="351" y="210" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#333">Vosk: final text after 0.5 s of silence</text>
+<polyline points="296,265 493,265" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="396.5" y="256" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">route(text)</text>
+<rect x="20" y="320" width="1560" height="250" fill="none" stroke="#1f5fa8" stroke-width="2.5"/>
+<rect x="20" y="320" width="436" height="34" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2"/>
+<text x="34" y="345" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#1f5fa8">alt  [what is in front of me]</text>
+<polyline points="497,380 694,380" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="597.5" y="371" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">describe()</text>
+<polyline points="698,435 501,435" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="8,6" marker-end="url(#a)"/>
+<text x="597.5" y="426" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">nearest tracks: class, side, distance</text>
+<polyline points="497,490 1498,490" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="999.5" y="481" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">P2 alert: answer text</text>
+<polyline points="1502,545 99,545" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="8,6" marker-end="url(#a)"/>
+<text x="798.5" y="536" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">spoken answer</text>
+<rect x="20" y="625" width="1560" height="450" fill="none" stroke="#1f5fa8" stroke-width="2.5"/>
+<rect x="20" y="625" width="520" height="34" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2"/>
+<text x="34" y="650" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#1f5fa8">[read text]  /  [identify currency]</text>
+<polyline points="497,685 895,685" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="698.0" y="676" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">capture_still() (autofocus, 12 MP)</text>
+<polyline points="899,740 501,740" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="8,6" marker-end="url(#a)"/>
+<text x="698.0" y="731" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">4608 x 2592 image</text>
+<polyline points="497,795 1096,795" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="798.5" y="786" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">read(image)  /  classify(image)</text>
+<polyline points="1100,850 1145,850 1145,876" fill="none" stroke="#333" stroke-width="2.5"/>
+<polyline points="1145,876 1104,876" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1088" y="870" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="end" fill="#333">page, deskew, Tesseract</text>
+<text x="1088" y="896" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="end" fill="#333">/ top-1 class + confidence</text>
+<polyline points="1100,935 501,935" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="8,6" marker-end="url(#a)"/>
+<text x="798.5" y="926" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">text  /  denomination</text>
+<polyline points="497,990 1498,990" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="999.5" y="981" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">P2 alert: text (Piper, sentence by sentence)</text>
+<polyline points="1502,1045 99,1045" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="8,6" marker-end="url(#a)"/>
+<text x="798.5" y="1036" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">spoken result</text>
+<rect x="20" y="1125" width="1560" height="620" fill="none" stroke="#1f5fa8" stroke-width="2.5"/>
+<rect x="20" y="1125" width="310" height="34" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="2"/>
+<text x="34" y="1150" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#1f5fa8">[take me to &lt;place&gt;]</text>
+<polyline points="497,1185 1297,1185" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="899.0" y="1176" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">start planning thread (returns at once)</text>
+<polyline points="497,1240 1498,1240" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="999.5" y="1231" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">P2: "Planning a route"</text>
+<polyline points="1301,1295 1346,1295 1346,1321" fill="none" stroke="#333" stroke-width="2.5"/>
+<polyline points="1346,1321 1305,1321" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1289" y="1315" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="end" fill="#333">find place; wait for GPS fix;</text>
+<text x="1289" y="1341" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="end" fill="#333">shortest path on road graph</text>
+<rect x="40" y="1380" width="1520" height="270" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+<rect x="40" y="1380" width="330" height="34" fill="#eaf6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="54" y="1405" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#2e7d32">loop  [every 10 s until arrived]</text>
+<polyline points="1301,1450 1346,1450 1346,1476" fill="none" stroke="#333" stroke-width="2.5"/>
+<polyline points="1346,1476 1305,1476" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1289" y="1470" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="end" fill="#333">locate on route;</text>
+<text x="1289" y="1496" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="end" fill="#333">off route &gt; 40 m: re-plan</text>
+<polyline points="1301,1535 1498,1535" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1401.5" y="1526" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">P2: next turn</text>
+<polyline points="1502,1590 99,1590" fill="none" stroke="#333" stroke-width="2.5" stroke-dasharray="8,6" marker-end="url(#a)"/>
+<text x="798.5" y="1581" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#333">turn instruction</text>
+<text x="507" y="1680" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#2e7d32" font-style="italic">Other commands are still answered while</text>
+<text x="507" y="1708" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="start" fill="#2e7d32" font-style="italic">navigating; "stop navigation" cancels the loop.</text>
+<text x="800" y="1795" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" fill="#555" font-style="italic">P0 beeps from the range sensors can interrupt any of these answers.</text>
+</svg>
