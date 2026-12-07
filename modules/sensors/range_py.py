@@ -38,8 +38,8 @@ I2C_BUS = 1                  # the Pi's I2C bus on pins 3 (SDA) and 5 (SCL)
 TOF_DEFAULT_ADDR = 0x29      # every VL53L0X wakes up at this address
 TOF_LEFT_NEW_ADDR = 0x30     # ToF #1 (LEFT) is moved here at boot so both can share the bus
 TOF_ADDR_REGISTER = 0x8A     # VL53L0X register I2C_SLAVE_DEVICE_ADDRESS (the Pololu/Adafruit drivers use it)
-XSHUT_LEFT = 21              # ToF #1 LEFT  XSHUT (pin 40); its INT is GPIO26 (pin 37), unused here
-XSHUT_RIGHT = 16             # ToF #2 RIGHT XSHUT (pin 36); its INT is GPIO6 (pin 31), unused here
+XSHUT_LEFT = 16              # wearer-LEFT ToF XSHUT (pin 36), as built; its INT is GPIO6 (pin 31), unused here
+XSHUT_RIGHT = 21             # wearer-RIGHT ToF XSHUT (pin 40); INT GPIO26 (pin 37). GPIO21 needs the I2S overlay
 SONAR_TRIG = 23              # HC-SR04 TRIG (pin 16)
 SONAR_ECHO = 24              # HC-SR04 ECHO (pin 18) through the 1.5k/2.2k divider (5 V -> ~3.0 V)
 GPIO_CHIP = 0                # /dev/gpiochip0 = the 40-pin header on a Pi 4
