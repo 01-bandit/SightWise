@@ -26,12 +26,13 @@ Muhammad Hammad ur Rehman, Ali Hamza. Hammad is the one working with you. Never 
   `cad/` is design history only (D42/D43 superseded). Glasses: Camera Module 3 next to the bridge 13° down, HC-SR04
   over the bridge **7° down, forward head/chest guard** (D51, supersedes D47's 42°), VL53L0X #1 LEFT / #2 RIGHT at the hinges, level, 11° out.
   Neck box at the nape: Pi 4, 2S 18650 + HW-391 BMS, 3A fuse, INA219 0x40, KCD1, XL4015 5.1 V, 30 mm fan on GPIO17,
-  shutdown button GPIO27, SPH0645 I2S mic, NEO-M8N GPS. Audio: wired headphones on the Pi jack (D46, no PAM8403).
+  shutdown button GPIO27, SPH0645 I2S mic, NEO-M8N GPS. Audio: wired earphones on the Pi jack (D46) + Bluetooth speaker (JBL Go 3) for the panel, both fed by the PipeWire output `sightwise_out` (D52).
 - As built by the shop (user, 2026-12-07, differs from the spec): INA219 removed (no battery voltage reading);
   HC-SR04 was on 3V3 without a divider (no echo); fixed the same day: VCC on 5V, 1.5k/2.2k ECHO divider, works;
   ToF sides are as in D49 (LEFT = GPIO21, RIGHT = GPIO16); the damaged RIGHT ToF was replaced and works
-  (user, 2026-12-07). All sensors, camera, mic and GPS (NMEA, no fix indoors) checked OK. GPIO21 is claimed by I2S (dtparam=i2s=on muxes
-  18-21) so it cannot be driven until an overlay limits i2s_pins to 18-20 (proposed, not applied).
+  (user, 2026-12-07). All sensors, camera, mic and GPS (NMEA, no fix indoors) checked OK. GPIO21 was claimed by I2S (dtparam=i2s=on muxes
+  18-21); fixed 2026-12-08 by overlay `sw-i2s-no-dout` (i2s_pins = 18-20) in config.txt: both ToFs switch on via XSHUT, hand-tested
+  (left = GPIO21 ~20 cm, right = GPIO16 ~14 cm, no cross-talk), mic still records.
 - Glasses cable 11 wires (3V3, 5V, GND, SDA, SCL, XSHUT1/2, INT1/2, TRIG, ECHO); ECHO divider in the box. Camera:
   15-pin ribbon 30-50 cm (D48). User 1.70 m, sensors ~1.60 m above ground (D33). C++ sw-reflex (D31).
 - Pinout (D49): `docs/shop_spec.md` section 3 is the source of truth; edit `docs/diagram/make_wiring_diagram.py`
@@ -42,7 +43,8 @@ Muhammad Hammad ur Rehman, Ali Hamza. Hammad is the one working with you. Never 
   venv `/home/bandit/sightwise/venv` (system site packages). Pi IP **10.42.0.254** (laptop Ethernet share), SSH key set up:
   `export SW_PI=bandit@10.42.0.254`. Power the Pi from a 5 V/3 A adapter, never a laptop port (under-voltage halved the speed).
 - `sightwise.service` is DISABLED on the Pi until the Dec 8 freeze (`sudo systemctl enable --now sightwise.service`).
-- Pi audio out `plughw:Headphones`, mic `plughw:CARD=sph0645` (S32_LE, left channel). I2C today: 0x29 only.
+- Pi audio out `pipewire:NODE=sightwise_out` (jack + Bluetooth, D52; falls back to `plughw:Headphones` if PipeWire is down;
+  pair the speaker in VNC: `vncviewer 10.42.0.254`, user bandit), mic `plughw:CARD=sph0645` (S32_LE, left channel). I2C today: 0x29 only.
 
 ## Commands
 - Deploy: `./tools/deploy.sh` (push; `--dry-run`; `pull docs`). Excludes venv/, data/, cache/, cad/, plans/, .git/.
