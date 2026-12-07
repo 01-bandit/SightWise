@@ -215,6 +215,15 @@ else
   run sudo -u "$SW_USER" cp "$REPO/systemd/pipewire/$PW_CONF" "$PW_DIR/$PW_CONF"
   echo "    PipeWire config installed: active after the next login/reboot"
 fi
+# D52: never suspend the jack / Bluetooth outputs (an idle Bluetooth speaker cuts the first syllable).
+WP_DIR="$(getent passwd "$SW_USER" | cut -d: -f6)/.config/wireplumber/wireplumber.conf.d"
+WP_CONF=60-sightwise-nosuspend.conf
+if [[ -f "$WP_DIR/$WP_CONF" ]] && cmp -s "$REPO/systemd/pipewire/$WP_CONF" "$WP_DIR/$WP_CONF"; then
+  echo "    $WP_CONF up to date"
+else
+  run sudo -u "$SW_USER" mkdir -p "$WP_DIR"
+  run sudo -u "$SW_USER" cp "$REPO/systemd/pipewire/$WP_CONF" "$WP_DIR/$WP_CONF"
+fi
 if systemctl is-enabled sightwise.service >/dev/null 2>&1; then
   run systemctl disable sightwise.service      # the old single service must not grab the camera at boot
 else

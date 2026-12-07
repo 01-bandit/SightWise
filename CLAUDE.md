@@ -26,7 +26,7 @@ Muhammad Hammad ur Rehman, Ali Hamza. Hammad is the one working with you. Never 
   `cad/` is design history only (D42/D43 superseded). Glasses: Camera Module 3 next to the bridge 13° down, HC-SR04
   over the bridge **7° down, forward head/chest guard** (D51, supersedes D47's 42°), VL53L0X #1 LEFT / #2 RIGHT at the hinges, level, 11° out.
   Neck box at the nape: Pi 4, 2S 18650 + HW-391 BMS, 3A fuse, INA219 0x40, KCD1, XL4015 5.1 V, 30 mm fan on GPIO17,
-  shutdown button GPIO27, SPH0645 I2S mic, NEO-M8N GPS. Audio: wired earphones on the Pi jack (D46) + Bluetooth speaker (JBL Go 3) for the panel, both fed by the PipeWire output `sightwise_out` (D52).
+  shutdown button GPIO27, SPH0645 I2S mic, NEO-M8N GPS. Audio: PipeWire output `sightwise_out` = Pi jack + Bluetooth speaker (JBL Go 3); demo uses the speaker only, no earphones (D52).
 - As built by the shop (user, 2026-12-07, differs from the spec): INA219 removed (no battery voltage reading);
   HC-SR04 was on 3V3 without a divider (no echo); fixed the same day: VCC on 5V, 1.5k/2.2k ECHO divider, works;
   ToF sides are as in D49 (LEFT = GPIO21, RIGHT = GPIO16); the damaged RIGHT ToF was replaced and works
