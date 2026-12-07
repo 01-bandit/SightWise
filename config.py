@@ -46,9 +46,23 @@ def _is_raspberry_pi() -> bool:
 
 IS_PI = _is_raspberry_pi()
 
-# ALSA output device for aplay. Pi: the headphone jack (D46). Laptop: None = the desktop's default
-# output. Override with the SW_AUDIO_DEVICE environment variable.
-AUDIO_DEVICE = _os.environ.get("SW_AUDIO_DEVICE") or ("plughw:Headphones" if IS_PI else None)
+def _pi_audio_device():
+    """Pi output for aplay (D52): "sightwise_out" when PipeWire is running, else the jack.
+
+    sightwise_out is a PipeWire output (~/.config/pipewire/pipewire.conf.d/60-sightwise-out.conf on
+    the Pi) that copies every sound to the headphone jack (wearer) AND the Bluetooth speaker (panel).
+    PipeWire runs inside the desktop login; its socket /run/user/<uid>/pipewire-0 exists only while it
+    is up. Without it, aplay would fail on the pipewire device, so we use the jack directly instead.
+    """
+    runtime = _os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{_os.getuid()}"
+    if _Path(runtime, "pipewire-0").exists():
+        return "pipewire:NODE=sightwise_out"
+    return "plughw:Headphones"
+
+
+# ALSA output device for aplay. Pi: see _pi_audio_device (D52, supersedes D46's jack-only output).
+# Laptop: None = the desktop's default output. Override with the SW_AUDIO_DEVICE environment variable.
+AUDIO_DEVICE = _os.environ.get("SW_AUDIO_DEVICE") or (_pi_audio_device() if IS_PI else None)
 
 # Pre-rendered alert clips: data/clips/<phrase_id>.wav, 22050 Hz mono S16_LE (tools/generate_clips.py)
 CLIPS_DIR = _Path(__file__).resolve().parent / "data" / "clips"
