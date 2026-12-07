@@ -28,8 +28,9 @@ Muhammad Hammad ur Rehman, Ali Hamza. Hammad is the one working with you. Never 
   Neck box at the nape: Pi 4, 2S 18650 + HW-391 BMS, 3A fuse, INA219 0x40, KCD1, XL4015 5.1 V, 30 mm fan on GPIO17,
   shutdown button GPIO27, SPH0645 I2S mic, NEO-M8N GPS. Audio: wired headphones on the Pi jack (D46, no PAM8403).
 - As built by the shop (user, 2026-12-07, differs from the spec): INA219 removed (no battery voltage reading);
-  HC-SR04 powered from 3V3 with NO ECHO divider (ECHO straight to GPIO24); the ToF on XSHUT GPIO21 is on the
-  wearer's RIGHT and GPIO16 on the wearer's LEFT (swapped vs D49). GPIO21 is claimed by I2S (dtparam=i2s=on muxes
+  HC-SR04 (plain 5 V part) powered from 3V3 with NO ECHO divider (ECHO straight to GPIO24), so it gives no echo;
+  ToF sides are as in D49 (LEFT = GPIO21, RIGHT = GPIO16); the RIGHT (GPIO16) ToF is damaged and being replaced
+  (user, 2026-12-07). GPIO21 is claimed by I2S (dtparam=i2s=on muxes
   18-21) so it cannot be driven until an overlay limits i2s_pins to 18-20 (proposed, not applied).
 - Glasses cable 11 wires (3V3, 5V, GND, SDA, SCL, XSHUT1/2, INT1/2, TRIG, ECHO); ECHO divider in the box. Camera:
   15-pin ribbon 30-50 cm (D48). User 1.70 m, sensors ~1.60 m above ground (D33). C++ sw-reflex (D31).
