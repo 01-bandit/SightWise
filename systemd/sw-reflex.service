@@ -27,6 +27,13 @@ User=bandit
 Group=bandit
 SupplementaryGroups=gpio i2c audio
 WorkingDirectory=/home/bandit/sightwise
+# D52: audio goes through PipeWire ("sightwise_out" = jack + Bluetooth speaker). PipeWire runs in bandit's
+# desktop login, not as a system service, so tell this program where its socket lives...
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+# ...and at boot wait up to 30 s for that socket (the desktop autologin starts it a few seconds after us).
+# Always exits 0: if PipeWire never comes up, the program falls back to the headphone jack directly.
+# ($$ = a literal $ for the shell; systemd would otherwise try to expand it as one of its variables.)
+ExecStartPre=/bin/sh -c 'for i in $$(seq 60); do [ -S /run/user/1000/pipewire-0 ] && exit 0; sleep 0.5; done; exit 0'
 ExecStart=/home/bandit/sightwise/reflex/build/sw-reflex
 # Higher priority than normal programs (nice 0): -10 means the scheduler prefers this process when the CPU
 # is busy with YOLO. systemd sets it while still root, before switching to User=bandit, so no root is needed.

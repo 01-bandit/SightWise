@@ -44,7 +44,8 @@ TODAY="$(date +%F)"
 REBOOT_NEEDED=0
 
 APT_PACKAGES=(cmake g++ libgpiod-dev libasound2-dev libzmq3-dev i2c-tools python3-smbus2 python3-lgpio
-              espeak-ng tesseract-ocr)
+              espeak-ng tesseract-ocr
+              pipewire-alsa)   # D52: ALSA device "pipewire" so sw-reflex/aplay reach the jack + Bluetooth output
 # Same versions as requirements-pi.txt (the Pi's pip freeze, 2026-11-30)
 PIP_PACKAGES=(adafruit-circuitpython-vl53l0x==3.6.19 pyzmq==26.4.0)
 CONFIG_LINES=("dtparam=i2c_arm=on"                       # I2C bus 1 on pins 3/5 (ToF x2, INA219)
@@ -203,6 +204,17 @@ for unit in sw-reflex.service sw-main.service; do
   fi
 done
 run systemctl daemon-reload                    # make systemd re-read the unit files
+# D52: PipeWire output "sightwise_out" = jack + Bluetooth speaker. A per-user PipeWire config, so it is
+# installed as bandit into ~/.config (PipeWire reads it when the desktop session starts).
+PW_DIR="$(getent passwd "$SW_USER" | cut -d: -f6)/.config/pipewire/pipewire.conf.d"
+PW_CONF=60-sightwise-out.conf
+if [[ -f "$PW_DIR/$PW_CONF" ]] && cmp -s "$REPO/systemd/pipewire/$PW_CONF" "$PW_DIR/$PW_CONF"; then
+  echo "    $PW_CONF up to date"
+else
+  run sudo -u "$SW_USER" mkdir -p "$PW_DIR"
+  run sudo -u "$SW_USER" cp "$REPO/systemd/pipewire/$PW_CONF" "$PW_DIR/$PW_CONF"
+  echo "    PipeWire config installed: active after the next login/reboot"
+fi
 if systemctl is-enabled sightwise.service >/dev/null 2>&1; then
   run systemctl disable sightwise.service      # the old single service must not grab the camera at boot
 else

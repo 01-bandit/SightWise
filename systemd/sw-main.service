@@ -27,6 +27,13 @@ SupplementaryGroups=video audio dialout gpio i2c
 WorkingDirectory=/home/bandit/sightwise
 # Print immediately instead of buffering, so log lines appear in the journal in real time.
 Environment=PYTHONUNBUFFERED=1
+# D52: audio goes through PipeWire ("sightwise_out" = jack + Bluetooth speaker). PipeWire runs in bandit's
+# desktop login, not as a system service, so tell this program where its socket lives...
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+# ...and at boot wait up to 30 s for that socket (the desktop autologin starts it a few seconds after us).
+# Always exits 0: if PipeWire never comes up, the program falls back to the headphone jack directly.
+# ($$ = a literal $ for the shell; systemd would otherwise try to expand it as one of its variables.)
+ExecStartPre=/bin/sh -c 'for i in $$(seq 60); do [ -S /run/user/1000/pipewire-0 ] && exit 0; sleep 0.5; done; exit 0'
 ExecStart=/home/bandit/sightwise/venv/bin/python main.py
 # Cores 0, 1 and 2 for Python (YOLO uses several threads); core 3 is kept for sw-reflex.
 CPUAffinity=0 1 2
