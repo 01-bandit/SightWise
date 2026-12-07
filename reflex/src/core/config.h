@@ -43,8 +43,8 @@ private:
 struct TofHwParams {
     std::string i2c_bus = "/dev/i2c-1";
     std::string gpiochip = "/dev/gpiochip0";
-    int left_xshut = 16, left_int = 6, left_addr = 0x30;    // as built: wearer LEFT on pin 36, moved to 0x30
-    int right_xshut = 21, right_int = 26, right_addr = 0x29; // wearer RIGHT on pin 40, keeps 0x29
+    int left_xshut = 21, left_int = 26, left_addr = 0x30;   // D49, #1 LEFT moved to 0x30
+    int right_xshut = 16, right_int = 6, right_addr = 0x29; // #2 RIGHT keeps 0x29
     int timing_budget_us = 33000;
     double rate_hz = 30.0;
     bool use_int_pin = true;
