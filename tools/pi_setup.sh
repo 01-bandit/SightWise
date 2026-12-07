@@ -3,7 +3,7 @@
 #
 # What it does (each step prints what it is doing; running it twice changes nothing the second time):
 #   1. apt packages: build tools for the C++ sw-reflex, I2C/GPIO/serial libraries, espeak-ng, tesseract
-#   2. pip packages into the project venv: the Adafruit VL53L0X driver (D7 fallback) and pyzmq (IPC)
+#   2. pip packages into the project venv: the Adafruit VL53L0X driver (D7 fallback), pyzmq (IPC), Piper TTS
 #   3. /boot/firmware/config.txt: I2C on, UART on, fan overlay (GPIO17), shutdown-button overlay (GPIO27).
 #      A dated backup is made first. The existing I2S microphone overlay is kept. NO overclock is added.
 #   4. raspi-config: I2C on, serial login console OFF, serial hardware ON (the GPS uses the UART)
@@ -94,6 +94,9 @@ if [[ ! -x "$VENV/bin/pip" ]]; then
 fi
 # pip as the normal user, so the venv files stay owned by bandit (not root). Already-installed = no-op.
 run sudo -u "$SW_USER" "$VENV/bin/pip" install --quiet "${PIP_PACKAGES[@]}"
+# Piper neural TTS for free text (OCR, scene, navigation). --no-deps: a normal install pulls a newer numpy
+# that breaks scipy/ultralytics; its real dependency onnxruntime is already in the venv.
+run sudo -u "$SW_USER" "$VENV/bin/pip" install --quiet --no-deps piper-tts==1.9.0 pathvalidate==3.3.1
 
 # ---------------------------------------------------------------------------------------------------------
 step "3/7 $CONFIG"

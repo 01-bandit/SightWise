@@ -3,6 +3,9 @@
 # Raspberry Pi OS (apt); the rest from pip. Install on a fresh Pi with:
 #   python3 -m venv --system-site-packages venv && venv/bin/pip install -r requirements-pi.txt
 # System packages needed too: tesseract-ocr (+ tesseract-ocr-urd for Urdu), espeak-ng, alsa-utils.
+# Piper (neural TTS) is NOT in this file: a plain install upgrades numpy past what scipy/ultralytics accept.
+# Install it on its own with:  venv/bin/pip install --no-deps piper-tts==1.9.0 pathvalidate==3.3.1
+# (tools/pi_setup.sh does this; onnxruntime, its only real dependency, is pinned below).
 Adafruit-Blinka==9.2.0
 adafruit-circuitpython-vl53l0x==3.6.19
 ncnn==1.0.20260526
