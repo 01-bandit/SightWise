@@ -26,11 +26,45 @@ _voice = None                      # the loaded PiperVoice, shared by every call
 _voice_failed = False              # don't retry a failed load on every sentence
 _lock = threading.Lock()           # one synthesis at a time (onnxruntime session is shared)
 
+# Long-sentence splitting. Piper only returns audio once a whole chunk is synthesised, at about 0.35 s
+# of compute per second of speech on the Pi 4 (measured 2026-12-08). A 90-character OCR sentence
+# (~5.8 s of speech) therefore waits ~2 s before the first sound. Cutting it at commas lets the first
+# piece play while the next is synthesised.
+#   MAX_CHUNK_CHARS: sentences longer than this are cut at , ; : (about 3.5 s of speech at our rate).
+#   MIN_CHUNK_CHARS: pieces shorter than this are glued back to a neighbour, because a 2-word
+#                    chunk spoken alone sounds choppy (Piper ends every chunk with a falling tone).
+MAX_CHUNK_CHARS = 60
+MIN_CHUNK_CHARS = 20
+
 
 def split_sentences(text):
-    """'Chair ahead. Person on your left.' -> ['Chair ahead.', 'Person on your left.']"""
-    parts = re.split(r"(?<=[.!?])\s+", text.strip())
-    return [p for p in parts if p]
+    """Split text into chunks for streaming speech: sentences first, then long sentences at commas.
+
+    'Chair ahead. Person on your left.' -> ['Chair ahead.', 'Person on your left.']
+    'The label says paracetamol five hundred milligrams, take one tablet twice a day after meals.'
+        -> ['The label says paracetamol five hundred milligrams,',
+            'take one tablet twice a day after meals.']
+    A long sentence without any comma is left whole (cutting mid-phrase would sound wrong).
+    """
+    chunks = []
+    for sentence in re.split(r"(?<=[.!?])\s+", text.strip()):
+        if not sentence:
+            continue
+        if len(sentence) <= MAX_CHUNK_CHARS:
+            chunks.append(sentence)
+            continue
+        # Cut after , ; or : followed by a space; the punctuation stays on the left piece, so Piper
+        # still makes its short "comma pause" at the end of that piece.
+        pieces = re.split(r"(?<=[,;:])\s+", sentence)
+        merged = []
+        for piece in pieces:
+            # Glue a piece onto the previous one while either is too short to stand alone.
+            if merged and (len(merged[-1]) < MIN_CHUNK_CHARS or len(piece) < MIN_CHUNK_CHARS):
+                merged[-1] = merged[-1] + " " + piece
+            else:
+                merged.append(piece)
+        chunks.extend(merged)
+    return chunks
 
 
 def load_voice():
