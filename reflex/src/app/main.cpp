@@ -116,10 +116,41 @@ bool is_raspberry_pi() {
     return model.find("Raspberry Pi") != std::string::npos;
 }
 
-// Picks the audio sink: explicit null/file, else ALSA, else fall back to null.
+// The Pi's preferred output (D52): first "sightwise_out", the PipeWire output
+// that copies every sound to the jack (wearer) AND the Bluetooth speaker
+// (panel); if PipeWire is not running (e.g. sw-reflex started before the
+// desktop login), the headphone jack directly. The beeps never depend on
+// Bluetooth or on PipeWire being up.
+const char* kPiAudioChain = "pipewire:NODE=sightwise_out|plughw:Headphones";
+
+std::unique_ptr<AudioSink> open_one_audio(std::string dev, const AudioParams& ap, bool last);
+
+// Picks the audio sink. ap.device may be a chain "devA|devB|...": each device is
+// tried in order and the first one that opens wins ('|' because ALSA device
+// names already use ',' for their own arguments, e.g. pipewire:NODE=x,ROLE=y).
+// If none opens we fall back to the null sink (no sound, but the program runs).
 std::unique_ptr<AudioSink> open_audio(const AudioParams& ap) {
-    std::string dev = ap.device;
-    if (dev == "auto") dev = is_raspberry_pi() ? "plughw:Headphones" : "default";
+    std::string chain = ap.device;
+    if (chain == "auto") chain = is_raspberry_pi() ? kPiAudioChain : "default";
+    std::vector<std::string> devs;
+    for (size_t start = 0;;) {                 // split on '|'
+        size_t bar = chain.find('|', start);
+        devs.push_back(chain.substr(start, bar - start));
+        if (bar == std::string::npos) break;
+        start = bar + 1;
+    }
+    for (size_t i = 0; i < devs.size(); ++i) {
+        bool last = (i + 1 == devs.size());
+        if (auto sink = open_one_audio(devs[i], ap, last)) return sink;
+        logf("audio", "trying the next device in the chain: %s", devs[i + 1].c_str());
+    }
+    return nullptr;  // not reached: the last device always returns a sink
+}
+
+// Opens ONE device: explicit null/file, else ALSA. Returns nullptr when ALSA
+// fails and this is not the last device (so the caller tries the next one);
+// the last device falls back to the null sink instead.
+std::unique_ptr<AudioSink> open_one_audio(std::string dev, const AudioParams& ap, bool last) {
     std::unique_ptr<AudioSink> sink;
     std::string err;
     if (dev == "null") {
@@ -132,8 +163,10 @@ std::unique_ptr<AudioSink> open_audio(const AudioParams& ap) {
         if (dev.rfind("alsa:", 0) == 0) dev = dev.substr(5);
         sink = make_alsa_sink(dev, ap.period_us, ap.buffer_periods);
         if (!sink->open(ap.rate, &err)) {
-            logf("audio", "ALSA open failed: %s -> using the null sink (no sound)", err.c_str());
+            logf("audio", "ALSA open failed: %s%s", err.c_str(),
+                 last ? " -> using the null sink (no sound)" : "");
             sink.reset();
+            if (!last) return nullptr;   // let open_audio() try the next device
         } else {
             return sink;
         }

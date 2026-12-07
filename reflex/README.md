@@ -159,7 +159,7 @@ rc.close()
 | `sonar.echo_timeout_ms` | 30 | no falling edge within 30 ms = no echo |
 | `sonar.min_mm`, `sonar.max_mm` | 20, 4500 | plausible range |
 | `sonar.enabled` | true | |
-| `audio.device` | auto | `plughw:Headphones` on a Pi, `default` elsewhere; `null`, `file:…`, `alsa:…` |
+| `audio.device` | auto | Pi: `pipewire:NODE=sightwise_out\|plughw:Headphones` (jack + Bluetooth, else jack; D52), `default` elsewhere; `null`, `file:…`, `alsa:…`; `a\|b` tries each in order |
 | `audio.rate` | 48000 | output rate (clips are resampled) |
 | `audio.period_us`, `audio.buffer_periods` | 10000, 4 | 10 ms periods, 40 ms buffer |
 | `audio.clips_dir` | `data/clips` | relative to the working directory |
