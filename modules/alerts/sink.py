@@ -37,6 +37,7 @@ from collections import deque
 from pathlib import Path
 
 import config
+from modules.alerts.speech_gate import GATE
 from modules.speech import phrases
 
 
@@ -94,9 +95,13 @@ class ReflexSink(AlertSink):
 
     def say(self, phrase_id, priority=2, ttl_ms=config.HAZARD_TTL_MS):
         print(f"[ALERT P{priority}] {phrase_id}: {phrases.PHRASES.get(phrase_id, '?')!r} -> reflex")
-        if (self.clips_dir / f"{phrase_id}.wav").exists():
+        clip = self.clips_dir / f"{phrase_id}.wav"
+        if clip.exists():
             # The reflex finds data/clips/<clip>.wav itself; we only send the ID.
-            return bool(self.client.send_alert(priority, clip=phrase_id, ttl_ms=ttl_ms))
+            ok = bool(self.client.send_alert(priority, clip=phrase_id, ttl_ms=ttl_ms))
+            if ok:   # keep the mic deaf while it plays (speech_gate.py)
+                GATE.note(phrases.PHRASES.get(phrase_id, ""), self._clip_seconds(clip))
+            return ok
         # No clip rendered for this ID (catalog changed, clips not regenerated): speak the text live.
         return self.say_text(phrases.PHRASES.get(phrase_id, phrase_id), priority, ttl_ms=ttl_ms)
 
@@ -113,11 +118,22 @@ class ReflexSink(AlertSink):
                 continue
             self._remember(path)
             # Free text is not urgent and can be long: give it a generous ttl so it is not dropped.
-            ok = bool(self.client.send_alert(priority, wav=str(path), ttl_ms=ttl_ms or 30000)) or ok
-            total_s += wav_duration_s(path)
+            sent = bool(self.client.send_alert(priority, wav=str(path), ttl_ms=ttl_ms or 30000))
+            ok = sent or ok
+            dur = wav_duration_s(path)
+            total_s += dur
+            if sent:
+                GATE.note(sentence, dur)          # mic stays deaf while this sentence plays
         if wait and ok:
             time.sleep(total_s)                   # we can't see the reflex's playback, so wait its length
         return ok
+
+    def _clip_seconds(self, path):
+        """Clip length, read once per clip (the 260 clips never change while running)."""
+        cache = self.__dict__.setdefault("_clip_len", {})
+        if path not in cache:
+            cache[path] = wav_duration_s(path)
+        return cache[path]
 
     def _remember(self, path):
         # Keep the last 20 temp WAVs (the reflex may still be playing one); delete older ones.
@@ -296,6 +312,8 @@ class LocalSink(AlertSink):
             self._record("logged", item)
             return True
         self._record("playing", item)
+        text = phrases.PHRASES.get(item.payload, "") if item.kind == "clip" else item.payload
+        GATE.note(text, wav_duration_s(path))      # mic stays deaf while it plays (speech_gate.py)
         proc = self.popen(self.play_cmd + [str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         # Poll instead of proc.wait(), so an interrupt can stop the playback within ~20 ms.
         while proc.poll() is None:

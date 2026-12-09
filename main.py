@@ -166,6 +166,8 @@ def main(argv=None):
 
             def on_beep(msg, frame_logger=frame_logger):
                 print(f"[REFLEX] beep {msg}")
+                from modules.alerts.speech_gate import GATE, BEEP_S
+                GATE.note("", BEEP_S)             # don't let Vosk turn the beep into a word
                 if frame_logger is not None:
                     frame_logger.on_beep(msg)     # also save what the camera saw at this beep
             reflex.on_beep = on_beep
@@ -233,7 +235,8 @@ def main(argv=None):
         else:
             try:
                 from hardware.microphone import Microphone   # needs vosk + the I2S mic
-                mic = Microphone()
+                from modules.alerts.speech_gate import GATE
+                mic = Microphone(deaf_fn=GATE.is_deaf)   # deaf while SightWise talks (speaker setup)
                 mic.start()
 
                 def voice_thread():

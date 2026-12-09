@@ -20,8 +20,11 @@ GAIN = 1.0
 
 
 class Microphone:
-    def __init__(self, debug=True):
+    def __init__(self, debug=True, deaf_fn=None):
         self.debug = debug
+        # deaf_fn() -> True while SightWise itself is talking (speech_gate.GATE.is_deaf): audio is
+        # dropped exactly like pause(), so the speaker's voice never reaches the recogniser.
+        self.deaf_fn = deaf_fn
         self.commands = queue.Queue()
         self.is_listening = False
         self.is_paused = False
@@ -73,7 +76,7 @@ class Microphone:
                 if self.is_listening and self.debug:
                     print("[MIC] Audio stream ended unexpectedly")
                 break
-            if self.is_paused:
+            if self.is_paused or (self.deaf_fn is not None and self.deaf_fn()):
                 was_paused = True
                 continue
             if was_paused:

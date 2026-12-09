@@ -10,9 +10,17 @@ Order of checks for one command:
      others (D4): the old "ignore everything while navigating" rule is gone;
   3. small talk (core/conversation.py);
   4. otherwise "please say that again" (voice) or the command list (typed).
+
+Speaker setup (D52, 2026-12-09): the microphone can hear SightWise's own voice. Before any of the
+checks above, a voice command made only of words SightWise just said is dropped as an echo
+(modules/alerts/speech_gate.py). And "please say that again" is said at most once in a row: after
+that, speech it can't understand is ignored silently until a command works, so a misheard echo or
+background talk can't start an endless "please say that again" loop. One-word noise ("a", "and")
+never gets the reply at all.
 """
 
 from core.conversation import find_response, is_farewell, normalize, remember_reply, GOODBYE_REPLY
+from modules.alerts.speech_gate import GATE
 from modules.speech import phrases
 
 REPEAT_REPLY = phrases.text("sys_repeat")
@@ -25,14 +33,22 @@ UNKNOWN_COMMAND_REPLY = (
 
 
 class Assistant:
-    def __init__(self, router):
+    def __init__(self, router, gate=GATE):
         self.router = router
+        self.gate = gate
         self.conversation_active = True     # False after "goodbye"; any new command reopens it
+        self.asked_to_repeat = False        # True after "please say that again", until a command works
 
     def handle(self, source, command):
         """Return the reply text for one command, or None for nothing to say."""
         command = normalize(command)
         if not command:
+            return None
+
+        # Our own voice coming back through the mic (checked first: an echoed "Goodbye." must not
+        # count as a farewell, an echoed "say that again" must not count as the repeat command).
+        if source == "voice" and self.gate.is_echo(command):
+            print(f"[VOICE] Ignored (echo of our own speech): {command}")
             return None
 
         if is_farewell(command):
@@ -44,12 +60,14 @@ class Assistant:
         self.conversation_active = True
 
         if self.router.can_handle(command):
+            self.asked_to_repeat = False
             reply = self.router.route(command)
             remember_reply(reply)
             return reply
 
         reply = find_response(command)
         if reply:
+            self.asked_to_repeat = False
             print(f"\n[COMMAND] {command}")
             remember_reply(reply)
             return reply
@@ -57,5 +75,12 @@ class Assistant:
         if source == "typed":
             return UNKNOWN_COMMAND_REPLY
 
+        if len(command.split()) < 2:
+            print(f"\n[VOICE] Ignored (one word, not a command): {command}")
+            return None
+        if self.asked_to_repeat:
+            print(f"\n[VOICE] Not understood, already asked once: {command}")
+            return None
         print(f"\n[VOICE] Not understood: {command}")
+        self.asked_to_repeat = True
         return REPEAT_REPLY
