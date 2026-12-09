@@ -249,5 +249,6 @@ reflex/
   src/hw/     i2c_dev, vl53l0x, gpio (libgpiod v2), sensors_real, sensors_fake,
               audio_alsa, audio_null, ipc_zmq
   src/app/    main, reflex_app (logic thread + command handler), audio_player
-  tests/      check.h + test_{median,floor,tof_policy,arbiter,protocol,misc,audio_player}.cpp
+  ../tests/reflex/  check.h + test_{median,floor,tof_policy,arbiter,protocol,misc,sensor_log,audio_player}.cpp
+              (kept with the project's other tests; CMakeLists.txt builds them from there)
 ```

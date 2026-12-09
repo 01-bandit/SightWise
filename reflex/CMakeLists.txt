@@ -110,15 +110,17 @@ target_link_libraries(sw-reflex PRIVATE reflex_hw)
 
 # ---------------------------------------------------------------- tests
 enable_testing()
+# The tests live with the rest of the project's tests, in <repo>/tests/reflex.
+set(REFLEX_TEST_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../tests/reflex)
 foreach(t median floor tof_policy arbiter protocol misc sensor_log)
-  add_executable(test_${t} tests/test_${t}.cpp)
-  target_include_directories(test_${t} PRIVATE tests)
+  add_executable(test_${t} ${REFLEX_TEST_DIR}/test_${t}.cpp)
+  target_include_directories(test_${t} PRIVATE ${REFLEX_TEST_DIR})
   target_link_libraries(test_${t} PRIVATE reflex_core)
   target_compile_definitions(test_${t} PRIVATE REFLEX_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME ${t} COMMAND test_${t})
 endforeach()
 # The audio player test needs the null sink from reflex_hw (no hardware used).
-add_executable(test_audio_player tests/test_audio_player.cpp src/app/audio_player.cpp)
-target_include_directories(test_audio_player PRIVATE tests)
+add_executable(test_audio_player ${REFLEX_TEST_DIR}/test_audio_player.cpp src/app/audio_player.cpp)
+target_include_directories(test_audio_player PRIVATE ${REFLEX_TEST_DIR})
 target_link_libraries(test_audio_player PRIVATE reflex_hw)
 add_test(NAME audio_player COMMAND test_audio_player)

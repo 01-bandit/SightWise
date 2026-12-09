@@ -8,8 +8,8 @@
 #include <chrono>
 #include <thread>
 
-#include "../src/app/audio_player.h"
-#include "../src/core/clock.h"
+#include "../../reflex/src/app/audio_player.h"
+#include "../../reflex/src/core/clock.h"
 #include "check.h"
 
 using namespace sw;

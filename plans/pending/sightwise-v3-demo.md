@@ -114,7 +114,7 @@ Files to touch: `tools/probes/*`, `docs/probes.md`
 
 #### Step 1.1: C++ VL53L0X read on the Pi (Size: M)
 - Acceptance: a minimal C++ program (port of the Pololu VL53L0X driver to Linux i2c-dev) prints distances from the existing ToF at ≥ 20 Hz.
-- Verification (Pi): `./build/tof_probe` prints mm values matching `tof_test.py` within ±30 mm.
+- Verification (Pi): `./build/tof_probe` prints mm values matching `tests/hardware/test_tof.py` within ±30 mm.
 - Files: `reflex/src/vl53l0x.{h,cpp}`, `reflex/tools/tof_probe.cpp`, `reflex/CMakeLists.txt`
 - Test seams: side-by-side with the Python reading
 - Blocked by: 0.2
@@ -270,7 +270,7 @@ Files to touch: `modules/ocr/reader.py`, `modules/currency/detector.py`, `core/c
 
 #### Step 6.2: Currency on full-res still (Size: S)
 - Acceptance: currency uses `capture_still()`; compare accuracy full frame vs centre crop on 5 notes; keep the better one.
-- Verification (Pi): `venv/bin/python test_currency_detector.py --still`
+- Verification (Pi): `venv/bin/python tests/models/test_currency_detector.py --still`
 - Blocked by: 3.1
 
 ### Phase 7: Commands and integration (Nov 30–Dec 2)

@@ -1,3 +1,6 @@
+import sys as _sys, pathlib as _pathlib
+_sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parents[2]))  # repo root: lets `import core/hardware/...` work from here
+
 import cv2
 
 from hardware.camera import CameraHandler

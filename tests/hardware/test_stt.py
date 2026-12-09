@@ -3,7 +3,7 @@ import numpy as np
 from vosk import Model, KaldiRecognizer, SetLogLevel
 
 SetLogLevel(-1)
-MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "vosk-model-small-en-us-0.15")
+MODEL = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "models", "vosk-model-small-en-us-0.15")
 RATE = 16000
 FRAMES = 4000
 GAIN = 1.0

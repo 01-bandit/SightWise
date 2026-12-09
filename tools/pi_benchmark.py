@@ -8,7 +8,7 @@ Setup on the Pi (64-bit Raspberry Pi OS):
   python3 -m venv ~/sw-venv && source ~/sw-venv/bin/activate
   pip install ultralytics onnxruntime ncnn psutil ai-edge-litert
 Copy from the laptop:  scp -r quantization/results/<name> pi@<pi>:~/sightwise/
-Run:  python pi_benchmark.py --results ~/sightwise/<name> --runs 100
+Run:  python tools/pi_benchmark.py --results ~/sightwise/<name> --runs 100
 """
 import argparse
 import json

@@ -49,7 +49,7 @@ Muhammad Hammad ur Rehman, Ali Hamza. Hammad is the one working with you. Never 
 ## Commands
 - Deploy: `./tools/deploy.sh` (push; `--dry-run`; `pull docs`). Excludes venv/, data/, cache/, cad/, plans/, .git/.
 - Baseline probe (on the Pi, service stopped): `venv/bin/python tools/latency_probe.py --seconds 60` → `docs/baseline.md`.
-- Tests: `~/.venvs/sw/bin/python -m pytest` (repo root).
+- Tests (all under `tests/`): `~/.venvs/sw/bin/python -m pytest` (repo root; runs `tests/unit`). C++: `cmake -S reflex -B reflex/build && cmake --build reflex/build && (cd reflex/build && ctest)` (sources in `tests/reflex`). `tests/hardware` (Pi camera/mic/sensors) and `tests/models` (model files) are manual scripts: run from the repo root, e.g. `venv/bin/python tests/hardware/test_tof.py`. Map/GPS scripts: `tools/nav/`.
 - Report: `cd ~/Desktop/SightWise/Revised___Final_Report_Development___FYP2 && make` (needs TeX Live).
 - Diagram: `python3 docs/diagram/make_wiring_diagram.py`, then the chrome command in its docstring.
 - CAD (history only; laptop, `cd cad`, python = `~/.venvs/cad/bin/python`): `python frame.py && python neck_unit.py` (exports),
