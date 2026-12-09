@@ -13,8 +13,12 @@
 //   2. "close" = median < 500 mm;
 //   3. beep when close for 2 consecutive readings AND at least 5 s have passed
 //      since this sensor's last beep (cooldown);
-//   4. after a beep the consecutive counter restarts, so if the user is STILL
-//      close when the cooldown ends, the policy beeps again (repeat reminder).
+//   4. after a beep the object is "announced": while it stays at about the same
+//      distance there is NO further beep (2026-12-10: standing still in front of
+//      a desk or a person gave a beep every 3-5 s). It beeps again only if
+//      a) it came rebeep_closer_mm (250 mm) closer than at the last beep, or
+//      b) it went away (median >= close_mm + release_mm, or no echo) and came back.
+//      rebeep_closer_mm = 0 restores the old "repeat every cooldown" reminder.
 // Pure logic: time is passed in (now_ms), so tests can fake the clock.
 // =============================================================================
 #pragma once
@@ -31,6 +35,8 @@ struct TofParams {
     int cooldown_ms = 5000;     // min time between two beeps of the same sensor
     int median_window = 3;      // readings in the median
     int out_of_range_mm = 8000; // VL53L0X reports ~8190 when it sees nothing
+    int rebeep_closer_mm = 250; // beep again only if this much closer than at the last beep (0 = old repeat)
+    int release_mm = 100;       // "gone" = median at least this far beyond close_mm (hysteresis)
 };
 
 class TofBeepPolicy {
@@ -51,6 +57,8 @@ private:
     int close_run_ = 0;
     bool has_beeped_ = false;
     int64_t last_beep_ms_ = 0;
+    bool engaged_ = false;   // beeped for an object that is still there
+    int beep_mm_ = 0;        // its distance at the last beep
 };
 
 }  // namespace sw

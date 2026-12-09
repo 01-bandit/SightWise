@@ -118,6 +118,8 @@ Settings settings_from(const Config& c, std::vector<std::string>* unknown) {
     I("tof.cooldown_ms", s.tof.cooldown_ms);
     I("tof.median_window", s.tof.median_window);
     I("tof.out_of_range_mm", s.tof.out_of_range_mm);
+    I("tof.rebeep_closer_mm", s.tof.rebeep_closer_mm);
+    I("tof.release_mm", s.tof.release_mm);
     S("tof.i2c_bus", s.tof_hw.i2c_bus);
     S("tof.gpiochip", s.tof_hw.gpiochip);
     I("tof.left_xshut", s.tof_hw.left_xshut);
@@ -147,6 +149,8 @@ Settings settings_from(const Config& c, std::vector<std::string>* unknown) {
     I("front.cooldown_ms", s.front.cooldown_ms);
     I("front.median_window", s.front.median_window);
     I("front.out_of_range_mm", s.front.out_of_range_mm);
+    I("front.rebeep_closer_mm", s.front.rebeep_closer_mm);
+    I("front.release_mm", s.front.release_mm);
     S("sonar.gpiochip", s.sonar_hw.gpiochip);
     I("sonar.trig", s.sonar_hw.trig);
     I("sonar.echo", s.sonar_hw.echo);

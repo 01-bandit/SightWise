@@ -12,8 +12,14 @@
 using namespace sw;
 
 namespace {
+TofParams legacy_repeat() {  // rebeep_closer_mm = 0: the old "repeat every cooldown" reminder
+    TofParams p;
+    p.rebeep_closer_mm = 0;
+    return p;
+}
 struct Feed {
-    TofBeepPolicy pol{TofParams{}};
+    explicit Feed(TofParams p = TofParams{}) : pol(p) {}
+    TofBeepPolicy pol;
     int64_t t = 0;
     int beeps = 0;
     bool push(int mm) {
@@ -49,8 +55,8 @@ TEST(single_close_reading_is_ignored) {
     CHECK_EQ(f.beeps, 0);
 }
 
-TEST(cooldown_five_seconds_then_repeat) {
-    Feed f;
+TEST(cooldown_five_seconds_then_repeat_in_legacy_mode) {
+    Feed f(legacy_repeat());
     int64_t first = -1, second = -1;
     for (int k = 0; k < 400; ++k) {  // stay close for ~13 s
         int64_t t = f.t;
@@ -64,6 +70,29 @@ TEST(cooldown_five_seconds_then_repeat) {
     CHECK(second - first >= 5000);
     CHECK(second - first < 5100);  // repeats promptly once the cooldown ends
     CHECK_EQ(f.beeps, 3);          // t ~0.07, ~5.1, ~10.1 s
+}
+
+TEST(object_that_stays_put_beeps_only_once) {
+    Feed f;
+    for (int k = 0; k < 400; ++k) f.push(350 + (k % 7) * 10);  // ~13 s at 350-410 mm (sensor noise)
+    CHECK_EQ(f.beeps, 1);
+}
+
+TEST(beeps_again_when_it_comes_250_mm_closer) {
+    Feed f;
+    for (int k = 0; k < 200; ++k) f.push(450);   // 6.6 s at 450 mm: one beep
+    CHECK_EQ(f.beeps, 1);
+    for (int k = 0; k < 100; ++k) f.push(300);   // 150 mm closer: not enough
+    CHECK_EQ(f.beeps, 1);
+    for (int k = 0; k < 100; ++k) f.push(180);   // 270 mm closer than the beep at 450: news
+    CHECK_EQ(f.beeps, 2);
+}
+
+TEST(hovering_at_the_threshold_does_not_rebeep) {
+    Feed f;
+    for (int k = 0; k < 30; ++k) f.push(450);                  // arrives: one beep
+    for (int k = 0; k < 400; ++k) f.push(k % 3 ? 470 : 560);   // then wobbles 470-560 mm for 13 s
+    CHECK_EQ(f.beeps, 1);   // 560 < close + release (600): still the same object
 }
 
 TEST(moving_away_resets_confirmation) {
@@ -116,11 +145,19 @@ TEST(front_single_reading_glitch_ignored) {
     CHECK_EQ(f.beep_t.size(), 0u);
 }
 
-TEST(front_person_standing_close_repeats_after_cooldown) {
+TEST(front_person_standing_close_beeps_once) {
     FrontFeed f;
-    for (int k = 0; k < 61; ++k) f.push(1200);  // 4 s in front of the user
-    CHECK_EQ(f.beep_t.size(), 2u);
-    CHECK(f.beep_t[1] - f.beep_t[0] >= 3000);
+    for (int k = 0; k < 300; ++k) f.push(1200);  // 20 s in front of the user, nobody moves
+    CHECK_EQ(f.beep_t.size(), 1u);
+}
+
+TEST(front_new_rebeep_keys_are_read_from_the_ini) {
+    Config c;
+    std::string err;
+    CHECK(c.set("front.rebeep_closer_mm=0", &err));
+    CHECK(c.set("tof.release_mm=50", &err));
+    CHECK_EQ(settings_from(c).front.rebeep_closer_mm, 0);
+    CHECK_EQ(settings_from(c).tof.release_mm, 50);
 }
 
 TEST(front_mode_is_default_and_floor_selectable) {
