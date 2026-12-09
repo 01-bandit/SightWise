@@ -66,7 +66,11 @@ class Assistant:
             return None
 
         if self.standby:
-            if commands.is_wake(command):
+            # Wake on the exact phrase, or on anything that starts with "sight wise" (except standby
+            # itself): Whisper heard "sight wise wake up" as "sight wise review" in the 2026-12-10 test
+            # and the glasses stayed asleep. "Sight wise" + anything is a deliberate address.
+            if commands.is_wake(command) or (command.startswith("sight wise")
+                                             and not commands.is_standby(command)):
                 self.standby = False
                 self.asked_to_repeat = False
                 print("[SYSTEM] Awake: voice commands on.")

@@ -135,7 +135,11 @@ class WhisperTranscriber:
         audio = pcm_int16.astype(np.float32) / 32768.0
         segments, _info = self.model.transcribe(
             audio, language="en", beam_size=1, condition_on_previous_text=False,
-            without_timestamps=True, vad_filter=False, initial_prompt=self.prompt)
+            without_timestamps=True, vad_filter=False, initial_prompt=self.prompt,
+            # A command is a few words. Whisper can get stuck repeating itself on unclear audio
+            # ("I'm going to go to the hospital, and I'm going to go to ..." took 22.5 s on the Pi);
+            # 40 tokens (~30 words) caps that at ~2 s of decoding.
+            max_new_tokens=config.WHISPER_MAX_TOKENS)
         segs = [{"text": s.text, "no_speech_prob": s.no_speech_prob, "avg_logprob": s.avg_logprob}
                 for s in segments]          # the generator does the work here
         return "".join(s["text"] for s in segs), segs

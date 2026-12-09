@@ -51,6 +51,20 @@ def test_typed_commands_work_in_standby():
     assert a.handle("typed", "scan") == "did scan"
 
 
+def test_misheard_wake_phrase_starting_with_sight_wise_still_wakes():
+    _, a = make()
+    a.handle("voice", "standby")
+    assert a.handle("voice", "sight wise review") == WAKE_REPLY      # seen in the 2026-12-10 test
+    assert not a.standby
+
+
+def test_sight_wise_standby_keeps_it_asleep():
+    _, a = make()
+    a.handle("voice", "standby")
+    assert a.handle("voice", "sight wise standby") is None
+    assert a.standby
+
+
 def test_plain_wake_up_does_not_wake():
     _, a = make()
     a.handle("voice", "standby")

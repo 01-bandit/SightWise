@@ -138,6 +138,7 @@ WHISPER_MAX_NO_SPEECH = 0.6               # drop if every segment is probably no
 WHISPER_MIN_LOGPROB = -1.0                # drop if the average token log-probability is below this
 WHISPER_PROMPT = ("Sight Wise voice commands: what is in front of me, read text, identify currency, "
                   "indoor mode, outdoor mode, standby, sight wise wake up, take me to the hospital.")
+WHISPER_MAX_TOKENS = 40                   # cap on decoded tokens per utterance (stuck loops)
 MIC_GAIN = 1.0
 
 # Local LLM for general conversation (core/llm.py): llama.cpp's llama-server on the Pi
