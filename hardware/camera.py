@@ -109,6 +109,10 @@ class CameraHandler:
         if not self.is_running or self.camera is None:
             print("[CAMERA] Camera is not running.")
             return None
+        if not config.STILL_FULL_RES:
+            # 2026-12-10: OCR and currency use the 720x1280 stream frame. The full-resolution still
+            # (sensor mode switch + autofocus check) added ~0.5-2.5 s to every "read text".
+            return self.get_frame()
         try:
             # "focused" must hold on two consecutive frames: while continuous AF is still settling it
             # can report focused for one frame (measured: one soft still in four without this check)

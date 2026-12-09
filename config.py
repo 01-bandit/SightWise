@@ -27,6 +27,7 @@ CAMERA_TILT_DEG = 13.0
 # images. The stream becomes portrait (720x1280), so the Camera Module 3's 66 x 41 deg field of view
 # swaps: 41 deg across, 66 deg up-down.
 CAMERA_ROTATION = 90
+STILL_FULL_RES = False          # OCR/currency: False = the stream frame (fast), True = 12 MP still (slow)
 _CAM_FOV_WIDE, _CAM_FOV_NARROW = 66.0, 41.0     # Camera Module 3, 16:9 full-FOV mode
 _PORTRAIT = CAMERA_ROTATION in (90, 270)
 CAMERA_VFOV_DEG = _CAM_FOV_WIDE if _PORTRAIT else _CAM_FOV_NARROW
