@@ -36,3 +36,8 @@ models/piper/
 
 # per-run sensor CSVs + camera frames written on the Pi (reflex.ini [log])
 logs/
+
+# big model files (copied to the Pi by deploy.sh, not stored in git)
+models/faster-whisper-*/
+models/llm/
+models/vosk-model-en-us-*/

@@ -66,6 +66,26 @@ def all_phrases():
     return out
 
 
+def match(text, cutoff=0.85):
+    """Free text from Whisper -> the closest command phrase, or the text itself if none is close.
+
+    Whisper writes real sentences ("What's in front of me?", "Read the text.") and sometimes small
+    slips ("identify the currency note" vs "identify currency note"). Exact phrases win; otherwise
+    the most similar phrase (difflib ratio = 2 x matching characters / total characters) is used if
+    it is at least `cutoff` alike. Anything else is returned unchanged: it is conversation, which
+    the assistant answers with the small talk table or the local LLM.
+    """
+    import difflib
+    t = conversation.normalize(text).strip(" .,!?").replace("'", "")
+    if not t:
+        return t
+    phrases = all_phrases()
+    if t in phrases:
+        return t
+    best = difflib.get_close_matches(t, phrases, n=1, cutoff=cutoff)
+    return best[0] if best else t
+
+
 def grammar():
     """Vosk grammar: the phrase list plus "[unk]", which absorbs everything else."""
     return all_phrases() + ["[unk]"]

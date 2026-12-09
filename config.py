@@ -119,3 +119,22 @@ REFLEX_WAIT_S = 20.0 if IS_PI else 0.0
 # (grammar mode always returns the closest command, even for noise). Tune from the [MIC] log lines.
 VOSK_GRAMMAR = True
 VOSK_MIN_CONFIDENCE = 0.60
+
+# Speech-to-text engine (2026-12-09): "whisper" (faster-whisper, hardware/whisper_mic.py) or "vosk"
+# (hardware/microphone.py, grammar mode). If Whisper can't load, main.py falls back to Vosk.
+STT_ENGINE = "whisper"
+WHISPER_MODEL = "base.en"                 # or "tiny.en": about twice as fast, less accurate
+WHISPER_MODEL_DIR = _Path(__file__).resolve().parent / "models" / f"faster-whisper-{WHISPER_MODEL}"
+WHISPER_THREADS = 2                       # of sw-main's 3 cores; YOLO keeps the third
+WHISPER_MAX_NO_SPEECH = 0.6               # drop if every segment is probably not speech
+WHISPER_MIN_LOGPROB = -1.0                # drop if the average token log-probability is below this
+WHISPER_PROMPT = ("Sight Wise voice commands: what is in front of me, read text, identify currency, "
+                  "indoor mode, outdoor mode, standby, sight wise wake up, take me to the hospital.")
+MIC_GAIN = 1.0
+
+# Local LLM for general conversation (core/llm.py): llama.cpp's llama-server on the Pi
+# (systemd/sw-llm.service) with a small quantized model. Only speech that is not a command goes to it.
+LLM_ENABLED = True
+LLM_URL = "http://127.0.0.1:8090"
+LLM_TIMEOUT_S = 20.0
+LLM_MAX_TOKENS = 60                       # about two short sentences

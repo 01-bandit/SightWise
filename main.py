@@ -43,6 +43,18 @@ from modules.speech import phrases
 EXIT_WORDS = ["exit", "quit", "shutdown"]
 
 
+
+def make_microphone(deaf_fn):
+    """Speech recogniser chosen by config.STT_ENGINE: faster-whisper, else the Vosk fallback."""
+    if config.STT_ENGINE == "whisper":
+        try:
+            from hardware.whisper_mic import WhisperMicrophone
+            return WhisperMicrophone(deaf_fn=deaf_fn)
+        except Exception as e:                       # package or model missing: keep a working mic
+            print(f"[SYSTEM WARNING] faster-whisper unavailable ({type(e).__name__}: {e}); using Vosk")
+    from hardware.microphone import Microphone   # needs vosk + the I2S mic
+    return Microphone(deaf_fn=deaf_fn)
+
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description="SightWise smart glasses")
     ap.add_argument("--source", default="picam",
@@ -217,7 +229,14 @@ def main(argv=None):
             perception=perception,
             say_fn=nav_say,
         )
-        assistant = Assistant(router)
+        llm = None
+        if config.LLM_ENABLED:
+            # General conversation (llama-server, systemd/sw-llm.service). Optional: if it is not
+            # running, unknown speech gets "please say that again" as before.
+            from core.llm import LocalLLM
+            llm = LocalLLM()
+            print("[LLM] conversation model " + ("ready" if llm.available() else "not running (skipped)"))
+        assistant = Assistant(router, llm=llm)
 
         # ---- command input -----------------------------------------------------------------------
         command_queue = queue.Queue()       # items: (source, text), source = "typed" or "voice"
@@ -234,9 +253,8 @@ def main(argv=None):
             threading.Thread(target=input_thread, name="TypedInput", daemon=True).start()
         else:
             try:
-                from hardware.microphone import Microphone   # needs vosk + the I2S mic
                 from modules.alerts.speech_gate import GATE
-                mic = Microphone(deaf_fn=GATE.is_deaf)   # deaf while SightWise talks (speaker setup)
+                mic = make_microphone(deaf_fn=GATE.is_deaf)   # deaf while SightWise talks (speaker setup)
                 mic.start()
 
                 def voice_thread():

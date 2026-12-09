@@ -22,6 +22,10 @@ Standby (2026-12-09): "standby" makes the assistant ignore every voice command s
 "sight wise wake up". For presentations, so talking to an audience never triggers replies. Only
 the voice side sleeps: obstacle beeps and hazard warnings come from other threads and keep going.
 Typed commands still work in standby (they can't be accidental).
+
+General conversation (2026-12-09): voice input of two or more words that is neither a command nor
+small talk goes to the local LLM (core/llm.py) when it is running. If it is down or too slow, the
+"please say that again" rule above applies.
 """
 
 from core import commands
@@ -41,9 +45,10 @@ UNKNOWN_COMMAND_REPLY = (
 
 
 class Assistant:
-    def __init__(self, router, gate=GATE):
+    def __init__(self, router, gate=GATE, llm=None):
         self.router = router
         self.gate = gate
+        self.llm = llm                      # core.llm.LocalLLM or None: answers general conversation
         self.conversation_active = True     # False after "goodbye"; any new command reopens it
         self.asked_to_repeat = False        # True after "please say that again", until a command works
         self.standby = False                # True after "standby", until a wake phrase
@@ -105,6 +110,15 @@ class Assistant:
         if len(command.split()) < 2:
             print(f"\n[VOICE] Ignored (one word, not a command): {command}")
             return None
+        if self.llm is not None:
+            # Not a command and not small talk: a question for the local LLM (core/llm.py).
+            print(f"\n[LLM] Question: {command}")
+            reply = self.llm.reply(command)
+            if reply:
+                self.asked_to_repeat = False
+                print(f"[LLM] Answer: {reply}")
+                remember_reply(reply)
+                return reply
         if self.asked_to_repeat:
             print(f"\n[VOICE] Not understood, already asked once: {command}")
             return None
