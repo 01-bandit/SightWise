@@ -1,0 +1,39 @@
+# sw-llm.service - small local LLM for general conversation (core/llm.py), 2026-12-09
+#
+# llama.cpp's llama-server (cross-compiled on the laptop for the Pi 4; binary in bin/, not in git)
+# serving Qwen2.5-0.5B-Instruct, 4-bit (models/llm/, ~470 MB file, ~500 MB RAM).
+# OpenAI-compatible API on localhost only: http://127.0.0.1:8090/v1/chat/completions
+#
+# sw-main works without it (unknown speech then gets "please say that again"), so nothing
+# depends on this service and it may start after sw-main.
+# Install: sudo install -m 0644 systemd/sw-llm.service /etc/systemd/system/ && sudo systemctl enable --now sw-llm
+
+[Unit]
+Description=SightWise local LLM (llama-server, Qwen2.5-0.5B-Instruct Q4_K_M)
+After=local-fs.target
+ConditionFileIsExecutable=/home/bandit/sightwise/bin/llama-server
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=bandit
+Group=bandit
+WorkingDirectory=/home/bandit/sightwise
+# -t 2: two threads (generation is memory-bound on the Pi; more threads barely help and would take
+#       cores from YOLO). -c 1024: short context, enough for a few turns of chat, saves RAM.
+# --parallel 1: one user. --host 127.0.0.1: never reachable from the network.
+ExecStart=/home/bandit/sightwise/bin/llama-server -m models/llm/qwen2.5-0.5b-instruct-q4_k_m.gguf \
+  --host 127.0.0.1 --port 8090 -t 2 -c 1024 --parallel 1
+# Lower priority than sw-reflex (-10) and sw-main (0): a chat answer may wait, hazard alerts may not.
+Nice=10
+# Same cores as sw-main (0-2); core 3 stays free for sw-reflex.
+CPUAffinity=0 1 2
+Restart=always
+RestartSec=5
+ExecStopPost=+/bin/sh -c '[ "$$SERVICE_RESULT" = success ] || { sync; echo 3 > /proc/sys/vm/drop_caches; }'
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sw-llm
+
+[Install]
+WantedBy=multi-user.target
