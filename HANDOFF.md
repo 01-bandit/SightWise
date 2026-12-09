@@ -25,6 +25,11 @@ Report due **Sun Dec 6** · hardware back **Mon Dec 7** · freeze **Tue Dec 8** 
 - **Camera ribbon:** 15-pin, 30-50 cm, found (D48). No HDMI adapter.
 - **Room reconstruction:** future work only (D44, confirmed 2026-12-04). Goes in the report as a considered
   alternative.
+- **Future work: retrain the detectors on our own head-mounted frames** (user, 2026-12-10). Several classes are
+  weak in the evaluations (indoor AP50: medicine box 0.00, travel bag 0.02, medicine strip 0.16, person 0.29;
+  outdoor raw label `speed_breaker` 0.08). That is a training-data problem, not a threshold problem, so no
+  threshold was lowered. Plan: label 300-500 of the ~3,100 frames in `pi_logs/` (camera at eye height, the real
+  viewpoint) and fine-tune. No retraining before the demo; meanwhile the weakest classes are ask-only.
 - **Perception core written, NOT committed yet:** `modules/perception/` (classes, detector, tracker, hazard, run),
   `tests/unit/` (19 pass with `~/.venvs/sw/bin/python -m pytest`), `config.py`, `pytest.ini`. Not in `main.py` yet.
 - **Committed earlier:** Phase 0; camera 720p stream + fast stills (commits e9372d1, adfa184, 2deea5d).

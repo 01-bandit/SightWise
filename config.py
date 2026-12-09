@@ -43,7 +43,7 @@ HAZARD_REPEAT_CLOSER_M = 0.7      # ...or if it got this much closer
 HAZARD_MIN_REPEAT_S = 60.0        # and never the same (class, side) twice within 60 s
 HAZARD_REPEAT_CLOSING_MPS = 0.5   # ...or approaches faster than this
 HAZARD_MIN_CONF = 0.5             # detections below this confidence never alert
-TRACK_MIN_HITS = 3                # frames in a row before a track counts (was 2)
+TRACK_MIN_HITS = 2                # frames in a row before a track counts (warnings while walking)
 FRONT_SENSOR_MAX_AGE_S = 0.5      # front ultrasonic reading older than this is ignored
 
 # ---------------------------------------------------------------------------
@@ -179,3 +179,10 @@ GENERAL_TTL_MS = 2000         # dropped if it could not start within 2 s (old ne
 # "What is in front of me" / "is there a ...": everything seen in the last few seconds, because
 # detection slows to 1 frame/s while Whisper works and tracks have to be re-confirmed afterwards.
 DESCRIBE_MEMORY_S = 5.0
+
+# Raw model labels that are never used (2026-12-10): the outdoor model has two speed-breaker labels;
+# "speed_breaker" has AP50 0.08 (noise), "Speed Breaker" 0.40 (kept). Both map to one class, so the
+# weak one is dropped by its raw label, before tracking.
+SILENCED_RAW_LABELS = {"speed_breaker"}
+# Self-detection filter (detector.is_self): low-confidence "person" boxes at the bottom of the frame.
+SELF_FILTER_MAX_CONF = 0.45

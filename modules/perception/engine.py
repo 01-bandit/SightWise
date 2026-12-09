@@ -12,8 +12,8 @@ Why a thread of its own: warnings must keep coming while the user is doing somet
 text, navigating, chatting). Nothing in the command path ever waits for this loop or stops it; only
 stop() at system shutdown does (D4, D17).
 
-The tracker's current confirmed tracks are the "world model": "what is in front of me?" is answered
-from them instantly with describe(), instead of running a fresh, blocking detection.
+"What is in front of me?" / "is there a ...?" (describe(), find()) run ONE fresh detection on the newest
+frame (~0.3 s, no confirmation wait) and merge it with every track seen in the last 5 s (2026-12-10).
 
 Mode switch (indoor/outdoor): set_mode() only records the wish; the loop swaps the YOLO model between
 two frames, so a model is never replaced while it is in the middle of a detection.
@@ -24,7 +24,7 @@ import time
 from collections import deque
 
 from modules.perception import classes
-from modules.perception.detector import Detector
+from modules.perception.detector import Detector, keep
 from modules.perception.hazard import Geometry, HazardScorer, hazard_score
 from modules.perception.provisional import provisional_hazard_score
 from modules.speech import phrases
@@ -91,6 +91,7 @@ class PerceptionEngine:
         self._front = (None, -1e9)        # (metres or None, time.monotonic()) of the last front ultrasonic reading
         self.speak_distances = True       # False after "safety off": say "Person ahead.", no metres / "close"
         self._recent = {}                 # track id -> (snapshot entry, time last seen), DESCRIBE_MEMORY_S
+        self._detect_lock = threading.Lock()  # one detector call at a time (perception + on-request scans)
 
         self._last_seq = None
         self._stop = threading.Event()
@@ -218,7 +219,8 @@ class PerceptionEngine:
             self.scorer = HazardScorer(geo, score_fn=self.score_fn, front_m_fn=self.front_m)
 
         t0 = time.perf_counter()
-        detections = self.detector.detect(frame)
+        with self._detect_lock:                 # the assistant thread may run a fresh detection too
+            detections = keep(self.detector.detect(frame), frame.shape[0])
         self._detect_ms.append(1000 * (time.perf_counter() - t0))
         tracks = self.tracker.update(detections, t)
         events = self.scorer.update(tracks, t)
@@ -275,14 +277,41 @@ class PerceptionEngine:
             age = None if self._snapshot_time is None else time.monotonic() - self._snapshot_time
             return list(self._snapshot), age
 
-    def recent(self):
-        """Objects seen in the last DESCRIBE_MEMORY_S, one per (class, side), nearest kept. None = no camera."""
+    def _fresh(self):
+        """ONE detection on the newest frame, for a question (no tracking, no confirmation wait)."""
+        if self.detector is None or self.scorer is None or self.source is None:
+            return []
+        slot = self.source.latest()
+        if slot is None:
+            return []
+        frame = slot[0]
+        geo = self.scorer.geo
+        with self._detect_lock:
+            dets = keep(self.detector.detect(frame), frame.shape[0])
+        out = []
+        for d in dets:
+            ci = classes.info(d.cls)
+            out.append({"id": None, "cls": ci.name, "role": ci.role, "side": geo.side(d.box),
+                        "distance_m": geo.distance(d.box, ci), "box": d.box})
+        return out
+
+    def recent(self, fresh=True):
+        """What is in front now: one fresh detection + everything seen in the last DESCRIBE_MEMORY_S.
+
+        One entry per (class, side), nearest kept. Ranked by what is most in front: box centre nearest
+        the image centre (in thirds), then bigger boxes, then nearer. None = the camera is not working.
+        """
         tracks, age = self.snapshot()
         if age is None or age > 10.0:
             return None
         now = time.monotonic()
         with self._lock:
             items = [it for it, ts in self._recent.values() if now - ts <= config.DESCRIBE_MEMORY_S]
+        if fresh:
+            try:
+                items = self._fresh() + items
+            except Exception as e:                  # a failed extra detection must not lose the answer
+                print(f"[PERCEPTION] fresh detection failed: {type(e).__name__}: {e}")
         merged = {}
         for it in items:          # the same laptop tracked twice is said once
             key = (it["cls"], it["side"])
@@ -290,9 +319,17 @@ class PerceptionEngine:
             if old is None or (it["distance_m"] is not None
                                and (old["distance_m"] is None or it["distance_m"] < old["distance_m"])):
                 merged[key] = it
-        out = list(merged.values())
-        out.sort(key=lambda s: (s["distance_m"] is None, s["distance_m"] or 0.0))   # nearest first
-        return out
+        geo = self.scorer.geo if self.scorer is not None else None
+
+        def rank(s):
+            x1, y1, x2, y2 = s["box"]
+            if geo is None:
+                return (0, 0.0, s["distance_m"] if s["distance_m"] is not None else 99.0)
+            off = abs((x1 + x2) / 2 - geo.W / 2) / (geo.W / 2)          # 0 = centre, 1 = edge
+            area = (x2 - x1) * (y2 - y1) / (geo.W * geo.H)
+            return (min(int(off * 3), 2), -round(area, 2),
+                    s["distance_m"] if s["distance_m"] is not None else 99.0)
+        return sorted(merged.values(), key=rank)
 
     def _say_item(self, s):
         where = {"left": "on your left", "ahead": "ahead", "right": "on your right"}[s["side"]]

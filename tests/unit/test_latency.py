@@ -75,10 +75,12 @@ def _engine_with(items):
     import time
     from modules.perception.engine import PerceptionEngine
     eng = PerceptionEngine(source=None, sink=None, model_loader=lambda m: None)
+    from modules.perception.hazard import Geometry
+    eng.scorer = type("S", (), {"geo": Geometry(720, 1280)})()
     now = time.monotonic()
     eng._snapshot, eng._snapshot_time = [], now
-    eng._recent = {i: (dict(it, id=i, role="general", box=(0, 0, 1, 1)), now - it.pop("age", 0.0))
-                   for i, it in enumerate(items)}
+    eng._recent = {i: (dict(it, id=i, role="general", box=it.pop("box", (300, 500, 420, 700))),
+                       now - it.pop("age", 0.0)) for i, it in enumerate(items)}
     return eng
 
 
@@ -114,3 +116,75 @@ def test_currency_wording_has_no_not_confident():
     assert d.format_response("10_front", 0.45) == "This is a 10 rupee note."
     assert d.format_response("10_front", 0.2) == "This is a 10 rupee note."
     assert "confident" not in d.format_response("50_back", 0.1)
+
+
+def test_answer_is_ranked_by_what_is_most_in_front():
+    eng = _engine_with([{"cls": "door", "side": "left", "distance_m": 1.0, "box": (0, 300, 150, 1000)},
+                        {"cls": "laptop", "side": "ahead", "distance_m": None, "box": (250, 600, 470, 800)},
+                        {"cls": "bottle", "side": "ahead", "distance_m": None, "box": (330, 650, 390, 760)}])
+    assert eng.describe() == "Laptop ahead. Bottle ahead. Door on your left, about 1 metre."
+
+
+def test_fresh_detection_is_merged_without_waiting_for_tracks():
+    import numpy as np
+    from modules.perception.detector import Detection
+    eng = _engine_with([])
+
+    class Src:
+        def latest(self):
+            return np.zeros((1280, 720, 3), np.uint8), 0.0, 1
+
+    class Det:
+        def detect(self, frame):
+            return [Detection("smartphone", 0.6, (300, 500, 420, 760), "smartphone"),
+                    Detection("person", 0.35, (100, 900, 600, 1280), "person")]   # own lap: filtered
+    eng.source, eng.detector = Src(), Det()
+    assert eng.describe() == "Phone ahead."           # no distance for a handheld object either
+
+
+def test_self_filter_and_silenced_raw_label():
+    from modules.perception.detector import Detection, keep
+    dets = [Detection("person", 0.35, (100, 900, 600, 1280), "person"),       # own lap: dropped
+            Detection("person", 0.70, (100, 900, 600, 1280), "person"),       # confident: kept
+            Detection("person", 0.35, (100, 200, 600, 1280), "person"),       # head in upper half: kept
+            Detection("speed_breaker", 0.9, (0, 0, 10, 10), "speed_breaker"),   # AP 0.08 label: dropped
+            Detection("speed_breaker", 0.9, (0, 0, 10, 10), "Speed Breaker")]   # AP 0.40 label: kept
+    assert [(d.conf, d.raw) for d in keep(dets, 1280)] == [(0.70, "person"), (0.35, "person"),
+                                                          (0.9, "Speed Breaker")]
+
+
+def test_weak_classes_are_ask_only_and_handheld_have_no_distance():
+    from modules.perception import classes
+    from modules.perception.hazard import Geometry
+    for c in ("medicine_box", "medicine_strip", "travel_bag"):
+        assert classes.CLASSES[c].role == classes.IGNORE
+    geo = Geometry(720, 1280)
+    assert geo.distance((300, 500, 420, 900), classes.info("smartphone")) is None
+    assert geo.distance((300, 500, 420, 900), classes.info("chair")) is not None
+
+
+def test_sight_wise_prefix():
+    from core.assistant import Assistant, WAKE_REPLY
+    from modules.alerts.speech_gate import SpeechGate
+
+    class LLM:
+        asked = []
+
+        def reply(self, q):
+            LLM.asked.append(q)
+            return "He was a poet."
+
+    class Router:
+        perception = None
+
+        def can_handle(self, c):
+            return c == "what is in front of me"
+
+        def route(self, c):
+            return "scan"
+    a = Assistant(Router(), gate=SpeechGate(clock=lambda: 0.0), llm=LLM())
+    assert a.handle("voice", "sight wise what is in front of me") == "scan"      # command first
+    assert a.handle("voice", "sight wise wake up") == WAKE_REPLY                 # never the LLM
+    assert a.handle("voice", "sight wise who is allama iqbal") == "He was a poet."
+    assert a.handle("voice", "sight wise allama iqbal poetry") == "He was a poet."   # no question word
+    assert LLM.asked == ["who is allama iqbal", "allama iqbal poetry"]

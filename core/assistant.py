@@ -92,6 +92,18 @@ class Assistant:
         if commands.is_wake(command):       # "wake up" while already awake: just confirm
             return WAKE_REPLY
 
+        # "sight wise <something>" is a deliberate address (2026-12-10): commands are matched on what
+        # follows ("sight wise what is in front of me" -> scan); anything else of 3+ words in total
+        # goes to the LLM ("sight wise who is Allama Iqbal"), even without a question word.
+        addressed = False
+        if command.startswith("sight wise "):
+            rest = command[len("sight wise "):].strip()
+            if rest:
+                addressed = len(command.split()) >= 3
+                command = commands.match(rest)
+                if commands.is_wake(command):
+                    return WAKE_REPLY
+
         if commands.is_safety_off(command) or commands.is_safety_on(command):
             on = commands.is_safety_on(command)
             ok = self.safety_fn is not None and bool(self.safety_fn(on))
@@ -133,10 +145,10 @@ class Assistant:
         if source == "typed":
             return UNKNOWN_COMMAND_REPLY
 
-        if len(command.split()) < 2:
+        if len(command.split()) < 2 and not addressed:
             print(f"\n[VOICE] Ignored (one word, not a command): {command}")
             return None
-        asked_llm = self.llm is not None and commands.is_question(command)
+        asked_llm = self.llm is not None and (commands.is_question(command) or addressed)
         if asked_llm:
             # Not a command and not small talk: a question for the local LLM (core/llm.py).
             print(f"\n[LLM] Question: {command}")
@@ -146,7 +158,7 @@ class Assistant:
                 print(f"[LLM] Answer: {reply}")
                 remember_reply(reply)
                 return reply
-        if not asked_llm and not commands.is_near_command(command):
+        if not asked_llm and not addressed and not commands.is_near_command(command):
             # Talk to other people / background: not close to any command, so no reply at all.
             print(f"\n[VOICE] Ignored (not close to any command): {command}")
             return None

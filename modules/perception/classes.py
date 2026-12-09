@@ -14,7 +14,11 @@ HAZARD = "hazard"   # announced proactively while walking
 INFO = "info"       # announced proactively, but never as a warning (zebra crossing, traffic light)
 GENERAL = "general" # everyday objects (bottle, laptop, ...): announced once on their own, no warning
                      # wording, no distance, at most one every few seconds (2026-12-10, user request)
-IGNORE = "ignore"   # fixed to the wall (window, switch, socket): only when the user asks
+IGNORE = "ignore"   # only when the user asks: fixed to the wall (window, switch, socket) and classes the
+                     # model can't detect reliably (medicine box/strip, travel bag: AP50 0.00-0.16)
+# Handheld / table-top classes have grounded=False (2026-12-10): their box bottom is a hand or a table,
+# not the floor, so the ground-plane distance is nonsense (a phone held at 0.5 m was said as 6.5 m).
+# With no real height either, they get no distance at all: better none than a wrong one.
 
 
 @dataclass(frozen=True)
@@ -46,18 +50,18 @@ CLASSES = {c.name: c for c in [
     ClassInfo("toilet", HAZARD, 0.3, 0.75),
     ClassInfo("wash_basin", HAZARD, 0.3, 0.85),
     ClassInfo("window", IGNORE, 0.0, None, grounded=False),
-    ClassInfo("medicine_box", GENERAL, 0.0, None),
-    ClassInfo("medicine_strip", GENERAL, 0.0, None),
+    ClassInfo("medicine_box", IGNORE, 0.0, None, grounded=False),
+    ClassInfo("medicine_strip", IGNORE, 0.0, None, grounded=False),
     ClassInfo("light_switch", IGNORE, 0.0, None, grounded=False),
-    ClassInfo("bottle", GENERAL, 0.0, None),
-    ClassInfo("travel_bag", GENERAL, 0.0, None),
-    ClassInfo("knife", GENERAL, 0.0, None),
-    ClassInfo("remote_control", GENERAL, 0.0, None),
+    ClassInfo("bottle", GENERAL, 0.0, None, grounded=False),
+    ClassInfo("travel_bag", IGNORE, 0.0, None, grounded=False),
+    ClassInfo("knife", GENERAL, 0.0, None, grounded=False),
+    ClassInfo("remote_control", GENERAL, 0.0, None, grounded=False),
     ClassInfo("power_socket", IGNORE, 0.0, None, grounded=False),
-    ClassInfo("smartphone", GENERAL, 0.0, None),
-    ClassInfo("laptop", GENERAL, 0.0, None),
-    ClassInfo("school_bag", GENERAL, 0.0, None),
-    ClassInfo("charging_adapter", GENERAL, 0.0, None),
+    ClassInfo("smartphone", GENERAL, 0.0, None, grounded=False),
+    ClassInfo("laptop", GENERAL, 0.0, None, grounded=False),
+    ClassInfo("school_bag", GENERAL, 0.0, None, grounded=False),
+    ClassInfo("charging_adapter", GENERAL, 0.0, None, grounded=False),
     # --- outdoor ---
     ClassInfo("car", HAZARD, 1.0, 1.50),
     ClassInfo("bus", HAZARD, 1.0, 3.00),
