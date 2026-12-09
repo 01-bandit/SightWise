@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "floor_detector.h"
+#include "sensor_log.h"
 #include "tof_policy.h"
 
 namespace sw {
@@ -108,6 +109,7 @@ struct Settings {
     SonarHwParams sonar_hw;
     AudioParams audio;
     IpcParams ipc;
+    LogParams log;
 };
 
 // Builds typed settings; unknown keys are appended to *unknown (if given).

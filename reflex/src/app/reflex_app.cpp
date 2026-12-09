@@ -19,7 +19,12 @@ std::optional<int> opt_mm(int mm) { return mm >= 0 ? std::optional<int>(mm) : st
 
 ReflexApp::ReflexApp(const Settings& s, std::unique_ptr<SensorSource> sensors, std::unique_ptr<AudioPlayer> audio,
                      std::unique_ptr<Ipc> ipc, bool log_latency)
-    : s_(s), sensors_(std::move(sensors)), audio_(std::move(audio)), ipc_(std::move(ipc)), log_latency_(log_latency) {}
+    : s_(s),
+      sensors_(std::move(sensors)),
+      audio_(std::move(audio)),
+      ipc_(std::move(ipc)),
+      log_latency_(log_latency),
+      sensor_log_(s.log) {}
 
 ReflexApp::~ReflexApp() { stop(); }
 
@@ -45,6 +50,15 @@ bool ReflexApp::start(std::string* error) {
     if (!ipc_->start([this](const std::string& t) { on_command(t); }, error)) return false;
     logf("reflex", "IPC: %s", ipc_->describe().c_str());
 
+    // Per-sensor CSV logs (before the logic thread starts: only that thread writes to them).
+    if (s_.log.enabled) {
+        std::string log_err;
+        if (sensor_log_.open(&log_err))
+            logf("log", "sensor logs: %s/{tof_left,tof_right,sonar}.csv", sensor_log_.run_dir().c_str());
+        else
+            logf("log", "sensor logging off: %s", log_err.c_str());  // not fatal: beeps work without it
+    }
+
     running_ = true;
     logic_thread_ = std::thread([this] { logic_loop(); });
     if (!sensors_->start(hub_, error)) return false;
@@ -62,6 +76,8 @@ void ReflexApp::stop() {
     running_ = false;
     hub_.notifier.notify();
     if (logic_thread_.joinable()) logic_thread_.join();
+    sensor_log_.flush();  // the last <1 s of rows
+    sensor_log_.close();
     if (ipc_) ipc_->stop();
     if (audio_) audio_->stop();
 }
@@ -123,9 +139,14 @@ void ReflexApp::logic_loop() {
                 ipc_->publish(range_event(tr.name, opt_mm(r.mm), mono_to_wall(r.t_ns)));
             }
 
+            const double t_wall = mono_to_wall(r.t_ns);
+            const auto log_sensor = static_cast<SensorLog::Sensor>(i);  // same order as tracks[]
+
             if (i < 2) {  // side ToFs
                 TofBeepPolicy& pol = (i == 0) ? left : right;
                 auto res = pol.update(r.mm, now_ms);
+                sensor_log_.write(log_sensor, t_wall, r.mm, res.median_mm,
+                                  res.median_mm >= 0 && res.median_mm < s_.tof.close_mm, res.beep, now_ms);
                 if (res.beep) {
                     logf("tof", "BEEP %s: median %d mm < %d mm", tr.name, res.median_mm, s_.tof.close_mm);
                     beep(i == 0 ? beep_left_ : beep_right_, tr.name, res.median_mm, r.t_ns);
@@ -135,6 +156,8 @@ void ReflexApp::logic_loop() {
 
             if (front_mode) {  // HC-SR04 front guard (D51)
                 auto res = front.update(r.mm, now_ms);
+                sensor_log_.write(log_sensor, t_wall, r.mm, res.median_mm,
+                                  res.median_mm >= 0 && res.median_mm < s_.front.close_mm, res.beep, now_ms);
                 if (res.beep) {
                     logf("front", "BEEP sonar: median %d mm < %d mm", res.median_mm, s_.front.close_mm);
                     beep(beep_obstacle_, tr.name, res.median_mm, r.t_ns);
@@ -144,6 +167,8 @@ void ReflexApp::logic_loop() {
 
             // HC-SR04 floor monitor (mode=floor, D47)
             FloorUpdate u = floor.update(r.mm, now_ms);
+            sensor_log_.write(log_sensor, t_wall, r.mm, u.median_mm.value_or(-1), u.state == FloorState::Drop || u.state == FloorState::Obstacle, u.beep,
+                              now_ms);
             if (u.calibrated_now) logf("floor", "baseline %d mm (flat floor slant range)", *u.baseline_mm);
             if (u.calib_failed) logf("floor", "calibration failed: < %.0f%% valid echoes, retrying",
                                      s_.floor.calib_min_valid * 100);

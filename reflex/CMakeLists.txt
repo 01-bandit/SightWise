@@ -69,6 +69,7 @@ add_library(reflex_core STATIC
   src/core/pcm.cpp
   src/core/protocol.cpp
   src/core/scenario.cpp
+  src/core/sensor_log.cpp
   src/core/tof_policy.cpp
 )
 target_include_directories(reflex_core PUBLIC src/core)
@@ -109,7 +110,7 @@ target_link_libraries(sw-reflex PRIVATE reflex_hw)
 
 # ---------------------------------------------------------------- tests
 enable_testing()
-foreach(t median floor tof_policy arbiter protocol misc)
+foreach(t median floor tof_policy arbiter protocol misc sensor_log)
   add_executable(test_${t} tests/test_${t}.cpp)
   target_include_directories(test_${t} PRIVATE tests)
   target_link_libraries(test_${t} PRIVATE reflex_core)

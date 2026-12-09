@@ -26,6 +26,7 @@
 #include "../core/config.h"
 #include "../core/latency.h"
 #include "../core/pcm.h"
+#include "../core/sensor_log.h"
 #include "../hw/ipc.h"
 #include "../hw/sensors.h"
 #include "audio_player.h"
@@ -55,6 +56,7 @@ private:
     std::unique_ptr<Ipc> ipc_;
     bool log_latency_;
     LatencyLog latency_;
+    SensorLog sensor_log_;   // only the logic thread writes to it
 
     PcmPtr beep_left_, beep_right_, beep_drop_, beep_obstacle_;
     std::mutex clip_mutex_;

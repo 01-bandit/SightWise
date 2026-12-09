@@ -170,6 +170,11 @@ Settings settings_from(const Config& c, std::vector<std::string>* unknown) {
     D("ipc.range_hz", s.ipc.range_hz);
     I("ipc.default_ttl_ms", s.ipc.default_ttl_ms);
 
+    B("log.enabled", s.log.enabled);
+    S("log.dir", s.log.dir);
+    I("log.keep_runs", s.log.keep_runs);
+    I("log.min_free_mb", s.log.min_free_mb);
+
     if (s.sonar_hw.ping_interval_ms < 60) s.sonar_hw.ping_interval_ms = 60;  // spec: >= 60 ms
     if (unknown)
         for (const auto& kv : c.all())
