@@ -11,17 +11,32 @@ Colour order: Picamera2's "RGB888" format is stored as B,G,R in memory (Picamera
 "Pixel formats"), which is exactly OpenCV's BGR. The old code converted it with COLOR_RGB2BGR,
 which SWAPPED red and blue before YOLO and the currency model (an orange blanket came out blue,
 see docs/probes_camera.md). Frames are now returned as they come: already BGR.
+
+Rotation: the camera is mounted on its side (config.CAMERA_ROTATION, 2026-12-09), so every frame and
+still is turned upright here, once, before any other module sees it. cv2.rotate by 90 degrees is a
+pure pixel re-arrangement (no interpolation, ~2 ms for 720p on the Pi).
 """
 import time
 
 import cv2
 from picamera2 import Picamera2
 
+import config
+
 STREAM_SIZE = (1280, 720)       # what the detector sees (it letterboxes to 416/512 anyway)
 SENSOR_MODE = (2304, 1296)      # IMX708 2x2 binned mode: full field of view, 56 fps max
 STILL_SIZE = (4608, 2592)       # full resolution, for OCR and currency
 AF_CONTINUOUS, AF_AUTO = 2, 1   # libcamera AfMode values: 2 = keep refocusing, 1 = focus once on request
 AF_FOCUSED = 2                  # libcamera AfState value reported when the lens is in focus
+
+# clockwise degrees -> cv2.rotate code (0 = leave the frame alone)
+_ROTATE_CODES = {90: cv2.ROTATE_90_CLOCKWISE, 180: cv2.ROTATE_180, 270: cv2.ROTATE_90_COUNTERCLOCKWISE}
+
+
+def upright(frame, rotation=None):
+    """Turn a frame from the side-mounted camera upright (config.CAMERA_ROTATION degrees clockwise)."""
+    code = _ROTATE_CODES.get(config.CAMERA_ROTATION if rotation is None else rotation)
+    return frame if frame is None or code is None else cv2.rotate(frame, code)
 
 
 class CameraHandler:
@@ -35,6 +50,8 @@ class CameraHandler:
         self.camera = None
         self.is_running = False
         self.width, self.height = STREAM_SIZE
+        if config.CAMERA_ROTATION in (90, 270):      # frames come out portrait after upright()
+            self.width, self.height = self.height, self.width
         self._still_config = None
 
     def initialize(self):
@@ -74,7 +91,7 @@ class CameraHandler:
             print("[CAMERA] Camera is not running.")
             return None
         try:
-            return self.camera.capture_array("main")
+            return upright(self.camera.capture_array("main"))
         except Exception as e:
             print("[CAMERA ERROR] Failed to capture frame:")
             print(e)
@@ -100,7 +117,7 @@ class CameraHandler:
                 self.camera.set_controls({"AfMode": AF_AUTO})
                 self.camera.autofocus_cycle()       # blocks until focused
                 self.camera.set_controls({"AfMode": AF_CONTINUOUS})
-            return self.camera.switch_mode_and_capture_array(self._still_config, "main")
+            return upright(self.camera.switch_mode_and_capture_array(self._still_config, "main"))
         except Exception as e:
             print("[CAMERA ERROR] Failed to capture still:")
             print(e)

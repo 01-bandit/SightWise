@@ -21,8 +21,16 @@ LOG_DIR = "data/logs"
 # Camera geometry for the hazard scorer (D33: user 1.70 m, camera 13° down; Camera Module 3 FOV)
 CAMERA_HEIGHT_M = 1.60
 CAMERA_TILT_DEG = 13.0
-CAMERA_VFOV_DEG = 41.0
-CAMERA_HFOV_DEG = 66.0
+# As built, the camera sits on its side on the glasses (ribbon leaving sideways): frames arrive rotated
+# 90 deg, floor on the right. hardware/camera.py turns every frame and still by CAMERA_ROTATION degrees
+# clockwise (0, 90, 180 or 270) before anything else sees it, so YOLO, OCR and the logs get upright
+# images. The stream becomes portrait (720x1280), so the Camera Module 3's 66 x 41 deg field of view
+# swaps: 41 deg across, 66 deg up-down.
+CAMERA_ROTATION = 90
+_CAM_FOV_WIDE, _CAM_FOV_NARROW = 66.0, 41.0     # Camera Module 3, 16:9 full-FOV mode
+_PORTRAIT = CAMERA_ROTATION in (90, 270)
+CAMERA_VFOV_DEG = _CAM_FOV_WIDE if _PORTRAIT else _CAM_FOV_NARROW
+CAMERA_HFOV_DEG = _CAM_FOV_NARROW if _PORTRAIT else _CAM_FOV_WIDE
 
 # Hazard alerts (plan step 3.4): fire at score >= ON, re-arm below OFF, at most once per object per cooldown
 HAZARD_ALERT_ON = 0.6
