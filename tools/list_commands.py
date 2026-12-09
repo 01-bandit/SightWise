@@ -18,6 +18,8 @@ HEADER = """SIGHTWISE VOICE COMMANDS
 Speak clearly, about one arm's length from the glasses, and wait for the answer before the next
 command. Say a phrase exactly as written: the recogniser only knows these phrases. Anything else
 is ignored silently (no "please say that again" for background talk).
+Longer phrases are recognised more reliably than one-word ones: say "what is in front of me"
+rather than "scan", "read text" rather than "read".
 
 Obstacle beeps (left / right / ahead) and hazard warnings ("chair ahead") are automatic and need
 no command. They keep working in standby and after "goodbye".
