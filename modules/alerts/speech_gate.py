@@ -15,9 +15,16 @@ Two defences, both fed by the alert sinks every time something is sent to the sp
      SightWise said in the last ECHO_WINDOW_S seconds. Catches the leftovers the deaf window misses
      (a sentence that played later than we estimated, an announcement we could not time).
 
+3. Busy flag (2026-12-10, latency): while Whisper transcribes, Piper renders or the LLM answers,
+   `with GATE.busy():` is held and the perception thread skips frames (config.PAUSE_DETECTION_FOR_SPEECH).
+   The Pi has 4 cores; YOLO, Whisper and Piper fighting over sw-main's three made each of them
+   1.5-2x slower (Whisper 3.8 s with YOLO running, 2.0-2.7 s without). The C++ range-sensor
+   beeps are another process on core 3 and never pause.
+
 One module-level instance, GATE, shared by the sinks, the microphone and the assistant.
 Time comes from an injectable clock so tests need no sleeping.
 """
+import contextlib
 import re
 import threading
 import time
@@ -41,6 +48,7 @@ class SpeechGate:
         self._lock = threading.Lock()
         self._quiet_at = 0.0           # when the speaker should be silent again (without the tail)
         self._said = deque(maxlen=20)  # (end time, set of words) of recent outputs
+        self._busy = 0                 # nested count of speech jobs running (Whisper / Piper / LLM)
 
     def note(self, text, duration_s):
         """Something was sent to the speaker: `text` (may be empty for beeps), lasting duration_s."""
@@ -56,6 +64,20 @@ class SpeechGate:
         """True while the speaker is (probably) playing, plus the tail."""
         with self._lock:
             return self._clock() < self._quiet_at + self.tail_s
+
+    @contextlib.contextmanager
+    def busy(self):
+        """Mark a speech job (Whisper, Piper, LLM) as running; perception pauses meanwhile."""
+        with self._lock:
+            self._busy += 1
+        try:
+            yield
+        finally:
+            with self._lock:
+                self._busy -= 1
+
+    def is_busy(self):
+        return self._busy > 0
 
     def is_echo(self, heard):
         """True if every heard word was in something said that ended less than echo_window_s ago."""

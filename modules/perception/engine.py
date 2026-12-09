@@ -89,6 +89,7 @@ class PerceptionEngine:
         self.events = deque(maxlen=200)   # recent hazard events (for logs and tests)
         self.on_frame = None              # optional callback(frame, t_mono) per processed frame (FrameLogger)
         self._front = (None, -1e9)        # (metres or None, time.monotonic()) of the last front ultrasonic reading
+        self.speak_distances = True       # False after "safety off": say "Person ahead.", no metres / "close"
 
         self._last_seq = None
         self._stop = threading.Event()
@@ -152,7 +153,11 @@ class PerceptionEngine:
     def _run(self):
         print("[PERCEPTION] Thread started")
         last_stats = time.monotonic()
+        from modules.alerts.speech_gate import GATE
         while not self._stop.is_set():
+            if config.PAUSE_DETECTION_FOR_SPEECH and GATE.is_busy():
+                time.sleep(0.02)                # Whisper / Piper / LLM is working: give it the CPU
+                continue
             try:
                 did_work = self.step()
             except Exception as e:              # a bad frame must never kill the safety thread
@@ -222,7 +227,8 @@ class PerceptionEngine:
 
     def _announce(self, e):
         role = classes.info(e.cls).role
-        pid = phrases.hazard_id(e.cls, e.side, e.distance_m)
+        # "safety off" (sensors off): no distances in speech, so never "close" either.
+        pid = phrases.hazard_id(e.cls, e.side, e.distance_m if self.speak_distances else None)
         d = f"{e.distance_m:.1f} m" if e.distance_m is not None else "? m"
         print(f"[HAZARD] t={e.t:7.2f}s {e.cls} {e.side} {d} closing {e.closing_mps:+.1f} m/s "
               f"score {e.score:.2f} -> {pid}")
@@ -260,14 +266,16 @@ class PerceptionEngine:
     def describe(self, max_items=4):
         """Answer "what is in front of me?" from the world model (no new detection)."""
         tracks, age = self.snapshot()
-        if age is None or age > 3.0:
+        # 10 s, not 3: detection pauses while Whisper works (speech_gate busy), so right after a
+        # command the newest snapshot can be 2-4 s old although the camera is fine.
+        if age is None or age > 10.0:
             return "The camera is not giving pictures right now."
         parts = []
         # nearest first; unknown distances last
         tracks.sort(key=lambda s: (s["distance_m"] is None, s["distance_m"] or 0.0))
         for s in tracks[:max_items]:
             where = {"left": "on your left", "ahead": "ahead", "right": "on your right"}[s["side"]]
-            dist = _say_distance(s["distance_m"])
+            dist = _say_distance(s["distance_m"]) if self.speak_distances else None
             name = phrases.spoken_name(s["cls"])
             parts.append(f"{name} {where}, {dist}." if dist else f"{name} {where}.")
         if self.floor_state == "drop":

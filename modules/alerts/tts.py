@@ -129,3 +129,59 @@ def render_espeak(text, path) -> bool:
 def render(text, path) -> bool:
     """Write `text` as speech to a WAV file: Piper first, espeak-ng if Piper is unavailable."""
     return render_piper(text, path) or render_espeak(text, path)
+
+
+# ---- sentence cache (2026-12-10, latency) ------------------------------------------------------
+# Piper on the busy Pi took 1.2-3.1 s per first sentence. Most replies repeat ("Hello! ...",
+# "Safety sensors off. ...", "Person ahead, about 2 metres."), so every rendered sentence is kept
+# as a WAV named by a hash of (voice, speed, text). A cache hit costs one file lookup.
+
+def cache_path(text):
+    import hashlib
+    key = f"{config.PIPER_VOICE.name}|{config.PIPER_LENGTH_SCALE}|{text.strip()}"
+    return config.TTS_CACHE_DIR / (hashlib.sha1(key.encode()).hexdigest()[:20] + ".wav")
+
+
+def cached(text, render_fn=None):
+    """WAV path for `text`, rendering it into the cache on a miss. None if rendering failed."""
+    import os
+    from modules.alerts.speech_gate import GATE
+    path = cache_path(text)
+    if path.exists() and path.stat().st_size > 44:            # 44 = an empty WAV header
+        return path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(f".{threading.get_ident()}.tmp")
+    with GATE.busy():                                          # detection pauses: Piper gets the CPU
+        ok = (render_fn or render)(text, tmp)
+    if not ok:
+        tmp.unlink(missing_ok=True)
+        return None
+    os.replace(tmp, path)                                      # never a half-written WAV in the cache
+    _prune()
+    return path
+
+
+def _prune():
+    files = sorted(config.TTS_CACHE_DIR.glob("*.wav"), key=lambda p: p.stat().st_mtime)
+    for p in files[:max(0, len(files) - config.TTS_CACHE_MAX_FILES)]:
+        p.unlink(missing_ok=True)
+
+
+def prewarm(texts):
+    """Render missing sentences of `texts` into the cache, at the lowest CPU priority.
+
+    Run in a background thread at start-up; after the first boot almost everything is a hit.
+    """
+    import os
+    try:
+        os.setpriority(os.PRIO_PROCESS, threading.get_native_id(), 19)   # this thread only (Linux)
+    except (AttributeError, OSError):
+        pass
+    done = 0
+    for text in texts:
+        for sentence in split_sentences(text):
+            if not cache_path(sentence).exists():
+                cached(sentence)
+                done += 1
+    if done:
+        print(f"[TTS] cache: rendered {done} common sentences")

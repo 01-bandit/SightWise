@@ -125,7 +125,7 @@ class Assistant:
         if len(command.split()) < 2:
             print(f"\n[VOICE] Ignored (one word, not a command): {command}")
             return None
-        if self.llm is not None:
+        if self.llm is not None and commands.is_question(command):
             # Not a command and not small talk: a question for the local LLM (core/llm.py).
             print(f"\n[LLM] Question: {command}")
             reply = self.llm.reply(command)
@@ -140,3 +140,18 @@ class Assistant:
         print(f"\n[VOICE] Not understood: {command}")
         self.asked_to_repeat = True
         return REPEAT_REPLY
+
+
+def common_replies():
+    """Fixed replies worth having in the TTS cache before they are first needed."""
+    from core import conversation
+    texts = [REPEAT_REPLY, STANDBY_REPLY, WAKE_REPLY, SAFETY_OFF_REPLY, SAFETY_ON_REPLY,
+             UNKNOWN_COMMAND_REPLY]
+    texts += [r for _, r in conversation.PATTERNS if isinstance(r, str)]
+    texts += [r for _, r in conversation.EXACT_PATTERNS if isinstance(r, str)]
+    try:
+        from core.llm import BLOCKED_REPLY
+        texts.append(BLOCKED_REPLY)
+    except ImportError:
+        pass
+    return texts

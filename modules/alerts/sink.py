@@ -112,11 +112,11 @@ class ReflexSink(AlertSink):
         ok, total_s = False, 0.0
         # One WAV per sentence, each sent as soon as it is ready: the reflex starts playing sentence 1
         # while we synthesise sentence 2 (same priority = played in order).
+        from modules.alerts import tts
         for sentence in split_sentences(text):
-            path = self._tmpdir / f"t{next(self._n)}.wav"
-            if not render_speech(sentence, path):
+            path = tts.cached(sentence, render_fn=render_speech)   # cache hit = no Piper at all
+            if path is None:
                 continue
-            self._remember(path)
             # Free text is not urgent and can be long: give it a generous ttl so it is not dropped.
             sent = bool(self.client.send_alert(priority, wav=str(path), ttl_ms=ttl_ms or 30000))
             ok = sent or ok

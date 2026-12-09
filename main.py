@@ -238,8 +238,22 @@ def main(argv=None):
             llm = LocalLLM()
             print("[LLM] conversation model " + ("ready" if llm.available() else "not running (skipped)"))
         # "safety off" / "safety on": the reflex's range-sensor beeps (always on at start-up).
-        safety_fn = (lambda on: reflex.set_beeps(on)) if reflex is not None else None
+        def safety_fn(on):
+            if perception is not None:
+                perception.speak_distances = on     # safety off: no distances in speech either
+            return reflex.set_beeps(on) if reflex is not None else True
         assistant = Assistant(router, llm=llm, safety_fn=safety_fn)
+        if not config.SAFETY_AT_START:
+            # Start with the distance-sensor beeps off (and no distances in speech) until "safety on".
+            ok = safety_fn(False)
+            print("[SYSTEM] Safety sensors OFF at start-up (config.SAFETY_AT_START); say 'safety on'"
+                  + ("" if ok else " - FAILED to reach sw-reflex"))
+        if sink.name == "reflex":
+            # Fill the TTS cache with the fixed replies in the background (lowest priority).
+            from core.assistant import common_replies
+            from modules.alerts import tts
+            threading.Thread(target=tts.prewarm, args=(common_replies(),), name="TTSPrewarm",
+                             daemon=True).start()
 
         # ---- command input -----------------------------------------------------------------------
         command_queue = queue.Queue()       # items: (source, text), source = "typed" or "voice"

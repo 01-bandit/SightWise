@@ -139,7 +139,11 @@ class WhisperTranscriber:
             # A command is a few words. Whisper can get stuck repeating itself on unclear audio
             # ("I'm going to go to the hospital, and I'm going to go to ..." took 22.5 s on the Pi);
             # 40 tokens (~30 words) caps that at ~2 s of decoding.
-            max_new_tokens=config.WHISPER_MAX_TOKENS)
+            max_new_tokens=config.WHISPER_MAX_TOKENS,
+            # One decoding pass only. By default Whisper re-decodes up to 5 more times with rising
+            # temperature when it is unsure; on the Pi each pass costs ~4 s, which is where the
+            # 16-24 s transcriptions of background talk came from (2026-12-10). Unsure = rejected.
+            temperature=0.0)
         segs = [{"text": s.text, "no_speech_prob": s.no_speech_prob, "avg_logprob": s.avg_logprob}
                 for s in segments]          # the generator does the work here
         return "".join(s["text"] for s in segs), segs
@@ -248,8 +252,10 @@ class WhisperMicrophone:
 
     def handle_utterance(self, utt):
         t0 = time.monotonic()
+        from modules.alerts.speech_gate import GATE
         try:
-            text, segs = self.transcriber.transcribe(utt)
+            with GATE.busy():                     # detection pauses: Whisper gets the CPU
+                text, segs = self.transcriber.transcribe(utt)
         except Exception as e:
             print(f"[MIC] Whisper failed: {type(e).__name__}: {e}")
             return None

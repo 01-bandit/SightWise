@@ -69,8 +69,9 @@ class LocalLLM:
                            "stream": False}).encode()
         req = urllib.request.Request(self.url + "/v1/chat/completions", data=body,
                                      headers={"Content-Type": "application/json"})
+        from modules.alerts.speech_gate import GATE
         try:
-            with self._open(req, timeout=self.timeout_s) as r:
+            with GATE.busy(), self._open(req, timeout=self.timeout_s) as r:   # detection pauses meanwhile
                 data = json.loads(r.read())
             answer = tidy(data["choices"][0]["message"]["content"])
         except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError) as e:

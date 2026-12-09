@@ -40,6 +40,7 @@ HAZARD_COOLDOWN_S = 8.0
 # Repeats of the same (class, side) (modules/perception/hazard.py, 2026-12-09)
 HAZARD_ABSENT_RESET_S = 5.0       # announced once while in view; again after 5 s out of view...
 HAZARD_REPEAT_CLOSER_M = 0.7      # ...or if it got this much closer
+HAZARD_MIN_REPEAT_S = 30.0        # and never the same (class, side) twice within 30 s
 HAZARD_REPEAT_CLOSING_MPS = 0.5   # ...or approaches faster than this
 HAZARD_MIN_CONF = 0.5             # detections below this confidence never alert
 TRACK_MIN_HITS = 3                # frames in a row before a track counts (was 2)
@@ -134,7 +135,7 @@ STT_ENGINE = "whisper"
 WHISPER_MODEL = "tiny.en"                 # tested 2026-12-09 on synthesised commands: tiny.en 11/12 clean,
                                           # 10/12 with fan noise; base.en 10/12 and 8/12 at twice the time
 WHISPER_MODEL_DIR = _Path(__file__).resolve().parent / "models" / f"faster-whisper-{WHISPER_MODEL}"
-WHISPER_THREADS = 2                       # of sw-main's 3 cores; YOLO keeps the third
+WHISPER_THREADS = 3                       # sw-main's 3 cores (detection pauses while it runs)
 WHISPER_MAX_NO_SPEECH = 0.6               # drop if every segment is probably not speech
 WHISPER_MIN_LOGPROB = -1.0                # drop if the average token log-probability is below this
 WHISPER_PROMPT = ("Sight Wise voice commands: what is in front of me, read text, identify currency, "
@@ -148,3 +149,15 @@ LLM_ENABLED = True
 LLM_URL = "http://127.0.0.1:8090"
 LLM_TIMEOUT_S = 20.0
 LLM_MAX_TOKENS = 60                       # about two short sentences
+
+# Latency (2026-12-10): pause camera detection while Whisper, Piper or the LLM run (speech_gate busy
+# flag). Range-sensor beeps (sw-reflex, own process and core) are never paused.
+PAUSE_DETECTION_FOR_SPEECH = True
+# Spoken sentences are cached as WAVs (key: voice + speed + text), so a reply heard before plays
+# without running Piper again. Common replies are rendered in the background at start-up.
+TTS_CACHE_DIR = _Path(__file__).resolve().parent / "data" / "tts_cache"
+TTS_CACHE_MAX_FILES = 3000
+
+# Range-sensor beeps at start-up (user, 2026-12-10: start with safety OFF for the detection demo;
+# say "safety on" to turn the beeps on). True = beeps on at start-up.
+SAFETY_AT_START = False
