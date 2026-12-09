@@ -17,13 +17,21 @@ checks above, a voice command made only of words SightWise just said is dropped 
 that, speech it can't understand is ignored silently until a command works, so a misheard echo or
 background talk can't start an endless "please say that again" loop. One-word noise ("a", "and")
 never gets the reply at all.
+
+Standby (2026-12-09): "standby" makes the assistant ignore every voice command silently until
+"sight wise wake up". For presentations, so talking to an audience never triggers replies. Only
+the voice side sleeps: obstacle beeps and hazard warnings come from other threads and keep going.
+Typed commands still work in standby (they can't be accidental).
 """
 
+from core import commands
 from core.conversation import find_response, is_farewell, normalize, remember_reply, GOODBYE_REPLY
 from modules.alerts.speech_gate import GATE
 from modules.speech import phrases
 
 REPEAT_REPLY = phrases.text("sys_repeat")
+STANDBY_REPLY = "Standby. Say sight wise wake up to continue."
+WAKE_REPLY = "I am back. How can I help?"
 
 UNKNOWN_COMMAND_REPLY = (
     "I do not understand that command. "
@@ -38,6 +46,7 @@ class Assistant:
         self.gate = gate
         self.conversation_active = True     # False after "goodbye"; any new command reopens it
         self.asked_to_repeat = False        # True after "please say that again", until a command works
+        self.standby = False                # True after "standby", until a wake phrase
 
     def handle(self, source, command):
         """Return the reply text for one command, or None for nothing to say."""
@@ -50,6 +59,24 @@ class Assistant:
         if source == "voice" and self.gate.is_echo(command):
             print(f"[VOICE] Ignored (echo of our own speech): {command}")
             return None
+
+        if self.standby:
+            if commands.is_wake(command):
+                self.standby = False
+                self.asked_to_repeat = False
+                print("[SYSTEM] Awake: voice commands on.")
+                remember_reply(WAKE_REPLY)
+                return WAKE_REPLY
+            if source == "voice":
+                print(f"[VOICE] Ignored (standby): {command}")
+                return None
+        elif commands.is_standby(command):
+            self.standby = True
+            print("[SYSTEM] Standby: voice commands off until 'sight wise wake up'. Safety keeps running.")
+            return STANDBY_REPLY
+
+        if commands.is_wake(command):       # "wake up" while already awake: just confirm
+            return WAKE_REPLY
 
         if is_farewell(command):
             self.conversation_active = False

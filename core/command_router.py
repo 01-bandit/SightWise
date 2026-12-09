@@ -28,6 +28,80 @@ NAV_START = re.compile(
     r"\s+(?:to|too|two|2)\s+(.+)"
 )
 
+# Command phrases, at module level so core/commands.py can build the speech-recognition grammar
+# and the command list from the same source.
+OUTDOOR_PHRASES = [
+    "i am outside",
+    "i'm outside",
+    "outside",
+    "go outside",
+    "switch to outdoor",
+    "outdoor mode",
+    "outdoor",
+    "yes i am outside"
+]
+
+INDOOR_PHRASES = [
+    "i am inside",
+    "i'm inside",
+    "inside",
+    "go inside",
+    "switch to indoor",
+    "indoor mode",
+    "indoor",
+    "yes i am inside"
+]
+
+CURRENCY_PHRASES = [
+    "currency",
+    "currency note",
+    "identify currency",
+    "identify the currency",
+    "identify note",
+    "identify the currency note",
+    "what currency",
+    "what note",
+    "tell me what currency note this is",
+    "tell me what note this is"
+]
+
+OCR_PHRASES = [
+    "read text",
+    "read the text",
+    "read this",
+    "scan text",
+    "read",
+    "ocr",
+    "what does this say",
+    "what is written"
+]
+
+SCAN_PHRASES = [
+    "scan",
+    "scan what is in front of me",
+    "what is in front of me",
+    "what do you see",
+    "describe what you see",
+    "detect objects",
+    "what is in front",
+    "what is ahead",
+    "what is around me",
+    "what is in here",
+    "describe around",
+    "describe my surroundings",
+    "tell me what you see",
+    "scan surroundings",
+    "object detection"
+]
+
+NAV_CONTROL_PHRASES = [
+    "stop navigation",
+    "cancel navigation",
+    "cancel route",
+    "where am i",
+    "navigation status"
+]
+
 # The navigation module still says this when a route starts; it is no longer true (D4), so we cut it.
 _OLD_BLOCKING_SENTENCE = "Only the command stop navigation will work until you arrive."
 
@@ -123,81 +197,27 @@ class CommandRouter:
         )
 
     def is_outdoor_command(self, command):
-        commands = [
-            "i am outside",
-            "i'm outside",
-            "outside",
-            "go outside",
-            "switch to outdoor",
-            "outdoor mode",
-            "outdoor",
-            "yes i am outside"
-        ]
+        commands = OUTDOOR_PHRASES
 
         return command in commands
 
     def is_indoor_command(self, command):
-        commands = [
-            "i am inside",
-            "i'm inside",
-            "inside",
-            "go inside",
-            "switch to indoor",
-            "indoor mode",
-            "indoor",
-            "yes i am inside"
-        ]
+        commands = INDOOR_PHRASES
 
         return command in commands
 
     def is_currency_command(self, command):
-        phrases_list = [
-            "currency",
-            "currency note",
-            "identify currency",
-            "identify the currency",
-            "identify note",
-            "identify the currency note",
-            "what currency",
-            "what note",
-            "tell me what currency note this is",
-            "tell me what note this is"
-        ]
+        phrases_list = CURRENCY_PHRASES
 
         return self._has_phrase(command, phrases_list)
 
     def is_ocr_command(self, command):
-        phrases_list = [
-            "read text",
-            "read the text",
-            "read this",
-            "scan text",
-            "read",
-            "ocr",
-            "what does this say",
-            "what is written"
-        ]
+        phrases_list = OCR_PHRASES
 
         return self._has_phrase(command, phrases_list)
 
     def is_scan_command(self, command):
-        phrases_list = [
-            "scan",
-            "scan what is in front of me",
-            "what is in front of me",
-            "what do you see",
-            "describe what you see",
-            "detect objects",
-            "what is in front",
-            "what is ahead",
-            "what is around me",
-            "what is in here",
-            "describe around",
-            "describe my surroundings",
-            "tell me what you see",
-            "scan surroundings",
-            "object detection"
-        ]
+        phrases_list = SCAN_PHRASES
 
         return self._has_phrase(command, phrases_list)
 
@@ -205,13 +225,7 @@ class CommandRouter:
         if NAV_START.search(command):
             return True
 
-        phrases_list = [
-            "stop navigation",
-            "cancel navigation",
-            "cancel route",
-            "where am i",
-            "navigation status"
-        ]
+        phrases_list = NAV_CONTROL_PHRASES
 
         return self._has_phrase(command, phrases_list)
 
