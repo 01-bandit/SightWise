@@ -11,6 +11,8 @@
 //   {"type":"alert","priority":1|2,"clip":"<phrase_id>","ttl_ms":1500,"t":<time.time()>}
 //   {"type":"alert","priority":1|2,"wav":"/abs/path.wav","ttl_ms":1500,"t":...}
 //   {"type":"mute","on":true|false}        mutes P1/P2 only, never P0 beeps
+//   {"type":"beeps","on":true|false}       range-sensor beeps on/off ("safety off" voice command);
+//                                          sensors keep measuring and logging. On at every start.
 //   {"type":"recalibrate"}                 redo the floor baseline
 //   {"type":"ping","id":<int>}             reflex answers with a pong event
 // Events (reflex PUB -> Python SUB, ipc:///tmp/sw-reflex-evt):
@@ -28,7 +30,7 @@
 
 namespace sw {
 
-enum class CmdType { Invalid, Alert, Mute, Recalibrate, Ping };
+enum class CmdType { Invalid, Alert, Mute, Beeps, Recalibrate, Ping };
 
 struct Command {
     CmdType type = CmdType::Invalid;
@@ -40,6 +42,8 @@ struct Command {
     double t = 0.0;          // Python time.time() when sent; 0 = not given
     // mute
     bool mute_on = false;
+    // beeps
+    bool beeps_on = true;
     // ping
     int64_t id = 0;
     // set when type == Invalid

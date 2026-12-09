@@ -79,6 +79,14 @@ TEST(alert_validation) {
     CHECK(parse_command(R"({"type":"alert","priority":1,"clip":"en/car_left","wav":null})").type == CmdType::Alert);
 }
 
+TEST(beeps_on_off) {
+    Command b = parse_command(R"({"type":"beeps","on":false})");
+    CHECK(b.type == CmdType::Beeps && !b.beeps_on);
+    CHECK(parse_command(R"({"type":"beeps","on":true})").beeps_on);
+    CHECK(parse_command(R"({"type":"beeps"})").type == CmdType::Invalid);
+    CHECK(parse_command(R"({"type":"beeps","on":"no"})").type == CmdType::Invalid);
+}
+
 TEST(mute_recalibrate_ping) {
     Command m = parse_command(R"({"type":"mute","on":true})");
     CHECK(m.type == CmdType::Mute && m.mute_on);

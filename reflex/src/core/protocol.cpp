@@ -98,6 +98,13 @@ Command parse_command(const std::string& text, int default_ttl_ms) {
         c.mute_on = on->b;
         return c;
     }
+    if (t == "beeps") {
+        const json::Value* on = root.get("on");
+        if (!on || !on->is_bool()) return invalid("beeps.on must be true or false");
+        c.type = CmdType::Beeps;
+        c.beeps_on = on->b;
+        return c;
+    }
     if (t == "recalibrate") {
         c.type = CmdType::Recalibrate;
         return c;

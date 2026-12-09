@@ -131,3 +131,19 @@ def test_parse_result_requires_an_exact_phrase_in_grammar_mode():
     assert parse_result(salad, 0.6, phrases)[:3:2] == (None, "not a command")
     ok = {"text": "thank you", "result": [w("thank"), w("you")]}
     assert parse_result(ok, 0.6, phrases)[0] == "thank you"
+
+
+def test_safety_off_and_on_call_the_reflex():
+    calls = []
+    a = Assistant(Router(), gate=SpeechGate(clock=lambda: 0.0), safety_fn=lambda on: calls.append(on) or True)
+    from core.assistant import SAFETY_OFF_REPLY, SAFETY_ON_REPLY
+    assert a.handle("voice", "safety off") == SAFETY_OFF_REPLY
+    assert a.handle("voice", "Safety on.") == SAFETY_ON_REPLY
+    assert commands.match("safety of") == "safety off"          # a typical Whisper slip
+    assert calls == [False, True]
+
+
+def test_safety_without_reflex_says_it_failed():
+    from core.assistant import SAFETY_FAIL_REPLY
+    a = Assistant(Router(), gate=SpeechGate(clock=lambda: 0.0), safety_fn=None)
+    assert a.handle("voice", "safety off") == SAFETY_FAIL_REPLY

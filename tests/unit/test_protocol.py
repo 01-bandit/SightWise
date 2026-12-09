@@ -245,3 +245,11 @@ def test_against_real_sw_reflex(endpoints):
         lines.append(out or "")
     log = "".join(lines)
     assert "wav '/nonexistent/x.wav' not playable" in log
+
+
+def test_beeps_command():
+    from ipc import protocol as p
+    assert p.beeps(False) == {"type": "beeps", "on": False}
+    import pytest as _pt
+    with _pt.raises(p.ProtocolError):
+        p.validate_command({"type": "beeps", "on": "off"})

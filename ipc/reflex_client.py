@@ -119,6 +119,14 @@ class ReflexClient:
             log.error("invalid mute: %s", e)
             return False
 
+    def set_beeps(self, on):
+        """Range-sensor beeps on/off (voice: "safety on" / "safety off"). Sensors keep logging."""
+        try:
+            return self._send(protocol.beeps(bool(on)))
+        except protocol.ProtocolError as e:
+            log.error("invalid beeps command: %s", e)
+            return False
+
     def recalibrate(self):
         """Ask reflex to re-measure the floor baseline (user must stand still ~2 s)."""
         return self._send(protocol.recalibrate())

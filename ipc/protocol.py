@@ -16,6 +16,7 @@ Commands  Python PUSH -> reflex PULL   ipc:///tmp/sw-reflex-cmd
   {"type":"alert","priority":1|2,"clip":"<phrase_id>" | "wav":"/abs/path.wav",
    "ttl_ms":1500,"t":<time.time()>}
   {"type":"mute","on":true|false}          mutes P1/P2 only, never P0 beeps
+  {"type":"beeps","on":true|false}         range-sensor beeps on/off ("safety off"); on at every start
   {"type":"recalibrate"}                   redo the HC-SR04 floor baseline
   {"type":"ping","id":<int>}
 
@@ -87,6 +88,12 @@ def mute(on):
     return msg
 
 
+def beeps(on):
+    msg = {"type": "beeps", "on": on}
+    validate_command(msg)
+    return msg
+
+
 def recalibrate():
     return {"type": "recalibrate"}
 
@@ -121,6 +128,9 @@ def validate_command(msg):
     elif kind == "mute":
         if not isinstance(msg.get("on"), bool):
             raise ProtocolError("mute.on must be True or False")
+    elif kind == "beeps":
+        if not isinstance(msg.get("on"), bool):
+            raise ProtocolError("beeps.on must be True or False")
     elif kind == "recalibrate":
         pass
     elif kind == "ping":

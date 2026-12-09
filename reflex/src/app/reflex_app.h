@@ -64,6 +64,7 @@ private:
 
     std::atomic<bool> running_{false};
     std::atomic<bool> recalibrate_{false};
+    std::atomic<bool> beeps_on_{true};   // "safety off" turns range-sensor beeps off (never at start-up)
     std::thread logic_thread_;
 };
 

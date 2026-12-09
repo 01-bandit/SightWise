@@ -83,6 +83,7 @@ void ReflexApp::stop() {
 }
 
 void ReflexApp::beep(PcmPtr pcm, const char* sensor, int mm, int64_t sensor_t_ns) {
+    if (!beeps_on_) return;  // "safety off": the rule still runs and logs, but nothing is played
     AudioItem it;
     it.priority = 0;
     it.pcm = std::move(pcm);
@@ -234,6 +235,10 @@ void ReflexApp::on_command(const std::string& text) {
         case CmdType::Mute:
             audio_->set_muted(c.mute_on);
             logf("ipc", "mute %s (P1/P2 only; P0 beeps always play)", c.mute_on ? "on" : "off");
+            break;
+        case CmdType::Beeps:
+            beeps_on_ = c.beeps_on;
+            logf("ipc", "range-sensor beeps %s", c.beeps_on ? "ON" : "OFF (safety off)");
             break;
         case CmdType::Recalibrate:
             recalibrate_ = true;

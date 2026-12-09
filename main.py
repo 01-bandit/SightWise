@@ -237,7 +237,9 @@ def main(argv=None):
             from core.llm import LocalLLM
             llm = LocalLLM()
             print("[LLM] conversation model " + ("ready" if llm.available() else "not running (skipped)"))
-        assistant = Assistant(router, llm=llm)
+        # "safety off" / "safety on": the reflex's range-sensor beeps (always on at start-up).
+        safety_fn = (lambda on: reflex.set_beeps(on)) if reflex is not None else None
+        assistant = Assistant(router, llm=llm, safety_fn=safety_fn)
 
         # ---- command input -----------------------------------------------------------------------
         command_queue = queue.Queue()       # items: (source, text), source = "typed" or "voice"

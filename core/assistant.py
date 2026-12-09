@@ -35,6 +35,9 @@ from modules.speech import phrases
 
 REPEAT_REPLY = phrases.text("sys_repeat")
 STANDBY_REPLY = "Standby. Say sight wise wake up to continue."
+SAFETY_OFF_REPLY = "Safety sensors off. Say safety on to turn them back on."
+SAFETY_ON_REPLY = "Safety sensors on."
+SAFETY_FAIL_REPLY = "I could not change the safety sensors."
 WAKE_REPLY = "I am back. How can I help?"
 
 UNKNOWN_COMMAND_REPLY = (
@@ -45,10 +48,11 @@ UNKNOWN_COMMAND_REPLY = (
 
 
 class Assistant:
-    def __init__(self, router, gate=GATE, llm=None):
+    def __init__(self, router, gate=GATE, llm=None, safety_fn=None):
         self.router = router
         self.gate = gate
         self.llm = llm                      # core.llm.LocalLLM or None: answers general conversation
+        self.safety_fn = safety_fn          # safety_fn(on: bool) -> bool: range-sensor beeps on/off
         self.conversation_active = True     # False after "goodbye"; any new command reopens it
         self.asked_to_repeat = False        # True after "please say that again", until a command works
         self.standby = False                # True after "standby", until a wake phrase
@@ -86,6 +90,13 @@ class Assistant:
 
         if commands.is_wake(command):       # "wake up" while already awake: just confirm
             return WAKE_REPLY
+
+        if commands.is_safety_off(command) or commands.is_safety_on(command):
+            on = commands.is_safety_on(command)
+            ok = self.safety_fn is not None and bool(self.safety_fn(on))
+            print(f"[SYSTEM] Safety sensors {'on' if on else 'off'}" + ("" if ok else " FAILED"))
+            self.asked_to_repeat = False
+            return (SAFETY_ON_REPLY if on else SAFETY_OFF_REPLY) if ok else SAFETY_FAIL_REPLY
 
         if is_farewell(command):
             self.conversation_active = False
