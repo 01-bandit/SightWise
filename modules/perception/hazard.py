@@ -22,11 +22,11 @@ Range sensors: they live in the C++ sw-reflex process (D31) and beep on their ow
 reflex's range events): for an object AHEAD whose camera distance is unknown, or further than the
 sensor says, the sensor's real measurement is used. Nothing is called "close" from guesswork.
 
-Repeats (2026-12-09): once a (class, side) was announced, it stays quiet for HAZARD_REPEAT_S (30 s)
-unless it really got closer: the distance dropped by HAZARD_REPEAT_CLOSER_M (0.7 m) or it is
-approaching faster than HAZARD_REPEAT_CLOSING_MPS. A person standing still in front of you is said
-once, not every 8 s, and a tracker ID switch can't restart it. Detections below
-HAZARD_MIN_CONF never raise an alert.
+Repeats (2026-12-10): a (class, side) is announced once and then stays quiet for as long as it stays
+in view. It is said again only if it really got closer (distance dropped by HAZARD_REPEAT_CLOSER_M,
+0.7 m, or it approaches faster than HAZARD_REPEAT_CLOSING_MPS), or if it was out of view for
+HAZARD_ABSENT_RESET_S (5 s) and comes back. A person standing in front of you is said once, and a
+tracker ID switch can't restart it. Detections below HAZARD_MIN_CONF never raise an alert.
 """
 
 import math
@@ -159,10 +159,11 @@ MAX_CLOSING_MPS = 15.0
 class HazardScorer:
     def __init__(self, geometry: Geometry, score_fn=hazard_score,
                  alert_on=None, alert_off=None, cooldown_s=None, front_m_fn=None,
-                 repeat_s=None, repeat_closer_m=None, repeat_closing_mps=None, min_conf=None):
+                 absent_s=None, repeat_closer_m=None, repeat_closing_mps=None, min_conf=None):
         self.geo = geometry
         self.front_m_fn = front_m_fn   # () -> latest front ultrasonic distance in m, or None if stale
-        self.repeat_s = config.HAZARD_REPEAT_S if repeat_s is None else repeat_s
+        self.absent_s = config.HAZARD_ABSENT_RESET_S if absent_s is None else absent_s
+        self._seen_kind = {}           # (cls, side) -> last time a confident track of it was seen
         self.repeat_closer_m = config.HAZARD_REPEAT_CLOSER_M if repeat_closer_m is None else repeat_closer_m
         self.repeat_closing = config.HAZARD_REPEAT_CLOSING_MPS if repeat_closing_mps is None else repeat_closing_mps
         self.min_conf = config.HAZARD_MIN_CONF if min_conf is None else min_conf
@@ -199,10 +200,13 @@ class HazardScorer:
                 st["armed"] = True     # hysteresis: only re-arm once clearly below the threshold
             kind = (ci.name, side)
             last_t, last_d = self._last_by_kind.get(kind, (-1e9, None))
-            # Repeat only if it is news: enough time passed, or it really got closer.
+            prev_seen = self._seen_kind.get(kind, -1e9)
+            self._seen_kind[kind] = t
+            # News = never announced, back after being out of view, or it really got closer.
             got_closer = (d is not None and last_d is not None and last_d - d >= self.repeat_closer_m) \
                 or closing >= self.repeat_closing
-            kind_ok = t - last_t >= self.repeat_s or (got_closer and t - last_t >= self.cooldown)
+            came_back = t - prev_seen >= self.absent_s
+            kind_ok = last_t < -1e8 or came_back or (got_closer and t - last_t >= self.cooldown)
             # INFO classes: once per track, and (like hazards) once per repeat window per (class, side).
             fire = (ci.role == classes.INFO and st["last_alert"] < 0 and kind_ok) or (
                 score >= self.alert_on and (st["armed"] or got_closer)   # closer = news, even if

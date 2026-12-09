@@ -37,8 +37,8 @@ HAZARD_ALERT_ON = 0.6
 HAZARD_ALERT_OFF = 0.4
 HAZARD_COOLDOWN_S = 8.0
 # Repeats of the same (class, side) (modules/perception/hazard.py, 2026-12-09)
-HAZARD_REPEAT_S = 30.0            # quiet this long after an announcement...
-HAZARD_REPEAT_CLOSER_M = 0.7      # ...unless it got this much closer
+HAZARD_ABSENT_RESET_S = 5.0       # announced once while in view; again after 5 s out of view...
+HAZARD_REPEAT_CLOSER_M = 0.7      # ...or if it got this much closer
 HAZARD_REPEAT_CLOSING_MPS = 0.5   # ...or approaches faster than this
 HAZARD_MIN_CONF = 0.5             # detections below this confidence never alert
 TRACK_MIN_HITS = 3                # frames in a row before a track counts (was 2)

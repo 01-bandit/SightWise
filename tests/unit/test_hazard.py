@@ -61,7 +61,7 @@ def test_one_alert_per_cooldown(geo):
 def test_hysteresis_rearm_needs_score_below_off(geo):
     scores = iter([0.9, 0.9, 0.55, 0.55, 0.9, 0.3, 0.9])   # one per confirmed frame
     s = HazardScorer(geo, score_fn=lambda *a: next(scores), alert_on=0.6, alert_off=0.4, cooldown_s=0.0,
-                     repeat_s=0.0)
+                     absent_s=0.0)
     tr = Tracker()
     ev = feed(s, tr, 8, (600, 300, 700, 600))
     # fires on the first 0.9; 0.55 doesn't re-arm, so the next 0.9 is silent; 0.3 re-arms; last 0.9 fires
@@ -105,22 +105,31 @@ def test_front_sensor_is_not_used_for_side_objects(geo):
     assert feed(s, Tracker(), 10, (0, 200, 150, H), cls="person") == []
 
 
-def test_still_object_is_announced_once_in_the_repeat_window(geo):
-    s = HazardScorer(geo, score_fn=lambda *a: 0.9, cooldown_s=8.0, repeat_s=30.0)
-    ev = feed(s, Tracker(), 125, (600, 300, 700, 600))         # 25 s, standing still
+def test_still_object_is_announced_once_while_in_view(geo):
+    s = HazardScorer(geo, score_fn=lambda *a: 0.9, cooldown_s=8.0)
+    ev = feed(s, Tracker(), 600, (600, 300, 700, 600))         # 2 minutes, standing still
     assert len(ev) == 1
 
 
+def test_announced_again_after_5_s_out_of_view(geo):
+    s = HazardScorer(geo, score_fn=lambda *a: 0.9, cooldown_s=8.0)
+    ev = feed(s, Tracker(), 20, (600, 300, 700, 600))                  # 0-4 s in view
+    ev += feed(s, Tracker(), 20, (600, 300, 700, 600), t0=6.0)         # gone 2 s: same object
+    assert len(ev) == 1
+    ev += feed(s, Tracker(), 20, (600, 300, 700, 600), t0=17.0)        # gone 7 s: news
+    assert len(ev) == 2
+
+
 def test_tracker_id_switch_does_not_restart_the_announcement(geo):
-    s = HazardScorer(geo, score_fn=lambda *a: 0.9, cooldown_s=8.0, repeat_s=30.0)
+    s = HazardScorer(geo, score_fn=lambda *a: 0.9, cooldown_s=8.0)
     ev = feed(s, Tracker(), 10, (600, 300, 700, 600))
-    ev += feed(s, Tracker(), 60, (600, 300, 700, 600), t0=10.0)   # new tracker = new IDs, same chair
+    ev += feed(s, Tracker(), 60, (600, 300, 700, 600), t0=2.0)    # new tracker = new IDs, same chair, still in view
     assert len(ev) == 1
 
 
 def test_repeats_when_it_really_gets_closer(geo):
     dist = iter([3.0] * 5 + [2.0] * 60)
-    s = HazardScorer(geo, score_fn=lambda *a: 0.9, cooldown_s=8.0, repeat_s=30.0,
+    s = HazardScorer(geo, score_fn=lambda *a: 0.9, cooldown_s=8.0,
                      front_m_fn=lambda: next(dist))
     ev = feed(s, Tracker(), 65, (600, 300, 700, 600))           # 3.0 m, then 2.0 m (1 m closer)
     assert len(ev) == 2 and ev[1].t - ev[0].t >= 8.0
