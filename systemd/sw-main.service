@@ -37,6 +37,12 @@ ExecStartPre=/bin/sh -c 'for i in $$(seq 60); do [ -S /run/user/1000/pipewire-0 
 ExecStart=/home/bandit/sightwise/venv/bin/python main.py
 # Cores 0, 1 and 2 for Python (YOLO uses several threads); core 3 is kept for sw-reflex.
 CPUAffinity=0 1 2
+# SD-card safeguard (2026-12-09): the card sometimes returns wrong bytes. Linux keeps what it read in
+# its page cache, so after a bad read every restart reused the same broken copy (135 failed restarts of
+# sw-main). If this service stopped with a failure, drop the cache so the restart reads fresh from the card.
+# "+" = run this one line as root (the service itself stays User=bandit). SERVICE_RESULT is set by systemd:
+# "success" for a normal stop, otherwise e.g. "exit-code" or "signal".
+ExecStopPost=+/bin/sh -c '[ "$$SERVICE_RESULT" = success ] || { sync; echo 3 > /proc/sys/vm/drop_caches; }'
 # Restart whatever happens, 2 s after it stops (step 7.2: "auto-restart in 2 s").
 Restart=always
 RestartSec=2
