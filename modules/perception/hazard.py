@@ -159,10 +159,12 @@ MAX_CLOSING_MPS = 15.0
 class HazardScorer:
     def __init__(self, geometry: Geometry, score_fn=hazard_score,
                  alert_on=None, alert_off=None, cooldown_s=None, front_m_fn=None,
-                 absent_s=None, repeat_closer_m=None, repeat_closing_mps=None, min_conf=None):
+                 absent_s=None, repeat_closer_m=None, repeat_closing_mps=None, min_conf=None,
+                 min_repeat_s=None):
         self.geo = geometry
         self.front_m_fn = front_m_fn   # () -> latest front ultrasonic distance in m, or None if stale
         self.absent_s = config.HAZARD_ABSENT_RESET_S if absent_s is None else absent_s
+        self.min_repeat_s = config.HAZARD_MIN_REPEAT_S if min_repeat_s is None else min_repeat_s
         self._seen_kind = {}           # (cls, side) -> last time a confident track of it was seen
         self.repeat_closer_m = config.HAZARD_REPEAT_CLOSER_M if repeat_closer_m is None else repeat_closer_m
         self.repeat_closing = config.HAZARD_REPEAT_CLOSING_MPS if repeat_closing_mps is None else repeat_closing_mps
@@ -190,7 +192,11 @@ class HazardScorer:
                 front = self.front_m_fn()
                 # The ultrasonic looks straight ahead: a real distance beats an unknown or a longer
                 # camera estimate (it measures the nearest thing in front, which is what you'd walk into).
-                if front is not None and (d is None or front < d):
+                # Only when the camera has no distance at all: the ultrasonic measures the nearest
+                # thing ahead (desk, hand, wall), which is often NOT the detected object. Replacing
+                # a camera estimate with it made a person 3 m away "close" and its jumps looked like
+                # approaches (2026-12-10: "Person close, ahead" 9 times in 6 minutes).
+                if front is not None and d is None:
                     d = front
             st = self._state.setdefault(tr.id, {"d": d, "t": t, "v": 0.0, "armed": True, "last_alert": -1e9})
             closing = self._closing_speed(st, d, t)
@@ -206,7 +212,8 @@ class HazardScorer:
             got_closer = (d is not None and last_d is not None and last_d - d >= self.repeat_closer_m) \
                 or closing >= self.repeat_closing
             came_back = t - prev_seen >= self.absent_s
-            kind_ok = last_t < -1e8 or came_back or (got_closer and t - last_t >= self.cooldown)
+            # Whatever the reason, never the same (class, side) twice within min_repeat_s.
+            kind_ok = last_t < -1e8 or (t - last_t >= self.min_repeat_s and (came_back or got_closer))
             # INFO classes: once per track, and (like hazards) once per repeat window per (class, side).
             fire = (ci.role == classes.INFO and st["last_alert"] < 0 and kind_ok) or (
                 score >= self.alert_on and (st["armed"] or got_closer)   # closer = news, even if

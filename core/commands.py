@@ -91,7 +91,35 @@ def match(text, cutoff=0.85):
     if t in phrases:
         return t
     best = difflib.get_close_matches(t, phrases, n=1, cutoff=cutoff)
-    return best[0] if best else t
+    if best:
+        return best[0]
+    # The end of a command heard without its start ("front of me", "anything in front of me" ->
+    # "what is in front of me"): same last 3+ words, covering at least 60% of what was heard.
+    tw = t.split()
+    best_phrase, best_n = None, 0
+    for p in phrases:
+        pw = p.split()
+        n = 0
+        while n < min(len(pw), len(tw)) and pw[-1 - n] == tw[-1 - n]:
+            n += 1
+        if n >= 3 and n / len(tw) >= 0.6 and (n > best_n or (n == best_n and len(p) < len(best_phrase))):
+            best_phrase, best_n = p, n
+    return best_phrase or t
+
+
+QUESTION_WORDS = {"what", "who", "whom", "whose", "why", "how", "when", "where", "which", "tell", "explain",
+                  "can", "could", "is", "are", "do", "does", "did", "will", "would", "should", "define",
+                  "describe", "give", "say"}
+
+
+def is_question(text):
+    """A real question for the LLM: at least 3 words, starting with a question word.
+
+    Misheard commands and background talk ("book it out i believe", "i have got a bottle") are not,
+    and used to cost 10-15 s of LLM time for "Sorry, I can't understand" (2026-12-10).
+    """
+    w = conversation.normalize(text).split()
+    return len(w) >= 3 and w[0] in QUESTION_WORDS
 
 
 def grammar():

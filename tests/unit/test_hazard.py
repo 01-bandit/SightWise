@@ -61,7 +61,7 @@ def test_one_alert_per_cooldown(geo):
 def test_hysteresis_rearm_needs_score_below_off(geo):
     scores = iter([0.9, 0.9, 0.55, 0.55, 0.9, 0.3, 0.9])   # one per confirmed frame
     s = HazardScorer(geo, score_fn=lambda *a: next(scores), alert_on=0.6, alert_off=0.4, cooldown_s=0.0,
-                     absent_s=0.0)
+                     absent_s=0.0, min_repeat_s=0.0)
     tr = Tracker()
     ev = feed(s, tr, 8, (600, 300, 700, 600))
     # fires on the first 0.9; 0.55 doesn't re-arm, so the next 0.9 is silent; 0.3 re-arms; last 0.9 fires
@@ -116,7 +116,9 @@ def test_announced_again_after_5_s_out_of_view(geo):
     ev = feed(s, Tracker(), 20, (600, 300, 700, 600))                  # 0-4 s in view
     ev += feed(s, Tracker(), 20, (600, 300, 700, 600), t0=6.0)         # gone 2 s: same object
     assert len(ev) == 1
-    ev += feed(s, Tracker(), 20, (600, 300, 700, 600), t0=17.0)        # gone 7 s: news
+    ev += feed(s, Tracker(), 20, (600, 300, 700, 600), t0=17.0)        # gone 7 s, but < 30 s since
+    assert len(ev) == 1                                                # the last announcement: quiet
+    ev += feed(s, Tracker(), 20, (600, 300, 700, 600), t0=40.0)        # gone again, 40 s later: news
     assert len(ev) == 2
 
 
@@ -127,12 +129,19 @@ def test_tracker_id_switch_does_not_restart_the_announcement(geo):
     assert len(ev) == 1
 
 
-def test_repeats_when_it_really_gets_closer(geo):
-    dist = iter([3.0] * 5 + [2.0] * 60)
+def test_repeats_when_it_really_gets_closer_but_not_within_30_s(geo):
+    dist = iter([3.0] * 5 + [2.0] * 300)
     s = HazardScorer(geo, score_fn=lambda *a: 0.9, cooldown_s=8.0,
                      front_m_fn=lambda: next(dist))
-    ev = feed(s, Tracker(), 65, (600, 300, 700, 600))           # 3.0 m, then 2.0 m (1 m closer)
-    assert len(ev) == 2 and ev[1].t - ev[0].t >= 8.0
+    # bottom-cut box: the camera has no distance, so the ultrasonic's is used (3.0 m, then 2.0 m)
+    ev = feed(s, Tracker(), 205, (600, 300, 700, H))
+    assert len(ev) == 2 and ev[1].t - ev[0].t >= 30.0
+
+
+def test_front_sensor_does_not_override_a_camera_distance(geo):
+    s = HazardScorer(geo, score_fn=lambda *a: 0.9, front_m_fn=lambda: 0.4)
+    ev = feed(s, Tracker(), 10, (600, 300, 700, 600))           # camera: ~3.1 m on the floor
+    assert len(ev) == 1 and ev[0].distance_m > 2.5
 
 
 def test_low_confidence_detections_never_alert(geo):

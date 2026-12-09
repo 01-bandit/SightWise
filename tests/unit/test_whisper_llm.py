@@ -189,3 +189,18 @@ def test_standby_also_silences_the_llm():
     a.handle("voice", "standby")
     assert a.handle("voice", "tell me about mars") is None
     assert http.requests == []
+
+
+def test_partial_commands_map_to_the_full_command():
+    assert commands.match("front of me") == "what is in front of me"
+    assert commands.match("anything in front of me") == "what is in front of me"
+    assert commands.match("i have got a bottle") == "i have got a bottle"
+
+
+def test_only_real_questions_go_to_the_llm():
+    http = FakeHTTP("Paris.")
+    a = assistant(LocalLLM(url="http://x", opener=http))
+    assert a.handle("voice", "book it out i believe") == REPEAT_REPLY      # not a question
+    assert http.requests == []
+    assert a.handle("voice", "what is the capital of france") == "Paris."
+    assert commands.is_question("tell me about pakistan") and not commands.is_question("i have got a bottle")
