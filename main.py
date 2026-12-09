@@ -248,7 +248,7 @@ def main(argv=None):
             ok = safety_fn(False)
             print("[SYSTEM] Safety sensors OFF at start-up (config.SAFETY_AT_START); say 'safety on'"
                   + ("" if ok else " - FAILED to reach sw-reflex"))
-        if sink.name == "reflex":
+        if sink.name == "reflex" and config.TTS_PREWARM:
             # Fill the TTS cache with the fixed replies in the background (lowest priority).
             from core.assistant import common_replies
             from modules.alerts import tts

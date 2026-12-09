@@ -142,8 +142,12 @@ def cache_path(text):
     return config.TTS_CACHE_DIR / (hashlib.sha1(key.encode()).hexdigest()[:20] + ".wav")
 
 
-def cached(text, render_fn=None):
-    """WAV path for `text`, rendering it into the cache on a miss. None if rendering failed."""
+def cached(text, render_fn=None, mark_busy=True):
+    """WAV path for `text`, rendering it into the cache on a miss. None if rendering failed.
+
+    mark_busy: hold the speech_gate busy flag while Piper runs (pauses detection). Only for a
+    reply the user is waiting for, never for background pre-rendering.
+    """
     import os
     from modules.alerts.speech_gate import GATE
     path = cache_path(text)
@@ -151,7 +155,8 @@ def cached(text, render_fn=None):
         return path
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(f".{threading.get_ident()}.tmp")
-    with GATE.busy():                                          # detection pauses: Piper gets the CPU
+    import contextlib
+    with (GATE.busy() if mark_busy else contextlib.nullcontext()):
         ok = (render_fn or render)(text, tmp)
     if not ok:
         tmp.unlink(missing_ok=True)
@@ -181,7 +186,7 @@ def prewarm(texts):
     for text in texts:
         for sentence in split_sentences(text):
             if not cache_path(sentence).exists():
-                cached(sentence)
+                cached(sentence, mark_busy=False)   # background work must never pause detection
                 done += 1
     if done:
         print(f"[TTS] cache: rendered {done} common sentences")

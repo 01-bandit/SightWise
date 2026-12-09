@@ -154,10 +154,15 @@ class PerceptionEngine:
         print("[PERCEPTION] Thread started")
         last_stats = time.monotonic()
         from modules.alerts.speech_gate import GATE
+        last_step = 0.0
         while not self._stop.is_set():
-            if config.PAUSE_DETECTION_FOR_SPEECH and GATE.is_busy():
-                time.sleep(0.02)                # Whisper / Piper / LLM is working: give it the CPU
+            # Whisper / Piper / LLM working: detection slows to one frame per
+            # PAUSED_DETECTION_INTERVAL_S (CPU for them, but the world model stays fresh).
+            if (config.PAUSE_DETECTION_FOR_SPEECH and GATE.is_busy()
+                    and time.monotonic() - last_step < config.PAUSED_DETECTION_INTERVAL_S):
+                time.sleep(0.02)
                 continue
+            last_step = time.monotonic()
             try:
                 did_work = self.step()
             except Exception as e:              # a bad frame must never kill the safety thread

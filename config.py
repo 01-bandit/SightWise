@@ -157,6 +157,13 @@ PAUSE_DETECTION_FOR_SPEECH = True
 # without running Piper again. Common replies are rendered in the background at start-up.
 TTS_CACHE_DIR = _Path(__file__).resolve().parent / "data" / "tts_cache"
 TTS_CACHE_MAX_FILES = 3000
+# Pre-render the fixed replies at start-up? False on the Pi: rendering ~60 sentences there took >10 min
+# of CPU and starved detection and Whisper (2026-12-10). Build the cache on the laptop instead:
+# python tools/build_tts_cache.py, then rsync data/tts_cache/ to the Pi (same voice = same file names).
+TTS_PREWARM = False
+# While Whisper / Piper / the LLM work, detection still runs at least this often, so the world model
+# never goes stale ("The camera is not giving pictures right now").
+PAUSED_DETECTION_INTERVAL_S = 1.0
 
 # Range-sensor beeps at start-up (user, 2026-12-10: start with safety OFF for the detection demo;
 # say "safety on" to turn the beeps on). True = beeps on at start-up.
