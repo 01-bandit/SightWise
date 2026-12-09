@@ -109,3 +109,7 @@ FRAME_LOG_INTERVAL_S = 2.0
 FRAME_LOG_WIDTH = 640          # 1280x720 stream -> 640x360 (~30-40 KB per JPEG)
 FRAME_LOG_QUALITY = 70
 FRAME_LOG_MIN_FREE_MB = 2048   # same floor as reflex.ini [log] min_free_mb
+
+# How long sw-main keeps pinging sw-reflex at start-up before falling back to local audio
+# (modules/alerts/sink.py make_sink). Both services start together at boot.
+REFLEX_WAIT_S = 20.0 if IS_PI else 0.0

@@ -113,6 +113,32 @@ def test_factory_uses_reflex_when_ping_answers(monkeypatch):
     s.close()
 
 
+def test_factory_keeps_pinging_while_reflex_starts(monkeypatch):
+    """Boot race: the first pings go unanswered, a later one within wait_s is answered."""
+    class SlowClient:
+        calls = 0
+
+        def ping(self, timeout_s):
+            SlowClient.calls += 1
+            return 0.002 if SlowClient.calls >= 3 else None
+    monkeypatch.setitem(sys.modules, "ipc", types.ModuleType("ipc"))
+    monkeypatch.setitem(sys.modules, "ipc.reflex_client", types.SimpleNamespace(ReflexClient=SlowClient))
+    s, client = make_sink(use_reflex=True, ping_timeout_s=0.0, wait_s=5.0)
+    assert isinstance(s, ReflexSink) and SlowClient.calls == 3
+    s.close()
+
+
+def test_factory_gives_up_after_wait_s(monkeypatch):
+    class DeadClient:
+        def ping(self, timeout_s):
+            return None
+    monkeypatch.setitem(sys.modules, "ipc", types.ModuleType("ipc"))
+    monkeypatch.setitem(sys.modules, "ipc.reflex_client", types.SimpleNamespace(ReflexClient=DeadClient))
+    s, client = make_sink(use_reflex=True, silent=True, ping_timeout_s=0.0, wait_s=0.05)
+    assert isinstance(s, LocalSink) and client is None
+    s.close()
+
+
 def test_reflex_sink_sends_clip_id_and_wav(tmp_path, monkeypatch):
     sent = []
 

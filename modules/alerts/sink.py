@@ -338,17 +338,27 @@ class LocalSink(AlertSink):
 # Factory
 # ------------------------------------------------------------------------------------------------
 
-def make_sink(use_reflex=True, silent=False, ping_timeout_s=0.5):
+def make_sink(use_reflex=True, silent=False, ping_timeout_s=0.5, wait_s=None):
     """Return (sink, reflex_client_or_None).
 
     The reflex client is imported lazily: on the laptop (or before ipc/ exists) the import or the
     ping fails and we fall back to LocalSink, so the app always has a voice.
+
+    wait_s: keep pinging for this long before giving up (default config.REFLEX_WAIT_S: 20 s on the
+    Pi, 0 elsewhere). At boot both services start together; a single ping sent while sw-reflex was
+    still starting (or before the ZeroMQ subscription was connected) went unanswered and sw-main
+    ran the whole session on local audio, without the reflex and without frame logging (seen on
+    the Pi, 2026-12-09).
     """
     if use_reflex:
         try:
             from ipc.reflex_client import ReflexClient
             client = ReflexClient()
+            wait_s = config.REFLEX_WAIT_S if wait_s is None else wait_s
+            deadline = time.monotonic() + wait_s
             rtt = client.ping(ping_timeout_s)
+            while rtt is None and time.monotonic() < deadline:
+                rtt = client.ping(ping_timeout_s)       # same client: its subscription is connected by now
             if rtt is not None:
                 print(f"[SINK] sw-reflex answered in {rtt * 1000:.1f} ms: alerts go to the reflex")
                 return ReflexSink(client), client
