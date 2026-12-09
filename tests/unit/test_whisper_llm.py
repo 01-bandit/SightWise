@@ -200,7 +200,7 @@ def test_partial_commands_map_to_the_full_command():
 def test_only_real_questions_go_to_the_llm():
     http = FakeHTTP("Paris.")
     a = assistant(LocalLLM(url="http://x", opener=http))
-    assert a.handle("voice", "book it out i believe") == REPEAT_REPLY      # not a question
+    assert a.handle("voice", "book it out i believe") is None              # not a question: silent
     assert http.requests == []
     assert a.handle("voice", "what is the capital of france") == "Paris."
     assert commands.is_question("tell me about pakistan") and not commands.is_question("i have got a bottle")

@@ -38,4 +38,5 @@ def test_d2_proactive_classes():
         assert classes.CLASSES[c].role == classes.HAZARD
     for c in ["zebra_crossing", "traffic_light"]:
         assert classes.CLASSES[c].role == classes.INFO
-    assert classes.CLASSES["smartphone"].role == classes.IGNORE
+    assert classes.CLASSES["smartphone"].role == classes.GENERAL    # announced, never as a warning
+    assert classes.CLASSES["window"].role == classes.IGNORE         # only when asked

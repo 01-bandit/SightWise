@@ -90,6 +90,7 @@ class PerceptionEngine:
         self.on_frame = None              # optional callback(frame, t_mono) per processed frame (FrameLogger)
         self._front = (None, -1e9)        # (metres or None, time.monotonic()) of the last front ultrasonic reading
         self.speak_distances = True       # False after "safety off": say "Person ahead.", no metres / "close"
+        self._recent = {}                 # track id -> (snapshot entry, time last seen), DESCRIBE_MEMORY_S
 
         self._last_seq = None
         self._stop = threading.Event()
@@ -238,9 +239,10 @@ class PerceptionEngine:
         print(f"[HAZARD] t={e.t:7.2f}s {e.cls} {e.side} {d} closing {e.closing_mps:+.1f} m/s "
               f"score {e.score:.2f} -> {pid}")
         self.events.append((e, pid))
-        # Hazards are priority 1; info classes (zebra crossing, traffic light) priority 2.
+        # Hazards are priority 1; info classes (zebra crossing, traffic light) and everyday objects 2.
         priority = 1 if role == classes.HAZARD else 2
-        self.sink.say(pid, priority=priority, ttl_ms=config.HAZARD_TTL_MS)
+        ttl = config.GENERAL_TTL_MS if role == classes.GENERAL else config.HAZARD_TTL_MS
+        self.sink.say(pid, priority=priority, ttl_ms=ttl)
 
     def _update_snapshot(self, tracks, frame):
         geo = self.scorer.geo
@@ -250,10 +252,15 @@ class PerceptionEngine:
             snap.append({"id": tr.id, "cls": ci.name, "role": ci.role,
                          "side": geo.side(tr.box), "distance_m": geo.distance(tr.box, ci),
                          "box": tr.box})
+        now = time.monotonic()
         with self._lock:
             self._snapshot = snap
-            self._snapshot_time = time.monotonic()
+            self._snapshot_time = now
             self.last_frame = frame
+            for item in snap:
+                self._recent[item["id"]] = (item, now)
+            for k in [k for k, (_, ts) in self._recent.items() if now - ts > config.DESCRIBE_MEMORY_S]:
+                del self._recent[k]
 
     def _print_stats(self, seconds):
         ms = sum(self._detect_ms) / len(self._detect_ms) if self._detect_ms else 0.0
@@ -268,21 +275,42 @@ class PerceptionEngine:
             age = None if self._snapshot_time is None else time.monotonic() - self._snapshot_time
             return list(self._snapshot), age
 
-    def describe(self, max_items=4):
-        """Answer "what is in front of me?" from the world model (no new detection)."""
+    def recent(self):
+        """Objects seen in the last DESCRIBE_MEMORY_S, one per (class, side), nearest kept. None = no camera."""
         tracks, age = self.snapshot()
-        # 10 s, not 3: detection pauses while Whisper works (speech_gate busy), so right after a
-        # command the newest snapshot can be 2-4 s old although the camera is fine.
         if age is None or age > 10.0:
+            return None
+        now = time.monotonic()
+        with self._lock:
+            items = [it for it, ts in self._recent.values() if now - ts <= config.DESCRIBE_MEMORY_S]
+        merged = {}
+        for it in items:          # the same laptop tracked twice is said once
+            key = (it["cls"], it["side"])
+            old = merged.get(key)
+            if old is None or (it["distance_m"] is not None
+                               and (old["distance_m"] is None or it["distance_m"] < old["distance_m"])):
+                merged[key] = it
+        out = list(merged.values())
+        out.sort(key=lambda s: (s["distance_m"] is None, s["distance_m"] or 0.0))   # nearest first
+        return out
+
+    def _say_item(self, s):
+        where = {"left": "on your left", "ahead": "ahead", "right": "on your right"}[s["side"]]
+        dist = _say_distance(s["distance_m"]) if self.speak_distances else None
+        name = phrases.spoken_name(s["cls"])
+        return f"{name} {where}, {dist}." if dist else f"{name} {where}."
+
+    def describe(self, max_items=4):
+        """Answer "what is in front of me?" from the world model (no new detection).
+
+        2026-12-10: answers from everything seen in the last DESCRIBE_MEMORY_S (5 s), not only the newest
+        frame: 13 of 24 answers were "Nothing detected" because tracks were being re-confirmed after the
+        Whisper pause. Same class on the same side is said once.
+        """
+        items = self.recent()
+        if items is None:
             return "The camera is not giving pictures right now."
-        parts = []
-        # nearest first; unknown distances last
-        tracks.sort(key=lambda s: (s["distance_m"] is None, s["distance_m"] or 0.0))
-        for s in tracks[:max_items]:
-            where = {"left": "on your left", "ahead": "ahead", "right": "on your right"}[s["side"]]
-            dist = _say_distance(s["distance_m"]) if self.speak_distances else None
-            name = phrases.spoken_name(s["cls"])
-            parts.append(f"{name} {where}, {dist}." if dist else f"{name} {where}.")
+        parts = [self._say_item(s) for s in items[:max_items]]
         if self.floor_state == "drop":
             parts.append(phrases.text("floor_drop"))
         elif self.floor_state == "obstacle":
@@ -290,3 +318,14 @@ class PerceptionEngine:
         if not parts:
             return phrases.text("sys_nothing_ahead")
         return " ".join(parts)
+
+    def find(self, cls):
+        """Answer "is there a <cls>?" from the last DESCRIBE_MEMORY_S."""
+        items = self.recent()
+        if items is None:
+            return "The camera is not giving pictures right now."
+        hits = [s for s in items if s["cls"] == cls]
+        name = phrases.spoken_name(cls)
+        if not hits:
+            return f"No {name.lower() if name != 'TV' else name} in view."
+        return "Yes. " + " ".join(self._say_item(s) for s in hits[:2])

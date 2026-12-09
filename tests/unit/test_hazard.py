@@ -70,7 +70,13 @@ def test_hysteresis_rearm_needs_score_below_off(geo):
 
 def test_ignored_classes_never_alert(geo):
     s = HazardScorer(geo, score_fn=lambda *a: 1.0)
-    assert feed(s, Tracker(), 10, (600, 300, 700, 600), cls="smartphone") == []
+    assert feed(s, Tracker(), 10, (600, 300, 700, 600), cls="window") == []
+
+
+def test_everyday_object_announced_once_without_distance(geo):
+    s = HazardScorer(geo, score_fn=lambda *a: 1.0)
+    ev = feed(s, Tracker(), 300, (600, 300, 700, 600), cls="bottle")     # 60 s in view
+    assert len(ev) == 1 and ev[0].distance_m is None and ev[0].score == 0.0
 
 
 def test_info_class_announced_once(geo):
@@ -116,9 +122,9 @@ def test_announced_again_after_5_s_out_of_view(geo):
     ev = feed(s, Tracker(), 20, (600, 300, 700, 600))                  # 0-4 s in view
     ev += feed(s, Tracker(), 20, (600, 300, 700, 600), t0=6.0)         # gone 2 s: same object
     assert len(ev) == 1
-    ev += feed(s, Tracker(), 20, (600, 300, 700, 600), t0=17.0)        # gone 7 s, but < 30 s since
+    ev += feed(s, Tracker(), 20, (600, 300, 700, 600), t0=17.0)        # gone 13 s, but < 60 s since
     assert len(ev) == 1                                                # the last announcement: quiet
-    ev += feed(s, Tracker(), 20, (600, 300, 700, 600), t0=40.0)        # gone again, 40 s later: news
+    ev += feed(s, Tracker(), 20, (600, 300, 700, 600), t0=70.0)        # gone again, 70 s later: news
     assert len(ev) == 2
 
 
@@ -129,13 +135,13 @@ def test_tracker_id_switch_does_not_restart_the_announcement(geo):
     assert len(ev) == 1
 
 
-def test_repeats_when_it_really_gets_closer_but_not_within_30_s(geo):
-    dist = iter([3.0] * 5 + [2.0] * 300)
+def test_repeats_when_it_really_gets_closer_but_not_within_60_s(geo):
+    dist = iter([3.0] * 5 + [2.0] * 400)
     s = HazardScorer(geo, score_fn=lambda *a: 0.9, cooldown_s=8.0,
                      front_m_fn=lambda: next(dist))
     # bottom-cut box: the camera has no distance, so the ultrasonic's is used (3.0 m, then 2.0 m)
-    ev = feed(s, Tracker(), 205, (600, 300, 700, H))
-    assert len(ev) == 2 and ev[1].t - ev[0].t >= 30.0
+    ev = feed(s, Tracker(), 355, (600, 300, 700, H))
+    assert len(ev) == 2 and ev[1].t - ev[0].t >= 60.0
 
 
 def test_front_sensor_does_not_override_a_camera_distance(geo):

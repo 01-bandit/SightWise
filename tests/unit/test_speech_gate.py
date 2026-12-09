@@ -88,11 +88,20 @@ def test_echoed_please_say_that_again_does_not_loop():
 
 def test_repeat_reply_only_once_in_a_row():
     _, _, a = make()
-    assert a.handle("voice", "what is the weather like") == REPEAT_REPLY
+    assert a.handle("voice", "sight wise weather") == REPEAT_REPLY
     assert a.handle("voice", "some background talk") is None     # silent: already asked
     assert a.handle("voice", "more talking here") is None
     assert a.handle("voice", "outdoor") == "Outdoor mode."        # a command works...
-    assert a.handle("voice", "mumble mumble") == REPEAT_REPLY     # ...so the next miss may ask again
+    assert a.handle("voice", "sight wise mumble") == REPEAT_REPLY  # ...so the next miss may ask again
+
+
+def test_talk_that_is_not_close_to_a_command_gets_no_reply():
+    _, _, a = make()
+    for said in ["you are very very proud of us i am very good with that", "another channel",
+                 "i want to get it look", "book it out i believe"]:
+        assert a.handle("voice", said) is None
+    assert not a.asked_to_repeat
+    assert a.handle("voice", "safety of") is not None              # a near-command still answers
 
 
 def test_one_word_noise_gets_no_reply():

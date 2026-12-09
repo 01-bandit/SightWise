@@ -74,25 +74,92 @@ def all_phrases():
     return out
 
 
+# Whisper's typical slips for short commands (2026-12-10 logs). Checked before fuzzy matching.
+MISHEARD = {
+    "50 off": "safety off", "fifty off": "safety off", "safety of": "safety off", "safe to off": "safety off",
+    "safety of me": "safety off", "50 on": "safety on", "fifty on": "safety on", "safety own": "safety on",
+    "safety owner": "safety on", "safe to on": "safety on", "fifty of": "safety off",
+    "any thing in front of me": "what is in front of me", "please in front of me": "what is in front of me",
+    "do you see anything in front": "what is in front of me", "what do you see in front": "what is in front of me",
+}
+
+try:                                    # C++ fuzzy matching, ~0.03 ms per command on the Pi
+    from rapidfuzz import fuzz as _fuzz
+    from rapidfuzz import process as _process
+except ImportError:                     # fallback: same scores (0-100) from the standard library
+    _fuzz = _process = None
+try:
+    from jellyfish import metaphone as _metaphone
+except ImportError:
+    _metaphone = None
+
+
+def _ratio(a, b):
+    if _fuzz is not None:
+        return _fuzz.ratio(a, b)
+    import difflib
+    return 100.0 * difflib.SequenceMatcher(None, a, b).ratio()
+
+
+def _sound(text):
+    """Metaphone code per word ("safety of" -> "SFT F"): words that sound alike get the same code."""
+    if _metaphone is None:
+        return text
+    return " ".join(_metaphone(w) or w for w in text.split())
+
+
+_SOUND_CACHE = {}
+
+
+def _phrase_sounds():
+    phrases = all_phrases()
+    key = len(phrases)
+    if _SOUND_CACHE.get("key") != key:
+        _SOUND_CACHE.update(key=key, items=[(p, _sound(p)) for p in phrases])
+    return _SOUND_CACHE["items"]
+
+
+def _clean(text):
+    return conversation.normalize(text).strip(" .,!?").replace("'", "")
+
+
+def closest(text):
+    """(closest command phrase, similarity 0-100) by spelling or by sound, whichever is higher."""
+    t = _clean(text)
+    if not t:
+        return None, 0.0
+    if t in MISHEARD:
+        return MISHEARD[t], 100.0
+    st = _sound(t)
+    use_sound = len(t.split()) >= 2          # one word by sound is too loose ("you" sounds like "yeah")
+    best, score = None, 0.0
+    for p, sp in _phrase_sounds():
+        sc = _ratio(t, p)
+        if use_sound:
+            sc = max(sc, _ratio(st, sp) - 5)    # sound match counts a little less than spelling
+        if sc > score:
+            best, score = p, sc
+    return best, score
+
+
 def match(text, cutoff=0.85):
     """Free text from Whisper -> the closest command phrase, or the text itself if none is close.
 
-    Whisper writes real sentences ("What's in front of me?", "Read the text.") and sometimes small
-    slips ("identify the currency note" vs "identify currency note"). Exact phrases win; otherwise
-    the most similar phrase (difflib ratio = 2 x matching characters / total characters) is used if
-    it is at least `cutoff` alike. Anything else is returned unchanged: it is conversation, which
+    Whisper writes real sentences ("What's in front of me?", "Read the text.") and small slips
+    ("safety of", "50 off"). In order: exact phrase, known slip (MISHEARD), the most similar phrase by
+    spelling or by sound (rapidfuzz ratio / metaphone codes, at least `cutoff` alike), the end of a
+    command heard without its start. Anything else is returned unchanged: it is conversation, which
     the assistant answers with the small talk table or the local LLM.
     """
-    import difflib
-    t = conversation.normalize(text).strip(" .,!?").replace("'", "")
+    t = _clean(text)
     if not t:
         return t
     phrases = all_phrases()
     if t in phrases:
         return t
-    best = difflib.get_close_matches(t, phrases, n=1, cutoff=cutoff)
-    if best:
-        return best[0]
+    best, score = closest(t)
+    if best is not None and score >= 100 * cutoff:
+        return best
     # The end of a command heard without its start ("front of me", "anything in front of me" ->
     # "what is in front of me"): same last 3+ words, covering at least 60% of what was heard.
     tw = t.split()
@@ -105,6 +172,16 @@ def match(text, cutoff=0.85):
         if n >= 3 and n / len(tw) >= 0.6 and (n > best_n or (n == best_n and len(p) < len(best_phrase))):
             best_phrase, best_n = p, n
     return best_phrase or t
+
+
+# "Please say that again" only for speech that was nearly a command (2026-12-10: it answered talk to
+# other people 8 times). Below this similarity the speech is ignored silently.
+NEAR_COMMAND = 70
+
+
+def is_near_command(text):
+    t = _clean(text)
+    return t.startswith("sight wise") or closest(t)[1] >= NEAR_COMMAND
 
 
 QUESTION_WORDS = {"what", "who", "whom", "whose", "why", "how", "when", "where", "which", "tell", "explain",

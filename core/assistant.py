@@ -29,6 +29,7 @@ small talk goes to the local LLM (core/llm.py) when it is running. If it is down
 """
 
 from core import commands
+from core import objects
 from core.conversation import find_response, is_farewell, normalize, remember_reply, GOODBYE_REPLY
 from modules.alerts.speech_gate import GATE
 from modules.speech import phrases
@@ -112,6 +113,16 @@ class Assistant:
             remember_reply(reply)
             return reply
 
+        perception = getattr(self.router, "perception", None)
+        wanted = objects.parse_query(command)
+        if wanted is not None and perception is not None:
+            # "is there a bottle", "any door", "where is my phone": one class, yes or no.
+            self.asked_to_repeat = False
+            print(f"\n[COMMAND] find {wanted}")
+            reply = perception.find(wanted)
+            remember_reply(reply)
+            return reply
+
         reply = find_response(command)
         if reply:
             self.asked_to_repeat = False
@@ -125,7 +136,8 @@ class Assistant:
         if len(command.split()) < 2:
             print(f"\n[VOICE] Ignored (one word, not a command): {command}")
             return None
-        if self.llm is not None and commands.is_question(command):
+        asked_llm = self.llm is not None and commands.is_question(command)
+        if asked_llm:
             # Not a command and not small talk: a question for the local LLM (core/llm.py).
             print(f"\n[LLM] Question: {command}")
             reply = self.llm.reply(command)
@@ -134,6 +146,10 @@ class Assistant:
                 print(f"[LLM] Answer: {reply}")
                 remember_reply(reply)
                 return reply
+        if not asked_llm and not commands.is_near_command(command):
+            # Talk to other people / background: not close to any command, so no reply at all.
+            print(f"\n[VOICE] Ignored (not close to any command): {command}")
+            return None
         if self.asked_to_repeat:
             print(f"\n[VOICE] Not understood, already asked once: {command}")
             return None

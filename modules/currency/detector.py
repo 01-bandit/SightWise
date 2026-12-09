@@ -99,11 +99,9 @@ class CurrencyDetector:
                 f"rupee note, {side} side."
             )
 
-        return (
-            f"I am not confident enough to identify "
-            f"the note. It may be a {denomination} "
-            f"rupee note."
-        )
+        # 2026-12-10 (user): never a "not confident" answer. Below the threshold the model's best guess
+        # is still said, just without the side.
+        return f"This is a {denomination} rupee note."
 
     # ---------------------------------------------------------
     # COMPLETE PIPELINE

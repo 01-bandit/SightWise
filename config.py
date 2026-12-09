@@ -38,9 +38,9 @@ HAZARD_ALERT_ON = 0.6
 HAZARD_ALERT_OFF = 0.4
 HAZARD_COOLDOWN_S = 8.0
 # Repeats of the same (class, side) (modules/perception/hazard.py, 2026-12-09)
-HAZARD_ABSENT_RESET_S = 5.0       # announced once while in view; again after 5 s out of view...
+HAZARD_ABSENT_RESET_S = 10.0      # announced once while in view; again after 10 s out of view...
 HAZARD_REPEAT_CLOSER_M = 0.7      # ...or if it got this much closer
-HAZARD_MIN_REPEAT_S = 30.0        # and never the same (class, side) twice within 30 s
+HAZARD_MIN_REPEAT_S = 60.0        # and never the same (class, side) twice within 60 s
 HAZARD_REPEAT_CLOSING_MPS = 0.5   # ...or approaches faster than this
 HAZARD_MIN_CONF = 0.5             # detections below this confidence never alert
 TRACK_MIN_HITS = 3                # frames in a row before a track counts (was 2)
@@ -156,7 +156,7 @@ PAUSE_DETECTION_FOR_SPEECH = True
 # Spoken sentences are cached as WAVs (key: voice + speed + text), so a reply heard before plays
 # without running Piper again. Common replies are rendered in the background at start-up.
 TTS_CACHE_DIR = _Path(__file__).resolve().parent / "data" / "tts_cache"
-TTS_CACHE_MAX_FILES = 3000
+TTS_CACHE_MAX_FILES = 6000
 # Pre-render the fixed replies at start-up? False on the Pi: rendering ~60 sentences there took >10 min
 # of CPU and starved detection and Whisper (2026-12-10). Build the cache on the laptop instead:
 # python tools/build_tts_cache.py, then rsync data/tts_cache/ to the Pi (same voice = same file names).
@@ -168,3 +168,14 @@ PAUSED_DETECTION_INTERVAL_S = 1.0
 # Range-sensor beeps at start-up (user, 2026-12-10: start with safety OFF for the detection demo;
 # say "safety on" to turn the beeps on). True = beeps on at start-up.
 SAFETY_AT_START = False
+
+# Everyday objects (classes.GENERAL: bottle, laptop, phone, ...) are announced on their own too
+# (2026-12-10, user): "Bottle ahead." once per object, no distance.
+GENERAL_MIN_CONF = 0.55       # a bit stricter than hazards (0.5): this is chat, not safety
+GENERAL_REPEAT_S = 60.0       # same class again only after 60 s ...
+GENERAL_ABSENT_S = 10.0       # ... and after 10 s out of view
+GENERAL_GAP_S = 4.0           # at most one everyday-object announcement every 4 s
+GENERAL_TTL_MS = 2000         # dropped if it could not start within 2 s (old news)
+# "What is in front of me" / "is there a ...": everything seen in the last few seconds, because
+# detection slows to 1 frame/s while Whisper works and tracks have to be re-confirmed afterwards.
+DESCRIBE_MEMORY_S = 5.0

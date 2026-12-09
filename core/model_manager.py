@@ -76,6 +76,11 @@ class VisionManager:
             print(f"[VISION] Unknown model: {model_name}")
             return None
 
+        # The currency classifier is kept loaded once it has been loaded (2026-12-10): reloading it
+        # after every OCR request cost ~5 s on the first "what note is this".
+        if model_name == "currency" and getattr(self, "_currency", None) is not None:
+            return self._currency
+
         # If this model is already loaded, reuse it.
         if self.active_task == model_name and self.model is not None:
             print(f"[VISION] {model_name} model already loaded.")
@@ -101,6 +106,8 @@ class VisionManager:
             )
 
             self.active_task = model_name
+            if model_name == "currency":
+                self._currency = self.model
 
             print(f"[VISION] {model_name} model loaded successfully.")
 

@@ -175,6 +175,7 @@ class HazardScorer:
         self.cooldown = cooldown_s if cooldown_s is not None else config.HAZARD_COOLDOWN_S
         self._state = {}               # track id -> {"d": smoothed distance, "t", "v", "armed", "last_alert"}
         self._last_by_kind = {}        # (cls, side) -> (time, distance) of last alert: survives an ID switch
+        self._last_general = -1e9      # time of the last everyday-object announcement (GENERAL_GAP_S)
 
     def update(self, tracks: list[Track], t: float) -> list[HazardEvent]:
         events = []
@@ -184,6 +185,11 @@ class HazardScorer:
                 continue
             if getattr(tr, "conf", 1.0) < self.min_conf:
                 continue               # an unsure detection is never worth interrupting the user for
+            if ci.role == classes.GENERAL:
+                ev = self._general(tr, ci, t)
+                if ev is not None:
+                    events.append(ev)
+                continue
             d = self.geo.distance(tr.box, ci)
             if d is not None and d > MAX_RANGE_M:
                 d = None               # near the horizon one pixel is metres: too noisy to use
@@ -198,8 +204,14 @@ class HazardScorer:
                 # approaches (2026-12-10: "Person close, ahead" 9 times in 6 minutes).
                 if front is not None and d is None:
                     d = front
-            st = self._state.setdefault(tr.id, {"d": d, "t": t, "v": 0.0, "armed": True, "last_alert": -1e9})
+            st = self._state.setdefault(tr.id, {"d": d, "t": t, "v": 0.0, "armed": True, "last_alert": -1e9,
+                                                "hist": []})
             closing = self._closing_speed(st, d, t)
+            # "Got closer" is judged on the median of the track's last 5 distances: single camera
+            # estimates of a person sitting still jumped 0.5-1.2 m and looked like approaches.
+            if d is not None:
+                st["hist"] = (st["hist"] + [d])[-5:]
+            d_med = sorted(st["hist"])[len(st["hist"]) // 2] if st["hist"] else None
             score = self.score_fn(ci.weight, d, closing, side) if ci.role == classes.HAZARD else 0.0
 
             if score < self.alert_off:
@@ -209,7 +221,7 @@ class HazardScorer:
             prev_seen = self._seen_kind.get(kind, -1e9)
             self._seen_kind[kind] = t
             # News = never announced, back after being out of view, or it really got closer.
-            got_closer = (d is not None and last_d is not None and last_d - d >= self.repeat_closer_m) \
+            got_closer = (d_med is not None and last_d is not None and last_d - d_med >= self.repeat_closer_m) \
                 or closing >= self.repeat_closing
             came_back = t - prev_seen >= self.absent_s
             # Whatever the reason, never the same (class, side) twice within min_repeat_s.
@@ -222,13 +234,37 @@ class HazardScorer:
             if fire:
                 st["armed"] = False
                 st["last_alert"] = t
-                self._last_by_kind[kind] = (t, d)
+                self._last_by_kind[kind] = (t, d_med)
                 events.append(HazardEvent(tr.id, ci.name, side, d, closing, score, t))
 
         live = {tr.id for tr in tracks}
         for tid in [k for k in self._state if k not in live and t - self._state[k]["t"] > 5.0]:
             del self._state[tid]       # forget tracks gone for > 5 s
         return events
+
+    def _general(self, tr, ci, t):
+        """Everyday objects (role GENERAL): "Bottle ahead." once, without being asked.
+
+        Once per track; the same class (any side) again only after GENERAL_REPEAT_S and after it was out
+        of view for GENERAL_ABSENT_S; and at most one general announcement per GENERAL_GAP_S overall, so
+        a desk full of things is not read out in one breath. No distance: it is information, not a warning.
+        """
+        st = self._state.setdefault(tr.id, {"d": None, "t": t, "v": 0.0, "armed": True, "last_alert": -1e9,
+                                            "hist": []})
+        st["t"] = t
+        kind = (ci.name, "any")
+        last_t, _ = self._last_by_kind.get(kind, (-1e9, None))
+        prev_seen = self._seen_kind.get(kind, -1e9)
+        self._seen_kind[kind] = t
+        if st["last_alert"] > 0 or getattr(tr, "conf", 1.0) < config.GENERAL_MIN_CONF:
+            return None
+        news = last_t < -1e8 or (t - last_t >= config.GENERAL_REPEAT_S and t - prev_seen >= config.GENERAL_ABSENT_S)
+        if not news or t - self._last_general < config.GENERAL_GAP_S:
+            return None
+        st["last_alert"] = t
+        self._last_general = t
+        self._last_by_kind[kind] = (t, None)
+        return HazardEvent(tr.id, ci.name, self.geo.side(tr.box), None, 0.0, 0.0, t)
 
     @staticmethod
     def _closing_speed(st, d, t) -> float:

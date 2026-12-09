@@ -19,12 +19,24 @@ from modules.speech import phrases  # noqa: E402
 
 
 def texts():
+    from modules.perception.engine import _say_distance
     out = list(common_replies())
-    # "what is in front of me" answers: "<name> <where>." and "<name> <where>, about N metres."
+    distances = sorted({_say_distance(k / 2) for k in range(1, 21)})       # about 0.5 ... 10 metres
     for name in classes.CLASSES:
         spoken = phrases.spoken_name(name)
+        out.append(f"No {spoken.lower() if spoken != 'TV' else spoken} in view.")     # "is there a ...?"
         for where in ("on your left", "ahead", "on your right"):
             out.append(f"{spoken} {where}.")
+            out += [f"{spoken} {where}, {d}." for d in distances]            # "what is in front of me"
+    out += ["Yes.", "The camera is not giving pictures right now.", "Unable to identify the currency note."]
+    try:                                                                   # currency answers
+        from ultralytics import YOLO
+        names = YOLO(str(Path(__file__).resolve().parents[1] / "models" / "currency" / "best.pt"), task="classify").names
+        for n in names.values():
+            denom, _, side = n.partition("_")
+            out += [f"This is a {denom} rupee note.", f"You are holding a {denom} rupee note, {side} side."]
+    except Exception as e:
+        print(f"(currency names unavailable: {e})")
     return out
 
 

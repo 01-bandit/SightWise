@@ -12,7 +12,9 @@ from dataclasses import dataclass
 # Roles decide what the hazard scorer does with a class (D2):
 HAZARD = "hazard"   # announced proactively while walking
 INFO = "info"       # announced proactively, but never as a warning (zebra crossing, traffic light)
-IGNORE = "ignore"   # small items: only reported when the user asks "what's in front of me?"
+GENERAL = "general" # everyday objects (bottle, laptop, ...): announced once on their own, no warning
+                     # wording, no distance, at most one every few seconds (2026-12-10, user request)
+IGNORE = "ignore"   # fixed to the wall (window, switch, socket): only when the user asks
 
 
 @dataclass(frozen=True)
@@ -44,18 +46,18 @@ CLASSES = {c.name: c for c in [
     ClassInfo("toilet", HAZARD, 0.3, 0.75),
     ClassInfo("wash_basin", HAZARD, 0.3, 0.85),
     ClassInfo("window", IGNORE, 0.0, None, grounded=False),
-    ClassInfo("medicine_box", IGNORE, 0.0, None),
-    ClassInfo("medicine_strip", IGNORE, 0.0, None),
+    ClassInfo("medicine_box", GENERAL, 0.0, None),
+    ClassInfo("medicine_strip", GENERAL, 0.0, None),
     ClassInfo("light_switch", IGNORE, 0.0, None, grounded=False),
-    ClassInfo("bottle", IGNORE, 0.0, None),
-    ClassInfo("travel_bag", IGNORE, 0.0, None),
-    ClassInfo("knife", IGNORE, 0.0, None),
-    ClassInfo("remote_control", IGNORE, 0.0, None),
+    ClassInfo("bottle", GENERAL, 0.0, None),
+    ClassInfo("travel_bag", GENERAL, 0.0, None),
+    ClassInfo("knife", GENERAL, 0.0, None),
+    ClassInfo("remote_control", GENERAL, 0.0, None),
     ClassInfo("power_socket", IGNORE, 0.0, None, grounded=False),
-    ClassInfo("smartphone", IGNORE, 0.0, None),
-    ClassInfo("laptop", IGNORE, 0.0, None),
-    ClassInfo("school_bag", IGNORE, 0.0, None),
-    ClassInfo("charging_adapter", IGNORE, 0.0, None),
+    ClassInfo("smartphone", GENERAL, 0.0, None),
+    ClassInfo("laptop", GENERAL, 0.0, None),
+    ClassInfo("school_bag", GENERAL, 0.0, None),
+    ClassInfo("charging_adapter", GENERAL, 0.0, None),
     # --- outdoor ---
     ClassInfo("car", HAZARD, 1.0, 1.50),
     ClassInfo("bus", HAZARD, 1.0, 3.00),
