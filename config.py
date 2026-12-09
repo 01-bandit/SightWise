@@ -90,3 +90,14 @@ HAZARD_TTL_MS = 1500
 SONAR_MODE = "front"
 SONAR_TILT_DEG = 7.0
 SONAR_HEIGHT_M = 1.60
+
+# Camera frames saved next to sw-reflex's per-sensor CSVs (modules/perception/frame_log.py):
+# logs/current/frames/<t_wall>.jpg every FRAME_LOG_INTERVAL_S, plus <t_wall>_beep_<sensor>.jpg per beep.
+# On the Pi only (the laptop has no sensor logs to match them with). sw-reflex owns logs/ and deletes
+# old runs (reflex.ini [log] keep_runs).
+FRAME_LOG_ENABLED = IS_PI
+FRAME_LOG_DIR = _Path(__file__).resolve().parent / "logs"
+FRAME_LOG_INTERVAL_S = 2.0
+FRAME_LOG_WIDTH = 640          # 1280x720 stream -> 640x360 (~30-40 KB per JPEG)
+FRAME_LOG_QUALITY = 70
+FRAME_LOG_MIN_FREE_MB = 2048   # same floor as reflex.ini [log] min_free_mb

@@ -125,6 +125,7 @@ def main(argv=None):
 
     perception = None
     safety = None
+    frame_logger = None
     nav_module = None
     gps = None
     mic = None
@@ -156,7 +157,18 @@ def main(argv=None):
             # "what is in front of me" and the log.
             if perception is not None:
                 reflex.on_floor = perception.set_floor
-            reflex.on_beep = lambda msg: print(f"[REFLEX] beep {msg}")
+            if perception is not None and config.FRAME_LOG_ENABLED:
+                # Frames next to the reflex's sensor CSVs (logs/current/frames/), for threshold tuning.
+                from modules.perception.frame_log import FrameLogger
+                frame_logger = FrameLogger()
+                frame_logger.start()
+                perception.on_frame = frame_logger.on_frame
+
+            def on_beep(msg, frame_logger=frame_logger):
+                print(f"[REFLEX] beep {msg}")
+                if frame_logger is not None:
+                    frame_logger.on_beep(msg)     # also save what the camera saw at this beep
+            reflex.on_beep = on_beep
         else:
             from modules.sensors.distance import SafetyMonitor
             safety = SafetyMonitor(
@@ -281,6 +293,8 @@ def main(argv=None):
         stop_event.set()
         if perception is not None:
             perception.stop()
+        if frame_logger is not None:
+            frame_logger.stop()
         if safety is not None:
             safety.stop()
         if nav_module is not None:

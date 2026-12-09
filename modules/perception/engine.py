@@ -87,6 +87,7 @@ class PerceptionEngine:
         self.last_frame = None            # for the optional --display window
         self.floor_state = "unknown"      # from the reflex floor monitor (HC-SR04), if running
         self.events = deque(maxlen=200)   # recent hazard events (for logs and tests)
+        self.on_frame = None              # optional callback(frame, t_mono) per processed frame (FrameLogger)
 
         self._last_seq = None
         self._stop = threading.Event()
@@ -195,6 +196,8 @@ class PerceptionEngine:
         events = self.scorer.update(tracks, t)
 
         self._update_snapshot(tracks, frame)
+        if self.on_frame is not None:
+            self.on_frame(frame, t)
         for e in events:
             self._announce(e)
         self.frames_done += 1
