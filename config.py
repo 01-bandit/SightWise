@@ -113,3 +113,9 @@ FRAME_LOG_MIN_FREE_MB = 2048   # same floor as reflex.ini [log] min_free_mb
 # How long sw-main keeps pinging sw-reflex at start-up before falling back to local audio
 # (modules/alerts/sink.py make_sink). Both services start together at boot.
 REFLEX_WAIT_S = 20.0 if IS_PI else 0.0
+
+# Speech recognition (hardware/microphone.py): Vosk in grammar mode with the command list from
+# core/commands.py. Results whose average word confidence is below VOSK_MIN_CONFIDENCE are dropped
+# (grammar mode always returns the closest command, even for noise). Tune from the [MIC] log lines.
+VOSK_GRAMMAR = True
+VOSK_MIN_CONFIDENCE = 0.60
