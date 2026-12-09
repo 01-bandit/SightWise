@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import config
+
 
 class CurrencyDetector:
     """
@@ -100,7 +102,9 @@ class CurrencyDetector:
             )
 
         # 2026-12-10 (user): never a "not confident" answer. Below the threshold the model's best guess
-        # is still said, just without the side.
+        # is still said, just without the side; below CURRENCY_MIN_CONF there is no note in the picture.
+        if confidence < config.CURRENCY_MIN_CONF:
+            return "I can't see a note clearly, hold it closer."
         return f"This is a {denomination} rupee note."
 
     # ---------------------------------------------------------

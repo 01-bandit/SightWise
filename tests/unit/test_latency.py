@@ -114,7 +114,8 @@ def test_currency_wording_has_no_not_confident():
     d = CurrencyDetector()
     assert d.format_response("10_front", 0.9) == "You are holding a 10 rupee note, front side."
     assert d.format_response("10_front", 0.45) == "This is a 10 rupee note."
-    assert d.format_response("10_front", 0.2) == "This is a 10 rupee note."
+    assert d.format_response("10_front", 0.31) == "This is a 10 rupee note."
+    assert d.format_response("20_front", 0.08) == "I can't see a note clearly, hold it closer."   # black frame
     assert "confident" not in d.format_response("50_back", 0.1)
 
 

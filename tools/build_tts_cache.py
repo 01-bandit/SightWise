@@ -28,7 +28,8 @@ def texts():
         for where in ("on your left", "ahead", "on your right"):
             out.append(f"{spoken} {where}.")
             out += [f"{spoken} {where}, {d}." for d in distances]            # "what is in front of me"
-    out += ["Yes.", "The camera is not giving pictures right now.", "Unable to identify the currency note."]
+    out += ["Yes.", "The camera is not giving pictures right now.", "Unable to identify the currency note.",
+            "I can't see a note clearly, hold it closer."]
     try:                                                                   # currency answers
         from ultralytics import YOLO
         names = YOLO(str(Path(__file__).resolve().parents[1] / "models" / "currency" / "best.pt"), task="classify").names

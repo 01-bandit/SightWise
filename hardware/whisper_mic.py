@@ -252,10 +252,12 @@ class WhisperMicrophone:
 
     def handle_utterance(self, utt):
         t0 = time.monotonic()
-        from modules.alerts.speech_gate import GATE
         try:
-            with GATE.busy():                     # detection pauses: Whisper gets the CPU
-                text, segs = self.transcriber.transcribe(utt)
+            # No speech_gate busy flag here (2026-12-10 review): Whisper runs for every sound the VAD
+            # picks up, background talk included, and slowing detection to 1 frame/s meanwhile meant a
+            # chair approached at walking speed was never warned about. Only the AI and uncached Piper
+            # sentences slow detection down.
+            text, segs = self.transcriber.transcribe(utt)
         except Exception as e:
             print(f"[MIC] Whisper failed: {type(e).__name__}: {e}")
             return None

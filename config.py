@@ -135,7 +135,7 @@ STT_ENGINE = "whisper"
 WHISPER_MODEL = "tiny.en"                 # tested 2026-12-09 on synthesised commands: tiny.en 11/12 clean,
                                           # 10/12 with fan noise; base.en 10/12 and 8/12 at twice the time
 WHISPER_MODEL_DIR = _Path(__file__).resolve().parent / "models" / f"faster-whisper-{WHISPER_MODEL}"
-WHISPER_THREADS = 3                       # sw-main's 3 cores (detection pauses while it runs)
+WHISPER_THREADS = 2                       # of sw-main's 3 cores; detection keeps running on the third
 WHISPER_MAX_NO_SPEECH = 0.6               # drop if every segment is probably not speech
 WHISPER_MIN_LOGPROB = -1.0                # drop if the average token log-probability is below this
 WHISPER_PROMPT = ("Sight Wise voice commands: what is in front of me, read text, identify currency, "
@@ -150,8 +150,8 @@ LLM_URL = "http://127.0.0.1:8090"
 LLM_TIMEOUT_S = 20.0
 LLM_MAX_TOKENS = 60                       # about two short sentences
 
-# Latency (2026-12-10): pause camera detection while Whisper, Piper or the LLM run (speech_gate busy
-# flag). Range-sensor beeps (sw-reflex, own process and core) are never paused.
+# Latency (2026-12-10): slow camera detection while uncached Piper sentences or the LLM run (speech_gate
+# busy flag). Not for Whisper (review: walking warnings were missed). Range-sensor beeps (sw-reflex, own process and core) are never paused.
 PAUSE_DETECTION_FOR_SPEECH = True
 # Spoken sentences are cached as WAVs (key: voice + speed + text), so a reply heard before plays
 # without running Piper again. Common replies are rendered in the background at start-up.
@@ -186,3 +186,7 @@ DESCRIBE_MEMORY_S = 5.0
 SILENCED_RAW_LABELS = {"speed_breaker"}
 # Self-detection filter (detector.is_self): low-confidence "person" boxes at the bottom of the frame.
 SELF_FILTER_MAX_CONF = 0.45
+
+# Currency: below this the picture almost certainly shows no note (black frame 0.08, noise 0.16, real
+# notes 0.45-0.60 in the 2026-12-10 test): "I can't see a note clearly, hold it closer."
+CURRENCY_MIN_CONF = 0.30
