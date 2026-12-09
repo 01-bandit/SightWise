@@ -298,7 +298,7 @@ class PerceptionEngine:
     def recent(self, fresh=True):
         """What is in front now: one fresh detection + everything seen in the last DESCRIBE_MEMORY_S.
 
-        One entry per (class, side), nearest kept. Ranked by what is most in front: box centre nearest
+        One entry per (class, side), the biggest (nearest) box kept. Ranked by what is most in front: box centre nearest
         the image centre (in thirds), then bigger boxes, then nearer. None = the camera is not working.
         """
         tracks, age = self.snapshot()
@@ -312,12 +312,17 @@ class PerceptionEngine:
                 items = self._fresh() + items
             except Exception as e:                  # a failed extra detection must not lose the answer
                 print(f"[PERCEPTION] fresh detection failed: {type(e).__name__}: {e}")
+        def area(it):
+            x1, y1, x2, y2 = it["box"]
+            return (x2 - x1) * (y2 - y1)
+
         merged = {}
         for it in items:          # the same laptop tracked twice is said once
             key = (it["cls"], it["side"])
             old = merged.get(key)
-            if old is None or (it["distance_m"] is not None
-                               and (old["distance_m"] is None or it["distance_m"] < old["distance_m"])):
+            # Keep the bigger box: it is the nearer one, and the closest objects are cut by the bottom
+            # edge and have NO distance, so "known distance wins" used to drop them (review 2026-12-10).
+            if old is None or area(it) > area(old):
                 merged[key] = it
         geo = self.scorer.geo if self.scorer is not None else None
 

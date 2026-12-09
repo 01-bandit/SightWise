@@ -32,8 +32,16 @@ def test_tts_cache_renders_once_then_hits(tmp_path, monkeypatch):
 
 def test_tts_cache_failed_render_leaves_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "TTS_CACHE_DIR", tmp_path)
+    monkeypatch.setattr(tts, "render_espeak", lambda text, path: False)
     assert tts.cached("x", render_fn=lambda text, path: False) is None
     assert list(tmp_path.iterdir()) == []
+
+
+def test_espeak_fallback_is_spoken_but_never_cached(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "TTS_CACHE_DIR", tmp_path)
+    monkeypatch.setattr(tts, "render_espeak", lambda text, path: path.write_bytes(b"x" * 100) or True)
+    p = tts.cached("hello there", render_fn=lambda text, path: False)
+    assert p is not None and p != tts.cache_path("hello there") and not tts.cache_path("hello there").exists()
 
 
 def test_tts_cache_is_pruned(tmp_path, monkeypatch):
@@ -189,3 +197,36 @@ def test_sight_wise_prefix():
     assert a.handle("voice", "sight wise who is allama iqbal") == "He was a poet."
     assert a.handle("voice", "sight wise allama iqbal poetry") == "He was a poet."   # no question word
     assert LLM.asked == ["who is allama iqbal", "allama iqbal poetry"]
+
+
+def test_review_fixes_fuzzy_protection_and_standby_wake():
+    from core import commands
+    for chatter in ["city off", "safely off", "save to off", "stand back"]:
+        assert commands.match(chatter) not in commands.PROTECTED
+    assert commands.match("ready") != "read"
+    assert commands.match("safety off") == "safety off" and commands.match("50 off") == "safety off"
+    from core.assistant import Assistant, WAKE_REPLY
+    from modules.alerts.speech_gate import SpeechGate
+
+    class R:
+        perception = None
+
+        def can_handle(self, c):
+            return False
+    a = Assistant(R(), gate=SpeechGate(clock=lambda: 0.0))
+    a.standby = True
+    assert a.handle("voice", "sight wise is built by three students") is None   # stays asleep
+    assert a.handle("voice", "sight wise review") == WAKE_REPLY                 # misheard wake
+
+
+def test_obstacle_warned_again_once_when_it_becomes_close():
+    from modules.perception.hazard import Geometry, HazardScorer
+    from modules.perception.tracker import Tracker
+    geo = Geometry(1280, 720)
+    dist = iter([3.0] * 10 + [1.5] * 400)
+    s = HazardScorer(geo, score_fn=lambda *a: 0.9, front_m_fn=lambda: next(dist))
+    tr, ev = Tracker(), []
+    from modules.perception.detector import Detection
+    for k in range(60):                                   # 12 s, box cut by the bottom: ultrasonic distance
+        ev += s.update(tr.update([Detection("chair", 0.9, (600, 300, 700, 720))], k * 0.2), k * 0.2)
+    assert len(ev) == 2 and ev[0].distance_m == 3.0 and ev[1].distance_m == 1.5   # far, then close: once

@@ -157,18 +157,28 @@ def cached(text, render_fn=None, mark_busy=True):
     tmp = path.with_suffix(f".{threading.get_ident()}.tmp")
     import contextlib
     with (GATE.busy() if mark_busy else contextlib.nullcontext()):
-        ok = (render_fn or render)(text, tmp)
+        ok = (render_fn or render_piper)(text, tmp)
     if not ok:
+        # Piper failed: speak with espeak-ng this once, but never store it under Piper's cache key.
         tmp.unlink(missing_ok=True)
-        return None
+        once = path.with_suffix(f".{threading.get_ident()}.espeak.wav")
+        return once if render_espeak(text, once) else None
     os.replace(tmp, path)                                      # never a half-written WAV in the cache
     _prune()
     return path
 
 
 def _prune():
-    files = sorted(config.TTS_CACHE_DIR.glob("*.wav"), key=lambda p: p.stat().st_mtime)
-    for p in files[:max(0, len(files) - config.TTS_CACHE_MAX_FILES)]:
+    files = list(config.TTS_CACHE_DIR.glob("*.wav"))
+    if len(files) <= config.TTS_CACHE_MAX_FILES:
+        return
+
+    def mtime(p):
+        try:
+            return p.stat().st_mtime
+        except FileNotFoundError:               # another thread pruned it meanwhile
+            return 0.0
+    for p in sorted(files, key=mtime)[:len(files) - config.TTS_CACHE_MAX_FILES]:
         p.unlink(missing_ok=True)
 
 

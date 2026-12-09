@@ -12,7 +12,8 @@
 //   {"type":"alert","priority":1|2,"wav":"/abs/path.wav","ttl_ms":1500,"t":...}
 //   {"type":"mute","on":true|false}        mutes P1/P2 only, never P0 beeps
 //   {"type":"beeps","on":true|false}       range-sensor beeps on/off ("safety off" voice command);
-//                                          sensors keep measuring and logging. On at every start.
+//                                          sensors keep measuring and logging. On when sw-reflex starts;
+//                                          sw-main may switch it off at start-up (config.SAFETY_AT_START).
 //   {"type":"recalibrate"}                 redo the floor baseline
 //   {"type":"ping","id":<int>}             reflex answers with a pong event
 // Events (reflex PUB -> Python SUB, ipc:///tmp/sw-reflex-evt):

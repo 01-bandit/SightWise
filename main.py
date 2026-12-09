@@ -248,10 +248,11 @@ def main(argv=None):
             # First "what note is this" took 6.8 s (model load + first run). Load and warm it once now.
             try:
                 import numpy as np
-                model = vision.load_currency_model()
-                if model is not None:
-                    model.predict(np.zeros((224, 224, 3), dtype=np.uint8), verbose=False)
-                    print("[CURRENCY] model loaded and warmed up")
+                with vision.currency_lock:
+                    model = vision.load_currency_model()
+                    if model is not None:
+                        model.predict(np.zeros((224, 224, 3), dtype=np.uint8), verbose=False)
+                        print("[CURRENCY] model loaded and warmed up")
             except Exception as e:
                 print(f"[CURRENCY] preload failed: {type(e).__name__}: {e}")
         threading.Thread(target=_preload_currency, name="CurrencyPreload", daemon=True).start()

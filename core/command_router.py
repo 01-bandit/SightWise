@@ -290,6 +290,13 @@ class CommandRouter:
 
         # The perception thread has its own detection model, so loading the currency model here
         # does not interrupt hazard detection.
+        lock = getattr(self.vision, "currency_lock", None)
+        if lock is not None:
+            with lock:                          # waits for the start-up preload, never runs alongside it
+                return self._currency_locked()
+        return self._currency_locked()
+
+    def _currency_locked(self):
         model = self.vision.load_currency_model()
 
         if model is None:

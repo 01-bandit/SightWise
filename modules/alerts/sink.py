@@ -56,6 +56,12 @@ def render_speech(text, path) -> bool:
     return tts.render(text, path)
 
 
+def render_cacheable(text, path) -> bool:
+    """Piper only: what goes into the sentence cache (an espeak fallback is never cached)."""
+    from modules.alerts import tts
+    return tts.render_piper(text, path)
+
+
 def split_sentences(text):
     from modules.alerts.tts import split_sentences as _split
     return _split(text)
@@ -114,7 +120,7 @@ class ReflexSink(AlertSink):
         # while we synthesise sentence 2 (same priority = played in order).
         from modules.alerts import tts
         for sentence in split_sentences(text):
-            path = tts.cached(sentence, render_fn=render_speech)   # cache hit = no Piper at all
+            path = tts.cached(sentence, render_fn=render_cacheable)   # cache hit = no Piper at all
             if path is None:
                 continue
             # Free text is not urgent and can be long: give it a generous ttl so it is not dropped.

@@ -16,7 +16,8 @@ Commands  Python PUSH -> reflex PULL   ipc:///tmp/sw-reflex-cmd
   {"type":"alert","priority":1|2,"clip":"<phrase_id>" | "wav":"/abs/path.wav",
    "ttl_ms":1500,"t":<time.time()>}
   {"type":"mute","on":true|false}          mutes P1/P2 only, never P0 beeps
-  {"type":"beeps","on":true|false}         range-sensor beeps on/off ("safety off"); on at every start
+  {"type":"beeps","on":true|false}         range-sensor beeps on/off ("safety off"); sw-reflex starts with them on, sw-main
+                                           sends off at start-up when config.SAFETY_AT_START is False
   {"type":"recalibrate"}                   redo the HC-SR04 floor baseline
   {"type":"ping","id":<int>}
 

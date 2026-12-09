@@ -51,6 +51,10 @@ public:
     // mm < 0 means "no reading" (timeout / out of range).
     Result update(int mm, int64_t now_ms);
 
+    // Forget the "already announced" object. Called while beeps are off ("safety off"), so that
+    // after "safety on" something that is already close beeps once instead of staying silent.
+    void rearm() { engaged_ = false; }
+
 private:
     TofParams p_;
     MedianFilter<int> median_;

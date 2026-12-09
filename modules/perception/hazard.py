@@ -23,10 +23,12 @@ reflex's range events): for an object AHEAD whose camera distance is unknown, or
 sensor says, the sensor's real measurement is used. Nothing is called "close" from guesswork.
 
 Repeats (2026-12-10): a (class, side) is announced once and then stays quiet for as long as it stays
-in view. It is said again only if it really got closer (distance dropped by HAZARD_REPEAT_CLOSER_M,
-0.7 m, or it approaches faster than HAZARD_REPEAT_CLOSING_MPS), or if it was out of view for
-HAZARD_ABSENT_RESET_S (5 s) and comes back. A person standing in front of you is said once, and a
-tracker ID switch can't restart it. Detections below HAZARD_MIN_CONF never raise an alert.
+in view. It is said again only if it really got closer (track-median distance dropped by
+HAZARD_REPEAT_CLOSER_M, 0.7 m, or it approaches faster than HAZARD_REPEAT_CLOSING_MPS), or if it was
+out of view for HAZARD_ABSENT_RESET_S (10 s) and comes back - and never twice within
+HAZARD_MIN_REPEAT_S (60 s), except once when it becomes close (< phrases.CLOSE_M, 2 m) after a warning
+given while it was further away. A person standing in front of you is said once, and a tracker ID
+switch can't restart it. Detections below HAZARD_MIN_CONF never raise an alert.
 """
 
 import math
@@ -34,6 +36,7 @@ from dataclasses import dataclass
 
 import config
 from modules.perception import classes
+from modules.speech.phrases import CLOSE_M
 from modules.perception.tracker import Track
 
 
@@ -176,6 +179,7 @@ class HazardScorer:
         self._state = {}               # track id -> {"d": smoothed distance, "t", "v", "armed", "last_alert"}
         self._last_by_kind = {}        # (cls, side) -> (time, distance) of last alert: survives an ID switch
         self._last_general = -1e9      # time of the last everyday-object announcement (GENERAL_GAP_S)
+        self._back = {}                # kind -> True: was out of view long enough, not re-announced yet
 
     def update(self, tracks: list[Track], t: float) -> list[HazardEvent]:
         events = []
@@ -223,18 +227,25 @@ class HazardScorer:
             # News = never announced, back after being out of view, or it really got closer.
             got_closer = (d_med is not None and last_d is not None and last_d - d_med >= self.repeat_closer_m) \
                 or closing >= self.repeat_closing
-            came_back = t - prev_seen >= self.absent_s
-            # Whatever the reason, never the same (class, side) twice within min_repeat_s.
+            if t - prev_seen >= self.absent_s:
+                self._back[kind] = True    # sticky until announced: one blocked frame must not lose it
+            came_back = self._back.get(kind, False)
+            # Never the same (class, side) twice within min_repeat_s ...
             kind_ok = last_t < -1e8 or (t - last_t >= self.min_repeat_s and (came_back or got_closer))
+            # ... except once when it is now CLOSE and was not at the last warning (review 2026-12-10:
+            # walking up to a chair gave "Chair ahead." at 1.7 m and then silence).
+            escalate = (last_t > -1e8 and d_med is not None and d_med < CLOSE_M
+                        and (last_d is None or last_d >= CLOSE_M) and t - last_t >= self.cooldown)
             # INFO classes: once per track, and (like hazards) once per repeat window per (class, side).
             fire = (ci.role == classes.INFO and st["last_alert"] < 0 and kind_ok) or (
-                score >= self.alert_on and (st["armed"] or got_closer)   # closer = news, even if
-                and t - st["last_alert"] >= self.cooldown                 # the score never dipped
-                and kind_ok)
+                score >= self.alert_on and (st["armed"] or got_closer or escalate)   # closer = news, even
+                and t - st["last_alert"] >= self.cooldown                 # if the score never dipped
+                and (kind_ok or escalate))
             if fire:
                 st["armed"] = False
                 st["last_alert"] = t
                 self._last_by_kind[kind] = (t, d_med)
+                self._back.pop(kind, None)
                 events.append(HazardEvent(tr.id, ci.name, side, d, closing, score, t))
 
         live = {tr.id for tr in tracks}
@@ -258,12 +269,15 @@ class HazardScorer:
         self._seen_kind[kind] = t
         if st["last_alert"] > 0 or getattr(tr, "conf", 1.0) < config.GENERAL_MIN_CONF:
             return None
-        news = last_t < -1e8 or (t - last_t >= config.GENERAL_REPEAT_S and t - prev_seen >= config.GENERAL_ABSENT_S)
+        if t - prev_seen >= config.GENERAL_ABSENT_S:
+            self._back[kind] = True
+        news = last_t < -1e8 or (t - last_t >= config.GENERAL_REPEAT_S and self._back.get(kind, False))
         if not news or t - self._last_general < config.GENERAL_GAP_S:
             return None
         st["last_alert"] = t
         self._last_general = t
         self._last_by_kind[kind] = (t, None)
+        self._back.pop(kind, None)
         return HazardEvent(tr.id, ci.name, self.geo.side(tr.box), None, 0.0, 0.0, t)
 
     @staticmethod

@@ -95,6 +95,15 @@ TEST(hovering_at_the_threshold_does_not_rebeep) {
     CHECK_EQ(f.beeps, 1);   // 560 < close + release (600): still the same object
 }
 
+TEST(rearm_lets_an_object_that_is_still_close_beep_again) {
+    Feed f;
+    for (int k = 0; k < 200; ++k) f.push(350);   // one beep, then quiet while it stays
+    CHECK_EQ(f.beeps, 1);
+    f.pol.rearm();                                // "safety on" after a "safety off"
+    for (int k = 0; k < 200; ++k) f.push(350);
+    CHECK_EQ(f.beeps, 2);
+}
+
 TEST(moving_away_resets_confirmation) {
     Feed f;
     for (int k = 0; k < 5; ++k) f.push(350);

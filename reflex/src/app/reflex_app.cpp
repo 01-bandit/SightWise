@@ -119,6 +119,11 @@ void ReflexApp::logic_loop() {
 
     while (running_) {
         seen = hub_.notifier.wait(seen, std::chrono::milliseconds(100));
+        if (!beeps_on_) {  // safety off: nothing is announced, so nothing counts as announced
+            left.rearm();
+            right.rearm();
+            front.rearm();
+        }
         if (recalibrate_.exchange(false)) {
             if (front_mode) {
                 logf("floor", "recalibrate ignored: sonar is in front mode (no floor baseline)");

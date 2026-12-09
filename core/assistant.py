@@ -71,10 +71,13 @@ class Assistant:
             return None
 
         if self.standby:
-            # Wake on the exact phrase, or on anything that starts with "sight wise" (except standby
-            # itself): Whisper heard "sight wise wake up" as "sight wise review" in the 2026-12-10 test
-            # and the glasses stayed asleep. "Sight wise" + anything is a deliberate address.
+            # Wake on the exact phrase, or on "sight wise" + one or two words (except standby itself):
+            # Whisper heard "sight wise wake up" as "sight wise review" in the 2026-12-10 test and the
+            # glasses stayed asleep.
+            # At most 2 words after "sight wise" (review 2026-12-10): "Sight Wise is built by three
+            # students" in the presentation must not wake it.
             if commands.is_wake(command) or (command.startswith("sight wise")
+                                             and len(command.split()) <= 4
                                              and not commands.is_standby(command)):
                 self.standby = False
                 self.asked_to_repeat = False

@@ -147,7 +147,9 @@ def test_reflex_sink_sends_clip_id_and_wav(tmp_path, monkeypatch):
             sent.append((priority, clip, wav, ttl_ms))
             return True
     (tmp_path / "chair_ahead_close.wav").write_bytes(b"x")
-    monkeypatch.setattr(sink_mod, "render_speech", lambda text, path: (open(path, "wb").close() or True))
+    import config
+    monkeypatch.setattr(config, "TTS_CACHE_DIR", tmp_path / "cache")      # never the real cache
+    monkeypatch.setattr(sink_mod, "render_cacheable", lambda text, path: (path.write_bytes(b"x" * 100) or True))
     s = ReflexSink(FakeClient(), clips_dir=tmp_path)
     s.say("chair_ahead_close", priority=1, ttl_ms=1500)
     s.say_text("Free text here", priority=2)

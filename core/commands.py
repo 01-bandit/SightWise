@@ -83,6 +83,9 @@ MISHEARD = {
     "do you see anything in front": "what is in front of me", "what do you see in front": "what is in front of me",
 }
 
+# Commands that switch safety off or silence the assistant: matched exactly (or via MISHEARD) only.
+PROTECTED = set(SAFETY_OFF_PHRASES) | set(STANDBY_PHRASES)
+
 try:                                    # C++ fuzzy matching, ~0.03 ms per command on the Pi
     from rapidfuzz import fuzz as _fuzz
     from rapidfuzz import process as _process
@@ -158,7 +161,10 @@ def match(text, cutoff=0.85):
     if t in phrases:
         return t
     best, score = closest(t)
-    if best is not None and score >= 100 * cutoff:
+    # Single words need 92 % ("ready" was taken for "read"). Safety-off and standby are never fuzzy:
+    # "city off" / "safely off" turned every beep off (review 2026-12-10); exact or a known slip only.
+    need = max(100 * cutoff, 92) if len(t.split()) == 1 else 100 * cutoff
+    if best is not None and score >= need and (best not in PROTECTED or score >= 100):
         return best
     # The end of a command heard without its start ("front of me", "anything in front of me" ->
     # "what is in front of me"): same last 3+ words, covering at least 60% of what was heard.
@@ -171,6 +177,8 @@ def match(text, cutoff=0.85):
             n += 1
         if n >= 3 and n / len(tw) >= 0.6 and (n > best_n or (n == best_n and len(p) < len(best_phrase))):
             best_phrase, best_n = p, n
+    if best_phrase in PROTECTED:
+        return t
     return best_phrase or t
 
 

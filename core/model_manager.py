@@ -1,4 +1,5 @@
 import gc
+import threading
 from pathlib import Path
 
 from ultralytics import YOLO
@@ -25,6 +26,9 @@ class VisionManager:
     }
 
     def __init__(self):
+        # Start-up preload (main.py) and a "what note is this" request must not load or run the
+        # currency model at the same time (ultralytics is not thread-safe). Held for load + predict.
+        self.currency_lock = threading.RLock()
         self.model = None
 
         # Current indoor/outdoor mode
