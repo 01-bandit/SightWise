@@ -123,7 +123,8 @@ VOSK_MIN_CONFIDENCE = 0.60
 # Speech-to-text engine (2026-12-09): "whisper" (faster-whisper, hardware/whisper_mic.py) or "vosk"
 # (hardware/microphone.py, grammar mode). If Whisper can't load, main.py falls back to Vosk.
 STT_ENGINE = "whisper"
-WHISPER_MODEL = "base.en"                 # or "tiny.en": about twice as fast, less accurate
+WHISPER_MODEL = "tiny.en"                 # tested 2026-12-09 on synthesised commands: tiny.en 11/12 clean,
+                                          # 10/12 with fan noise; base.en 10/12 and 8/12 at twice the time
 WHISPER_MODEL_DIR = _Path(__file__).resolve().parent / "models" / f"faster-whisper-{WHISPER_MODEL}"
 WHISPER_THREADS = 2                       # of sw-main's 3 cores; YOLO keeps the third
 WHISPER_MAX_NO_SPEECH = 0.6               # drop if every segment is probably not speech

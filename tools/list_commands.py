@@ -36,8 +36,9 @@ def render():
     out.append("\nNAVIGATION PLACES (use after: " + ", ".join(f'"{v}"' for v in commands.NAV_VERBS) + ")")
     out.append(textwrap.fill(", ".join(commands.PLACES), width=100, initial_indent="    ",
                              subsequent_indent="    "))
-    out.append("\nPRESENTATION TIP: say \"standby\" before you start explaining, and \"sight wise wake up\"\n"
-               "when you want to demonstrate a command.\n")
+    out.append("\nPRESENTATION TIP: say \"sight wise standby\" before you start explaining, and \"sight wise wake up\"\n"
+               "when you want to demonstrate a command. (Short one-word commands like \"scan\" or \"standby\"\n"
+               "are misheard more often than the longer phrases.)\n")
     return "\n".join(out)
 
 
