@@ -17,8 +17,16 @@ Distance comes from camera geometry, not from box size thresholds:
   Pinhole size (fallback, when the box bottom is cut by the image edge, i.e. the object is closer
   than 2.42 m). Similar triangles: d = f * real_height / box_height_px.
 
-Range sensors (ToF, HC-SR04) are not used here: they live in the C++ sw-reflex process (D31) and
-beep on their own. This module is camera-only.
+Range sensors: they live in the C++ sw-reflex process (D31) and beep on their own. Since
+2026-12-09 the scorer also reads the front HC-SR04's latest distance (front_m_fn, fed by the
+reflex's range events): for an object AHEAD whose camera distance is unknown, or further than the
+sensor says, the sensor's real measurement is used. Nothing is called "close" from guesswork.
+
+Repeats (2026-12-09): once a (class, side) was announced, it stays quiet for HAZARD_REPEAT_S (30 s)
+unless it really got closer: the distance dropped by HAZARD_REPEAT_CLOSER_M (0.7 m) or it is
+approaching faster than HAZARD_REPEAT_CLOSING_MPS. A person standing still in front of you is said
+once, not every 8 s, and a tracker ID switch can't restart it. Detections below
+HAZARD_MIN_CONF never raise an alert.
 """
 
 import math
@@ -71,9 +79,11 @@ class Geometry:
             return self.ground_distance(y2)
         if ci.real_height_m and not top_cut and not bottom_cut:
             return self.size_distance(y2 - y1, ci.real_height_m)
-        if bottom_cut:
-            # Closer than the nearest visible floor point: an upper bound is still useful.
-            return self.ground_distance(self.H)
+        # Cut by the bottom edge: the camera can't tell how far it is. This used to return the nearest
+        # visible floor distance as an "upper bound" (1.55 m with the side-mounted camera), which made
+        # every object touching the bottom of the frame "close" - your own hands, a table edge, a chair
+        # (seen 2026-12-09: 14 of 14 indoor alerts were "... 1.5 m"). Unknown is now unknown; the
+        # scorer asks the front ultrasonic sensor instead (front_m_fn).
         return None
 
     def side(self, box) -> str:
@@ -148,14 +158,20 @@ MAX_CLOSING_MPS = 15.0
 
 class HazardScorer:
     def __init__(self, geometry: Geometry, score_fn=hazard_score,
-                 alert_on=None, alert_off=None, cooldown_s=None):
+                 alert_on=None, alert_off=None, cooldown_s=None, front_m_fn=None,
+                 repeat_s=None, repeat_closer_m=None, repeat_closing_mps=None, min_conf=None):
         self.geo = geometry
+        self.front_m_fn = front_m_fn   # () -> latest front ultrasonic distance in m, or None if stale
+        self.repeat_s = config.HAZARD_REPEAT_S if repeat_s is None else repeat_s
+        self.repeat_closer_m = config.HAZARD_REPEAT_CLOSER_M if repeat_closer_m is None else repeat_closer_m
+        self.repeat_closing = config.HAZARD_REPEAT_CLOSING_MPS if repeat_closing_mps is None else repeat_closing_mps
+        self.min_conf = config.HAZARD_MIN_CONF if min_conf is None else min_conf
         self.score_fn = score_fn       # injectable, so tests can check cooldowns without the real formula
         self.alert_on = alert_on if alert_on is not None else config.HAZARD_ALERT_ON
         self.alert_off = alert_off if alert_off is not None else config.HAZARD_ALERT_OFF
         self.cooldown = cooldown_s if cooldown_s is not None else config.HAZARD_COOLDOWN_S
         self._state = {}               # track id -> {"d": smoothed distance, "t", "v", "armed", "last_alert"}
-        self._last_by_kind = {}        # (cls, side) -> time of last alert: survives a tracker ID switch
+        self._last_by_kind = {}        # (cls, side) -> (time, distance) of last alert: survives an ID switch
 
     def update(self, tracks: list[Track], t: float) -> list[HazardEvent]:
         events = []
@@ -163,10 +179,18 @@ class HazardScorer:
             ci = classes.info(tr.cls)
             if ci.role == classes.IGNORE:
                 continue
+            if getattr(tr, "conf", 1.0) < self.min_conf:
+                continue               # an unsure detection is never worth interrupting the user for
             d = self.geo.distance(tr.box, ci)
             if d is not None and d > MAX_RANGE_M:
                 d = None               # near the horizon one pixel is metres: too noisy to use
             side = self.geo.side(tr.box)
+            if side == "ahead" and self.front_m_fn is not None:
+                front = self.front_m_fn()
+                # The ultrasonic looks straight ahead: a real distance beats an unknown or a longer
+                # camera estimate (it measures the nearest thing in front, which is what you'd walk into).
+                if front is not None and (d is None or front < d):
+                    d = front
             st = self._state.setdefault(tr.id, {"d": d, "t": t, "v": 0.0, "armed": True, "last_alert": -1e9})
             closing = self._closing_speed(st, d, t)
             score = self.score_fn(ci.weight, d, closing, side) if ci.role == classes.HAZARD else 0.0
@@ -174,17 +198,20 @@ class HazardScorer:
             if score < self.alert_off:
                 st["armed"] = True     # hysteresis: only re-arm once clearly below the threshold
             kind = (ci.name, side)
-            # INFO classes: once per track, and (like hazards) once per cooldown per (class, side), so a
-            # tracker ID switch does not repeat "traffic light ahead" at once.
-            fire = (ci.role == classes.INFO and st["last_alert"] < 0
-                    and t - self._last_by_kind.get(kind, -1e9) >= self.cooldown) or (
-                score >= self.alert_on and st["armed"]
-                and t - st["last_alert"] >= self.cooldown
-                and t - self._last_by_kind.get(kind, -1e9) >= self.cooldown)
+            last_t, last_d = self._last_by_kind.get(kind, (-1e9, None))
+            # Repeat only if it is news: enough time passed, or it really got closer.
+            got_closer = (d is not None and last_d is not None and last_d - d >= self.repeat_closer_m) \
+                or closing >= self.repeat_closing
+            kind_ok = t - last_t >= self.repeat_s or (got_closer and t - last_t >= self.cooldown)
+            # INFO classes: once per track, and (like hazards) once per repeat window per (class, side).
+            fire = (ci.role == classes.INFO and st["last_alert"] < 0 and kind_ok) or (
+                score >= self.alert_on and (st["armed"] or got_closer)   # closer = news, even if
+                and t - st["last_alert"] >= self.cooldown                 # the score never dipped
+                and kind_ok)
             if fire:
                 st["armed"] = False
                 st["last_alert"] = t
-                self._last_by_kind[kind] = t
+                self._last_by_kind[kind] = (t, d)
                 events.append(HazardEvent(tr.id, ci.name, side, d, closing, score, t))
 
         live = {tr.id for tr in tracks}

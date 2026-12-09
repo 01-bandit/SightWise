@@ -73,7 +73,7 @@ class PerceptionEngine:
         self.cam_height_m = cam_height_m
         self.tilt_deg = tilt_deg
         self.score_fn = score_fn or pick_score_fn()
-        self.tracker_factory = tracker_factory or Tracker
+        self.tracker_factory = tracker_factory or (lambda: Tracker(min_hits=config.TRACK_MIN_HITS))
 
         self.mode = None                  # mode of the model that is loaded now
         self._pending_mode = mode         # mode asked for; applied by the loop before the next frame
@@ -88,6 +88,7 @@ class PerceptionEngine:
         self.floor_state = "unknown"      # from the reflex floor monitor (HC-SR04), if running
         self.events = deque(maxlen=200)   # recent hazard events (for logs and tests)
         self.on_frame = None              # optional callback(frame, t_mono) per processed frame (FrameLogger)
+        self._front = (None, -1e9)        # (metres or None, time.monotonic()) of the last front ultrasonic reading
 
         self._last_seq = None
         self._stop = threading.Event()
@@ -130,6 +131,22 @@ class PerceptionEngine:
             print(f"[FLOOR] {self.floor_state} -> {state}")
         self.floor_state = state
 
+    def set_range(self, msg):
+        """Callback for reflex range events {"type": "range", "sensor": "sonar", "mm": 958 | null}.
+
+        Only the front HC-SR04 is kept: the hazard scorer uses it as the real distance of objects
+        straight ahead (front_m). The side ToFs look sideways at head height, not where the camera looks.
+        """
+        if not isinstance(msg, dict) or msg.get("sensor") != "sonar":
+            return
+        mm = msg.get("mm")
+        self._front = ((mm / 1000.0) if isinstance(mm, (int, float)) and mm > 0 else None, time.monotonic())
+
+    def front_m(self):
+        """Latest front ultrasonic distance in metres, or None (no echo, or older than the max age)."""
+        m, t = self._front
+        return m if time.monotonic() - t <= config.FRONT_SENSOR_MAX_AGE_S else None
+
     # ---- the loop ----------------------------------------------------------------------------------
 
     def _run(self):
@@ -166,7 +183,7 @@ class PerceptionEngine:
         # The two models know different classes, so old tracks are meaningless now: start fresh.
         self.tracker = self.tracker_factory()
         if self.scorer is not None:
-            self.scorer = HazardScorer(self.scorer.geo, score_fn=self.score_fn)
+            self.scorer = HazardScorer(self.scorer.geo, score_fn=self.score_fn, front_m_fn=self.front_m)
         print(f"[PERCEPTION] {wanted} model active")
 
     def step(self):
@@ -187,7 +204,7 @@ class PerceptionEngine:
         if self.scorer is None:
             h, w = frame.shape[:2]
             geo = Geometry(w, h, cam_height_m=self.cam_height_m, tilt_deg=self.tilt_deg)
-            self.scorer = HazardScorer(geo, score_fn=self.score_fn)
+            self.scorer = HazardScorer(geo, score_fn=self.score_fn, front_m_fn=self.front_m)
 
         t0 = time.perf_counter()
         detections = self.detector.detect(frame)

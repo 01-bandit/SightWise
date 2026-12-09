@@ -169,6 +169,7 @@ def main(argv=None):
             # "what is in front of me" and the log.
             if perception is not None:
                 reflex.on_floor = perception.set_floor
+                reflex.on_range = perception.set_range   # front ultrasonic -> real distance ahead
             if perception is not None and config.FRAME_LOG_ENABLED:
                 # Frames next to the reflex's sensor CSVs (logs/current/frames/), for threshold tuning.
                 from modules.perception.frame_log import FrameLogger
