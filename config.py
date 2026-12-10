@@ -136,9 +136,10 @@ REFLEX_WAIT_S = 20.0 if IS_PI else 0.0
 VOSK_GRAMMAR = True
 VOSK_MIN_CONFIDENCE = 0.60
 
-# Speech-to-text engine (2026-12-09): "whisper" (faster-whisper, hardware/whisper_mic.py) or "vosk"
-# (hardware/microphone.py, grammar mode). If Whisper can't load, main.py falls back to Vosk.
-STT_ENGINE = "whisper"
+# Speech-to-text engine: "moonshine" (2026-12-10: Moonshine first, Whisper re-checks what is not a
+# command; hardware/moonshine_stt.py), "whisper" (faster-whisper only) or "vosk" (hardware/microphone.py).
+# If Moonshine can't load, main.py falls back to Whisper, then to Vosk.
+STT_ENGINE = "moonshine"
 WHISPER_MODEL = "tiny.en"                 # tested 2026-12-09 on synthesised commands: tiny.en 11/12 clean,
                                           # 10/12 with fan noise; base.en 10/12 and 8/12 at twice the time
 WHISPER_MODEL_DIR = _Path(__file__).resolve().parent / "models" / f"faster-whisper-{WHISPER_MODEL}"
@@ -155,7 +156,12 @@ WHISPER_MAX_TOKENS = 40                   # cap on decoded tokens per utterance 
 # Moonshine (hardware/moonshine_stt.py): STT_ENGINE = "moonshine". Variants in models/moonshine/:
 # tiny, tiny-q (int8), base, base-q. Same mic/VAD/filter pipeline as Whisper.
 MOONSHINE_DIR = _Path(__file__).resolve().parent / "models" / "moonshine"
-MOONSHINE_VARIANT = "tiny"
+MOONSHINE_VARIANT = "tiny"                # real-mic test: tiny + Whisper fallback 45/52 commands, 1.8 s avg
+# Voice-activity detection (hardware/whisper_mic.EnergyVAD). end_ms 600: 400 split a sentence in the
+# real-mic test, 500 was at the edge; keep the margin for human pauses.
+VAD_START_FRAMES = 2
+VAD_MIN_MS = 200
+VAD_END_MS = 600
 MOONSHINE_WHISPER_FALLBACK = True        # Moonshine text not actionable -> Whisper re-transcribes the audio
 MOONSHINE_MIN_LOGPROB = -1.0              # drop if the average token log-probability is below this
 MIC_GAIN = 1.0

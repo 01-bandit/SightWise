@@ -48,12 +48,30 @@ def clean(text):
     return " ".join(text.split())
 
 
+_ROUTER = None
+
+
+def _router_handles(text):
+    """CommandRouter.can_handle without building a router (its keyword checks use no state)."""
+    global _ROUTER
+    if _ROUTER is None:
+        from core.command_router import CommandRouter
+        _ROUTER = object.__new__(CommandRouter)
+    try:
+        return bool(_ROUTER.can_handle(text))
+    except Exception:
+        return False
+
+
 def actionable(text):
     """True if the glasses would act on this text directly: a command phrase (after fuzzy matching),
     an object question ("is there a chair"), or a small-talk reply. Questions for the AI and
     background talk are not."""
     from core import commands, conversation, objects
-    if commands.match(text) in commands.phrase_set():
+    cmd = commands.match(text)
+    if cmd in commands.phrase_set():
+        return True
+    if _router_handles(cmd):              # currency / OCR / scan / modes / navigation by keyword
         return True
     if objects.parse_query(text) is not None:
         return True
@@ -189,7 +207,11 @@ class WhisperMicrophone:
                 self.fallback = WhisperTranscriber(prompt=prompt)
         self.transcriber = transcriber or WhisperTranscriber(prompt=prompt)
         self.engine = engine
-        self.vad = EnergyVAD()
+        # 2026-12-10 real-mic test (76 sentences played into the glasses' mic): the old settings
+        # (3 loud frames to start, 300 ms voiced minimum) dropped 10 short commands as "too short"
+        # ("safety off", "beeps on", "goodbye"); 2 frames + 200 ms caught 76/76 with no false starts.
+        self.vad = EnergyVAD(start_frames=config.VAD_START_FRAMES, min_ms=config.VAD_MIN_MS,
+                             end_ms=config.VAD_END_MS)
         print(f"[MIC] {engine} {os.path.basename(getattr(self.transcriber, 'model_dir', '?'))}, "
               f"{config.WHISPER_THREADS} threads")
 
