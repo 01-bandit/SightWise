@@ -230,3 +230,21 @@ def test_obstacle_warned_again_once_when_it_becomes_close():
     for k in range(60):                                   # 12 s, box cut by the bottom: ultrasonic distance
         ev += s.update(tr.update([Detection("chair", 0.9, (600, 300, 700, 720))], k * 0.2), k * 0.2)
     assert len(ev) == 2 and ev[0].distance_m == 3.0 and ev[1].distance_m == 1.5   # far, then close: once
+
+
+def test_empty_scan_uses_the_front_ultrasonic():
+    import time as _t
+    from modules.perception.engine import PerceptionEngine
+
+    class Src:
+        def latest(self):
+            return None
+    eng = PerceptionEngine(Src(), sink=None)
+    assert eng._nothing_seen() == "Nothing detected in front."            # no range sensor at all
+    eng.set_range({"type": "range", "sensor": "sonar", "mm": 1100})
+    assert eng._nothing_seen() == "I don't see any objects in front. Something is about 1 metre ahead, maybe a wall."
+    eng.set_range({"type": "range", "sensor": "sonar", "mm": None})       # no echo
+    assert eng._nothing_seen() == "I don't see any objects in front. The way ahead is clear for about 3 metres."
+    eng.speak_distances = False                                          # safety off: no metres
+    eng.set_range({"type": "range", "sensor": "sonar", "mm": 900})
+    assert eng._nothing_seen() == "I don't see any objects in front. Something is ahead, maybe a wall."

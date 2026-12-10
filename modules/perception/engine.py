@@ -57,6 +57,9 @@ def default_model_loader(mode):
     return YOLO(VisionManager.MODELS[mode], task="detect")
 
 
+NOTHING_CLEAR_M = 3.0      # no ultrasonic echo nearer than this = "the way ahead is clear for about 3 metres"
+
+
 def _say_distance(d):
     """1.73 -> 'about 1.5 metres' (rounded to half a metre: finer is false precision)."""
     if d is None:
@@ -360,8 +363,27 @@ class PerceptionEngine:
         elif self.floor_state == "obstacle":
             parts.append(phrases.text("floor_obstacle"))
         if not parts:
-            return phrases.text("sys_nothing_ahead")
+            return self._nothing_seen()
         return " ".join(parts)
+
+    def _nothing_seen(self):
+        """No object recognised: say what the front ultrasonic measures instead of a bare "nothing".
+
+        The model can't tell what kind of place this is, but the ultrasonic can tell whether the way
+        ahead is open (no echo within ~3 m) or something unrecognised is in front (a wall, a door frame).
+        Without a range sensor (no reading ever) the old sentence is kept."""
+        m, t = self._front
+        if t < 0:
+            return phrases.text("sys_nothing_ahead")
+        m = self.front_m()
+        start = "I don't see any objects in front."
+        if m is None or m >= NOTHING_CLEAR_M:
+            tail = "The way ahead is clear for about 3 metres." if self.speak_distances \
+                else "The way ahead looks clear."
+        else:
+            tail = f"Something is {_say_distance(m)} ahead, maybe a wall." if self.speak_distances \
+                else "Something is ahead, maybe a wall."
+        return f"{start} {tail}"
 
     def find(self, cls):
         """Answer "is there a <cls>?" from the last DESCRIBE_MEMORY_S."""
