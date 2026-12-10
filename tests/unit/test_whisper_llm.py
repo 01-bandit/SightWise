@@ -204,3 +204,45 @@ def test_only_real_questions_go_to_the_llm():
     assert http.requests == []
     assert a.handle("voice", "what is the capital of france") == "Paris."
     assert commands.is_question("tell me about pakistan") and not commands.is_question("i have got a bottle")
+
+
+def test_llm_streams_sentence_by_sentence():
+    # llama-server stream: tokens arrive in pieces; each sentence is handed over as soon as it ends,
+    # and reading stops after two sentences (the third is never spoken).
+    tokens = ["Allama", " Iqbal was", " a poet.", " He wrote", " in Urdu", " and Persian. ", "He also", " studied law."]
+    lines = [b": ping\n"] + [b"data: " + json.dumps({"choices": [{"delta": {"content": tk}}]}).encode() + b"\n"
+                             for tk in tokens] + [b"data: [DONE]\n"]
+
+    def opener(req, timeout=None):
+        r = io.BytesIO(b"".join(lines))
+        r.status = 200
+        opener.sent = json.loads(req.data)
+        return _Ctx(r)
+    got = []
+    llm = LocalLLM(url="http://x", opener=opener)
+    answer = llm.reply("sight wise who is allama iqbal", on_sentence=got.append)
+    assert opener.sent["stream"] is True
+    assert got == ["Allama Iqbal was a poet.", "He wrote in Urdu and Persian."]
+    assert answer == "Allama Iqbal was a poet. He wrote in Urdu and Persian."
+    assert llm.history[-1]["content"] == answer
+
+
+def test_assistant_speaks_streamed_llm_answer_itself():
+    from core.assistant import Assistant
+    from modules.alerts.speech_gate import SpeechGate
+
+    class R:
+        perception = None
+
+        def can_handle(self, c):
+            return False
+
+    class L:
+        def reply(self, q, on_sentence=None):
+            for s in ("One.", "Two."):
+                on_sentence(s)
+            return "One. Two."
+    spoken = []
+    a = Assistant(R(), gate=SpeechGate(clock=lambda: 0.0), llm=L(), speak_fn=spoken.append)
+    assert a.handle("voice", "what is the tallest mountain in the world") is None   # already spoken
+    assert spoken == ["One.", "Two."]

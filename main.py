@@ -242,7 +242,8 @@ def main(argv=None):
             if perception is not None:
                 perception.speak_distances = on     # safety off: no distances in speech either
             return reflex.set_beeps(on) if reflex is not None else True
-        assistant = Assistant(router, llm=llm, safety_fn=safety_fn)
+        assistant = Assistant(router, llm=llm, safety_fn=safety_fn,
+                              speak_fn=lambda s: speak(s, wait=True))   # LLM answers streamed
 
         def _preload_currency():
             # First "what note is this" took 6.8 s (model load + first run). Load and warm it once now.

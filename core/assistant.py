@@ -49,9 +49,12 @@ UNKNOWN_COMMAND_REPLY = (
 
 
 class Assistant:
-    def __init__(self, router, gate=GATE, llm=None, safety_fn=None):
+    def __init__(self, router, gate=GATE, llm=None, safety_fn=None, speak_fn=None):
         self.router = router
         self.gate = gate
+        # speak_fn(sentence): speaks one sentence and waits for it. If given, LLM answers are streamed
+        # sentence by sentence through it and handle() returns None for them (already spoken).
+        self.speak_fn = speak_fn
         self.llm = llm                      # core.llm.LocalLLM or None: answers general conversation
         self.safety_fn = safety_fn          # safety_fn(on: bool) -> bool: range-sensor beeps on/off
         self.conversation_active = True     # False after "goodbye"; any new command reopens it
@@ -155,12 +158,13 @@ class Assistant:
         if asked_llm:
             # Not a command and not small talk: a question for the local LLM (core/llm.py).
             print(f"\n[LLM] Question: {command}")
-            reply = self.llm.reply(command)
+            reply = self.llm.reply(command, on_sentence=self.speak_fn) if self.speak_fn \
+                else self.llm.reply(command)
             if reply:
                 self.asked_to_repeat = False
                 print(f"[LLM] Answer: {reply}")
                 remember_reply(reply)
-                return reply
+                return None if self.speak_fn else reply
         if not asked_llm and not addressed and not commands.is_near_command(command):
             # Talk to other people / background: not close to any command, so no reply at all.
             print(f"\n[VOICE] Ignored (not close to any command): {command}")

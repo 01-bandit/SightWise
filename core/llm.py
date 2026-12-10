@@ -59,21 +59,30 @@ class LocalLLM:
         except (urllib.error.URLError, OSError, ValueError):
             return False
 
-    def reply(self, text):
-        """Spoken answer for `text`, or None if the server is down or too slow."""
+    def reply(self, text, on_sentence=None):
+        """Spoken answer for `text`, or None if the server is down or too slow.
+
+        on_sentence (2026-12-10): if given, the answer is STREAMED: llama-server sends tokens as they are
+        generated and on_sentence(sentence) is called as soon as each sentence is complete, so the first
+        sentence is spoken while the model still writes the second (before: nothing until the whole
+        answer was done, 6-15 s). The full answer is still returned (for "repeat" and the history)."""
         if BLOCKED.search(text.lower()):
+            if on_sentence:
+                on_sentence(BLOCKED_REPLY)
             return BLOCKED_REPLY
         messages = [{"role": "system", "content": SYSTEM_PROMPT}] + self.history[-4:] + \
                    [{"role": "user", "content": text}]
         body = json.dumps({"messages": messages, "max_tokens": self.max_tokens, "temperature": 0.3,
-                           "stream": False}).encode()
+                           "stream": on_sentence is not None}).encode()
         req = urllib.request.Request(self.url + "/v1/chat/completions", data=body,
                                      headers={"Content-Type": "application/json"})
         from modules.alerts.speech_gate import GATE
         try:
-            with GATE.busy(), self._open(req, timeout=self.timeout_s) as r:   # detection pauses meanwhile
-                data = json.loads(r.read())
-            answer = tidy(data["choices"][0]["message"]["content"])
+            with GATE.busy(), self._open(req, timeout=self.timeout_s) as r:   # detection slows meanwhile
+                if on_sentence is None:
+                    answer = tidy(json.loads(r.read())["choices"][0]["message"]["content"])
+                else:
+                    answer = self._stream(r, on_sentence)
         except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError) as e:
             print(f"[LLM] no answer: {type(e).__name__}: {e}")
             return None
@@ -81,3 +90,38 @@ class LocalLLM:
             return None
         self.history += [{"role": "user", "content": text}, {"role": "assistant", "content": answer}]
         return answer
+
+    @staticmethod
+    def _stream(r, on_sentence, max_sentences=2):
+        """Read llama-server's server-sent events ("data: {...}" lines, then "data: [DONE]") and hand
+        each finished sentence to on_sentence. Returns the spoken text."""
+        import time
+        t0 = time.monotonic()
+        buf, said = "", []
+
+        def emit(sentence):
+            s = tidy(sentence, max_sentences=1)
+            if s and len(said) < max_sentences:
+                if not said:
+                    print(f"[LLM] first sentence after {time.monotonic() - t0:.1f} s")
+                said.append(s)
+                on_sentence(s)
+
+        for raw in r:
+            line = raw.decode("utf-8", errors="ignore").strip()
+            if not line.startswith("data:"):
+                continue
+            data = line[5:].strip()
+            if data == "[DONE]":
+                break
+            delta = json.loads(data)["choices"][0].get("delta", {}).get("content") or ""
+            buf += delta
+            # a sentence is complete when . ! or ? is followed by whitespace
+            while (m := re.search(r"[.!?](\s+)", buf)) and len(said) < max_sentences:
+                emit(buf[:m.start() + 1])
+                buf = buf[m.end():]
+            if len(said) >= max_sentences:
+                break                              # two sentences said: stop reading (and generating)
+        if buf.strip() and len(said) < max_sentences:
+            emit(buf)
+        return " ".join(said)
