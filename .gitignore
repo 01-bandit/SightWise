@@ -42,3 +42,4 @@ models/faster-whisper-*/
 models/llm/
 models/vosk-model-en-us-*/
 bin/
+models/moonshine/

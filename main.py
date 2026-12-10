@@ -46,12 +46,20 @@ EXIT_WORDS = ["exit", "quit", "shutdown"]
 
 def make_microphone(deaf_fn):
     """Speech recogniser chosen by config.STT_ENGINE: faster-whisper, else the Vosk fallback."""
-    if config.STT_ENGINE == "whisper":
+    if config.STT_ENGINE in ("whisper", "moonshine"):
         try:
             from hardware.whisper_mic import WhisperMicrophone
             return WhisperMicrophone(deaf_fn=deaf_fn)
         except Exception as e:                       # package or model missing: keep a working mic
-            print(f"[SYSTEM WARNING] faster-whisper unavailable ({type(e).__name__}: {e}); using Vosk")
+            print(f"[SYSTEM WARNING] {config.STT_ENGINE} unavailable ({type(e).__name__}: {e})")
+            if config.STT_ENGINE == "moonshine":     # Moonshine broken: fall back to Whisper first
+                try:
+                    from hardware.whisper_mic import WhisperMicrophone, WhisperTranscriber
+                    return WhisperMicrophone(deaf_fn=deaf_fn,
+                                             transcriber=WhisperTranscriber(prompt=config.WHISPER_PROMPT))
+                except Exception as e2:
+                    print(f"[SYSTEM WARNING] faster-whisper unavailable too ({type(e2).__name__}: {e2})")
+            print("[SYSTEM WARNING] using Vosk")
     from hardware.microphone import Microphone   # needs vosk + the I2S mic
     return Microphone(deaf_fn=deaf_fn)
 

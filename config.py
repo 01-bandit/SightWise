@@ -152,6 +152,11 @@ WHISPER_MIN_LOGPROB = -1.0                # drop if the average token log-probab
 WHISPER_PROMPT = ("Sight Wise voice commands: what is in front of me, read text, identify currency, "
                   "indoor mode, outdoor mode, standby, sight wise wake up, take me to the hospital.")
 WHISPER_MAX_TOKENS = 40                   # cap on decoded tokens per utterance (stuck loops)
+# Moonshine (hardware/moonshine_stt.py): STT_ENGINE = "moonshine". Variants in models/moonshine/:
+# tiny, tiny-q (int8), base, base-q. Same mic/VAD/filter pipeline as Whisper.
+MOONSHINE_DIR = _Path(__file__).resolve().parent / "models" / "moonshine"
+MOONSHINE_VARIANT = "tiny"
+MOONSHINE_MIN_LOGPROB = -1.0              # drop if the average token log-probability is below this
 MIC_GAIN = 1.0
 
 # Local LLM for general conversation (core/llm.py): llama.cpp's llama-server on the Pi

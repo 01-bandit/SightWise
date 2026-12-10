@@ -108,8 +108,8 @@ class EnergyVAD:
         return None
 
 
-def accept(segments, text):
-    """Whisper output -> (cleaned text or None, reason). segments: dicts with no_speech_prob, avg_logprob."""
+def accept(segments, text, min_logprob=None):
+    """Recogniser output -> (cleaned text or None, reason). segments: dicts with no_speech_prob, avg_logprob."""
     t = clean(text)
     if not t:
         return None, "empty"
@@ -118,7 +118,8 @@ def accept(segments, text):
     if segments:
         if all(s["no_speech_prob"] > config.WHISPER_MAX_NO_SPEECH for s in segments):
             return None, "no speech"
-        if sum(s["avg_logprob"] for s in segments) / len(segments) < config.WHISPER_MIN_LOGPROB:
+        floor = config.WHISPER_MIN_LOGPROB if min_logprob is None else min_logprob
+        if sum(s["avg_logprob"] for s in segments) / len(segments) < floor:
             return None, "low confidence"
     return t, "ok"
 
@@ -163,9 +164,18 @@ class WhisperMicrophone:
         self._match = commands.match
         # The prompt nudges Whisper toward our vocabulary ("sight wise", "currency", ...).
         prompt = config.WHISPER_PROMPT
+        self.min_logprob = config.WHISPER_MIN_LOGPROB
+        engine = "faster-whisper"
+        if transcriber is None and config.STT_ENGINE == "moonshine":
+            # Moonshine (hardware/moonshine_stt.py): same VAD / filter / matcher, faster transcription.
+            from hardware.moonshine_stt import MoonshineTranscriber
+            transcriber = MoonshineTranscriber()
+            self.min_logprob = config.MOONSHINE_MIN_LOGPROB
+            engine = "moonshine"
         self.transcriber = transcriber or WhisperTranscriber(prompt=prompt)
+        self.engine = engine
         self.vad = EnergyVAD()
-        print(f"[MIC] faster-whisper {os.path.basename(getattr(self.transcriber, 'model_dir', '?'))}, "
+        print(f"[MIC] {engine} {os.path.basename(getattr(self.transcriber, 'model_dir', '?'))}, "
               f"{config.WHISPER_THREADS} threads")
 
     # ---- same interface as hardware/microphone.Microphone ------------------------------------------
@@ -259,10 +269,10 @@ class WhisperMicrophone:
             # sentences slow detection down.
             text, segs = self.transcriber.transcribe(utt)
         except Exception as e:
-            print(f"[MIC] Whisper failed: {type(e).__name__}: {e}")
+            print(f"[MIC] {self.engine} failed: {type(e).__name__}: {e}")
             return None
         dt = time.monotonic() - t0
-        heard, reason = accept(segs, text)
+        heard, reason = accept(segs, text, self.min_logprob)
         audio_s = len(utt) / SAMPLE_RATE
         if heard is None:
             if self.debug and reason != "empty":
@@ -271,7 +281,8 @@ class WhisperMicrophone:
         cmd = self._match(heard)
         if self.debug:
             shown = heard if cmd == heard else f"{heard} -> {cmd}"
-            print(f"[MIC] Heard: {shown} ({audio_s:.1f} s audio, whisper {dt:.1f} s)")
+            stt = "whisper" if self.engine == "faster-whisper" else self.engine
+            print(f"[MIC] Heard: {shown} ({audio_s:.1f} s audio, {stt} {dt:.1f} s)")
         self.commands.put(cmd)
         return cmd
 
