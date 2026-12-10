@@ -309,10 +309,12 @@ class CommandRouter:
         if frame is None:
             return "I could not capture an image from the camera."
 
-        return self.currency_detector.detect_and_describe(
-            frame,
-            model
-        )
+        from modules.alerts.speech_gate import GATE
+        with GATE.busy():                 # ~1-2 s classification, done standing still
+            return self.currency_detector.detect_and_describe(
+                frame,
+                model
+            )
 
     def handle_ocr(self):
         print("[ROUTER] Processing OCR request...")
@@ -327,7 +329,11 @@ class CommandRouter:
         if frame is None:
             return "I could not capture an image from the camera."
 
-        text = self.ocr_reader.read(frame)
+        # Reading is done standing still: detection slows to PAUSED_DETECTION_INTERVAL_S meanwhile so
+        # Tesseract gets the cores (2026-12-10: OCR took 8 s live with YOLO running flat out).
+        from modules.alerts.speech_gate import GATE
+        with GATE.busy():
+            text = self.ocr_reader.read(frame)
 
         return self.ocr_reader.get_response(text)
 
