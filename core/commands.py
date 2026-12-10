@@ -74,6 +74,17 @@ def all_phrases():
     return out
 
 
+_PHRASE_SET = None
+
+
+def phrase_set():
+    """all_phrases() as a set, built once (it is checked for every utterance)."""
+    global _PHRASE_SET
+    if _PHRASE_SET is None:
+        _PHRASE_SET = frozenset(all_phrases())
+    return _PHRASE_SET
+
+
 # Whisper's typical slips for short commands (2026-12-10 logs). Checked before fuzzy matching.
 MISHEARD = {
     "50 off": "safety off", "fifty off": "safety off", "safety of": "safety off", "safe to off": "safety off",

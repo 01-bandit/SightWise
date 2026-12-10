@@ -156,6 +156,7 @@ WHISPER_MAX_TOKENS = 40                   # cap on decoded tokens per utterance 
 # tiny, tiny-q (int8), base, base-q. Same mic/VAD/filter pipeline as Whisper.
 MOONSHINE_DIR = _Path(__file__).resolve().parent / "models" / "moonshine"
 MOONSHINE_VARIANT = "tiny"
+MOONSHINE_WHISPER_FALLBACK = True        # Moonshine text not actionable -> Whisper re-transcribes the audio
 MOONSHINE_MIN_LOGPROB = -1.0              # drop if the average token log-probability is below this
 MIC_GAIN = 1.0
 

@@ -48,6 +48,18 @@ def clean(text):
     return " ".join(text.split())
 
 
+def actionable(text):
+    """True if the glasses would act on this text directly: a command phrase (after fuzzy matching),
+    an object question ("is there a chair"), or a small-talk reply. Questions for the AI and
+    background talk are not."""
+    from core import commands, conversation, objects
+    if commands.match(text) in commands.phrase_set():
+        return True
+    if objects.parse_query(text) is not None:
+        return True
+    return bool(conversation.find_response(conversation.normalize(text)))
+
+
 class EnergyVAD:
     """Finds sentences in a stream of 30 ms int16 frames by loudness against a moving noise floor.
 
@@ -166,12 +178,15 @@ class WhisperMicrophone:
         prompt = config.WHISPER_PROMPT
         self.min_logprob = config.WHISPER_MIN_LOGPROB
         engine = "faster-whisper"
+        self.fallback = None                 # Whisper, re-run when Moonshine's text is not actionable
         if transcriber is None and config.STT_ENGINE == "moonshine":
-            # Moonshine (hardware/moonshine_stt.py): same VAD / filter / matcher, faster transcription.
+            # Moonshine (hardware/moonshine_stt.py): same VAD / filter / matcher, ~4x faster on the Pi.
             from hardware.moonshine_stt import MoonshineTranscriber
             transcriber = MoonshineTranscriber()
             self.min_logprob = config.MOONSHINE_MIN_LOGPROB
             engine = "moonshine"
+            if config.MOONSHINE_WHISPER_FALLBACK:
+                self.fallback = WhisperTranscriber(prompt=prompt)
         self.transcriber = transcriber or WhisperTranscriber(prompt=prompt)
         self.engine = engine
         self.vad = EnergyVAD()
@@ -261,31 +276,48 @@ class WhisperMicrophone:
             self.handle_utterance(utt)
 
     def handle_utterance(self, utt):
+        """One finished utterance -> command queue.
+
+        With Moonshine + fallback (config.STT_ENGINE = "moonshine"): Moonshine first (~1 s on the Pi).
+        If its text is something the glasses act on (a command phrase, "is there a ...", small talk),
+        that is used at once. Otherwise - a question for the AI, background talk, or a command
+        Moonshine misheard ("beep song", "in dot mode") - Whisper re-transcribes the same audio
+        (~4 s) and its text is used. Pi test 2026-12-10 (76 sentences): as accurate as Whisper alone
+        (43/52 commands, 16/16 questions, no wrong command run), commands ~1 s instead of ~3.9 s."""
         t0 = time.monotonic()
         try:
-            # No speech_gate busy flag here (2026-12-10 review): Whisper runs for every sound the VAD
-            # picks up, background talk included, and slowing detection to 1 frame/s meanwhile meant a
-            # chair approached at walking speed was never warned about. Only the AI and uncached Piper
-            # sentences slow detection down.
+            # No speech_gate busy flag here (2026-12-10 review): the recogniser runs for every sound
+            # the VAD picks up, background talk included, and slowing detection to 1 frame/s meanwhile
+            # meant a chair approached at walking speed was never warned about.
             text, segs = self.transcriber.transcribe(utt)
         except Exception as e:
             print(f"[MIC] {self.engine} failed: {type(e).__name__}: {e}")
-            return None
+            text, segs = "", []
         dt = time.monotonic() - t0
         heard, reason = accept(segs, text, self.min_logprob)
+        stt = "whisper" if self.engine == "faster-whisper" else self.engine
+        timing = f"{stt} {dt:.1f} s"
+        if self.fallback is not None and not (heard and actionable(heard)):
+            first = text.strip()
+            t1 = time.monotonic()
+            try:
+                text, segs = self.fallback.transcribe(utt)
+            except Exception as e:
+                print(f"[MIC] whisper fallback failed: {type(e).__name__}: {e}")
+                text, segs = "", []
+            heard, reason = accept(segs, text, config.WHISPER_MIN_LOGPROB)
+            timing = f"{stt} {dt:.1f} s ({first!r}) + whisper {time.monotonic() - t1:.1f} s"
         audio_s = len(utt) / SAMPLE_RATE
         if heard is None:
             if self.debug and reason != "empty":
-                print(f"[MIC] Ignored ({reason}): {text.strip()!r} ({audio_s:.1f} s audio, {dt:.1f} s)")
+                print(f"[MIC] Ignored ({reason}): {text.strip()!r} ({audio_s:.1f} s audio, {timing})")
             return None
         cmd = self._match(heard)
         if self.debug:
             shown = heard if cmd == heard else f"{heard} -> {cmd}"
-            stt = "whisper" if self.engine == "faster-whisper" else self.engine
-            print(f"[MIC] Heard: {shown} ({audio_s:.1f} s audio, {stt} {dt:.1f} s)")
+            print(f"[MIC] Heard: {shown} ({audio_s:.1f} s audio, {timing})")
         self.commands.put(cmd)
         return cmd
-
 
 if __name__ == "__main__":
     mic = WhisperMicrophone()

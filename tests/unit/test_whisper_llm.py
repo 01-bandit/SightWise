@@ -246,3 +246,30 @@ def test_assistant_speaks_streamed_llm_answer_itself():
     a = Assistant(R(), gate=SpeechGate(clock=lambda: 0.0), llm=L(), speak_fn=spoken.append)
     assert a.handle("voice", "what is the tallest mountain in the world") is None   # already spoken
     assert spoken == ["One.", "Two."]
+
+
+def test_moonshine_first_whisper_only_when_not_actionable():
+    import numpy as np
+    from hardware.whisper_mic import WhisperMicrophone
+
+    class T:
+        def __init__(self, text):
+            self.text, self.calls = text, 0
+
+        def transcribe(self, pcm):
+            self.calls += 1
+            return self.text, [{"no_speech_prob": 0.0, "avg_logprob": -0.2}]
+    pcm = np.zeros(16000, np.int16)
+
+    def mic(first, second):
+        m = WhisperMicrophone(debug=False, transcriber=T(first))
+        m.fallback, m.engine, m.min_logprob = T(second), "moonshine", -1.0
+        return m
+    m = mic("What's in front of me?", "unused")                 # a command: Moonshine's text, no Whisper
+    assert m.handle_utterance(pcm) == "what is in front of me" and m.fallback.calls == 0
+    m = mic("beep song", "Beeps on.")                           # misheard: Whisper decides
+    assert m.handle_utterance(pcm) == "beeps on" and m.fallback.calls == 1
+    m = mic("who was elama ikval", "Who was Allama Iqbal?")     # AI question: Whisper's better text
+    assert m.handle_utterance(pcm) == "who was allama iqbal" and m.fallback.calls == 1
+    m = mic("is there a chair", "unused")                       # object question is actionable
+    assert m.handle_utterance(pcm) == "is there a chair" and m.fallback.calls == 0
