@@ -12,6 +12,15 @@ and read-only checks are fine.
 Report due **Sun Dec 6** · hardware back **Mon Dec 7** · freeze **Tue Dec 8** · demo **Thu Dec 10**.
 
 ## Where things stand
+- **Voice (2026-12-10 morning): Moonshine tiny first, Whisper re-checks** (`config.STT_ENGINE = "moonshine"`,
+  `hardware/moonshine_stt.py`). If Moonshine's text is a command / object question / small talk, or Moonshine is
+  sure (mean log-prob >= -0.10), it is used at once; otherwise Whisper re-transcribes the same audio. Live test
+  (32 sentences played from the laptop speaker into the glasses' mic): 31/32 heard, 25 answered by the fast path
+  with a median of 0.7 s from the end of the sentence to the reply, 4 via Whisper (median 7.2 s incl. AI).
+  Real-mic recognition test: 45/52 commands vs Whisper alone 41/52. Rollback: `STT_ENGINE = "whisper"`.
+  VAD: start 2 frames, 200 ms min, floor min 20 (short commands like "safety off" were being dropped).
+  LLM system prompt cached at start-up (first answer 19 s -> 2.5-6.6 s). OCR denoise lighter (1.3 -> 0.5 s), OCR and
+  currency slow detection while they run (currency 2 s -> 0.4 s). Scripts: `~/build/stt_*.py`, `live_test2.py`.
 - **Hardware is with a shop until Dec 7** (the Pi and all sensors). They fit the camera, HC-SR04 and 2 x VL53L0X on
   a plain pair of glasses and the rest in a box at the nape (D45). **No CAD print; Phase 2 cancelled; `cad/` kept as
   design history.** All work until Dec 7 is laptop-only (webcam / recorded video, fake sensors).
