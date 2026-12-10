@@ -244,7 +244,10 @@ def main(argv=None):
             # running, unknown speech gets "please say that again" as before.
             from core.llm import LocalLLM
             llm = LocalLLM()
-            print("[LLM] conversation model " + ("ready" if llm.available() else "not running (skipped)"))
+            ok_llm = llm.available()
+            print("[LLM] conversation model " + ("ready" if ok_llm else "not running (skipped)"))
+            if ok_llm:                                # cache the system prompt: first answer ~10 s sooner
+                threading.Thread(target=llm.warm_up, name="LLMWarmUp", daemon=True).start()
         # "safety off" / "safety on": the reflex's range-sensor beeps (always on at start-up).
         def safety_fn(on):
             if perception is not None:

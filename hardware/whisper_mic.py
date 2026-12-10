@@ -311,7 +311,15 @@ class WhisperMicrophone:
             # No speech_gate busy flag here (2026-12-10 review): the recogniser runs for every sound
             # the VAD picks up, background talk included, and slowing detection to 1 frame/s meanwhile
             # meant a chair approached at walking speed was never warned about.
-            text, segs = self.transcriber.transcribe(utt)
+            if self.fallback is not None:
+                # Moonshine takes ~0.4 s alone but 1-2 s while YOLO runs flat out (live test
+                # 2026-12-10), so detection slows to PAUSED_DETECTION_INTERVAL_S for that short moment
+                # only. The Whisper fallback (3-4 s) does NOT pause detection.
+                from modules.alerts.speech_gate import GATE
+                with GATE.busy():
+                    text, segs = self.transcriber.transcribe(utt)
+            else:
+                text, segs = self.transcriber.transcribe(utt)
         except Exception as e:
             print(f"[MIC] {self.engine} failed: {type(e).__name__}: {e}")
             text, segs = "", []

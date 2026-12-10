@@ -59,6 +59,26 @@ class LocalLLM:
         except (urllib.error.URLError, OSError, ValueError):
             return False
 
+    def warm_up(self):
+        """Have llama-server evaluate the system prompt once at start-up and keep it cached.
+
+        Measured on the Pi 2026-12-10: the first question after a restart spent 12.2 s evaluating the
+        127-token prompt (10 tokens/s while YOLO runs); with the system prompt cached (cache_prompt) only
+        the ~11 new tokens are evaluated: 1.4 s. Runs in a background thread; failures are ignored."""
+        body = json.dumps({"messages": [{"role": "system", "content": SYSTEM_PROMPT},
+                                        {"role": "user", "content": "hello"}],
+                           "max_tokens": 1, "temperature": 0.3, "cache_prompt": True}).encode()
+        req = urllib.request.Request(self.url + "/v1/chat/completions", data=body,
+                                     headers={"Content-Type": "application/json"})
+        try:
+            import time
+            t0 = time.monotonic()
+            with self._open(req, timeout=60) as r:
+                r.read()
+            print(f"[LLM] system prompt cached ({time.monotonic() - t0:.1f} s)")
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            print(f"[LLM] warm-up failed: {type(e).__name__}: {e}")
+
     def reply(self, text, on_sentence=None):
         """Spoken answer for `text`, or None if the server is down or too slow.
 
@@ -73,7 +93,7 @@ class LocalLLM:
         messages = [{"role": "system", "content": SYSTEM_PROMPT}] + self.history[-4:] + \
                    [{"role": "user", "content": text}]
         body = json.dumps({"messages": messages, "max_tokens": self.max_tokens, "temperature": 0.3,
-                           "stream": on_sentence is not None}).encode()
+                           "stream": on_sentence is not None, "cache_prompt": True}).encode()
         req = urllib.request.Request(self.url + "/v1/chat/completions", data=body,
                                      headers={"Content-Type": "application/json"})
         from modules.alerts.speech_gate import GATE
