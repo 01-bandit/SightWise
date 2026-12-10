@@ -43,9 +43,11 @@ HALLUCINATIONS = {
 
 def clean(text):
     """Lowercase words only: "Sight-Wise, wake up!" -> "sight wise wake up"."""
-    text = text.lower().replace("sightwise", "sight wise").replace("-", " ")
+    text = text.lower().replace("-", " ")
     text = re.sub(r"[^a-z0-9' ]+", " ", text).replace("'", "")
-    return " ".join(text.split())
+    text = " ".join(text.split())
+    # The product name as recognisers spell it (Moonshine: "sitewise", "cite wise"; Whisper: "sightwise").
+    return re.sub(r"^(sightwise|sitewise|site wise|cite wise|side wise|sidewise)\b", "sight wise", text)
 
 
 _ROUTER = None
@@ -327,7 +329,8 @@ class WhisperMicrophone:
         heard, reason = accept(segs, text, self.min_logprob)
         stt = "whisper" if self.engine == "faster-whisper" else self.engine
         timing = f"{stt} {dt:.1f} s"
-        if self.fallback is not None and not (heard and actionable(heard)):
+        sure = bool(segs) and segs[0].get("avg_logprob", -99) >= config.MOONSHINE_SURE_LOGPROB
+        if self.fallback is not None and not (heard and (actionable(heard) or sure)):
             first = text.strip()
             t1 = time.monotonic()
             try:

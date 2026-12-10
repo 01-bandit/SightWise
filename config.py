@@ -151,7 +151,10 @@ WHISPER_THREADS = 2                       # of sw-main's 3 cores; detection keep
 WHISPER_MAX_NO_SPEECH = 0.6               # drop if every segment is probably not speech
 WHISPER_MIN_LOGPROB = -1.0                # drop if the average token log-probability is below this
 WHISPER_PROMPT = ("Sight Wise voice commands: what is in front of me, read text, identify currency, "
-                  "indoor mode, outdoor mode, standby, sight wise wake up, take me to the hospital.")
+                  "indoor mode, outdoor mode, standby, sight wise wake up, take me to the hospital. "
+                  # Names a Pakistani audience asks the AI about (real-mic test: "Allama Iqbal" came
+                  # out as "aloma equal" without them; exact sentences 46 -> 48 of 68 with them).
+                  "Questions: who was Allama Iqbal, Quaid-e-Azam, Pakistan, Islamabad.")
 WHISPER_MAX_TOKENS = 40                   # cap on decoded tokens per utterance (stuck loops)
 # Moonshine (hardware/moonshine_stt.py): STT_ENGINE = "moonshine". Variants in models/moonshine/:
 # tiny, tiny-q (int8), base, base-q. Same mic/VAD/filter pipeline as Whisper.
@@ -167,6 +170,10 @@ VAD_END_MS = 600
 # 20 caught it 3/3 and still gave no false start in 6 minutes of recording.
 VAD_MIN_FLOOR = 20.0
 MOONSHINE_WHISPER_FALLBACK = True        # Moonshine text not actionable -> Whisper re-transcribes the audio
+# Moonshine text that is not a command is still used without the Whisper re-check when Moonshine is
+# this sure (mean token log-prob). Real-mic test: every output at >= -0.10 was word-perfect (9/9 clear
+# questions and background sentences); below that it ranged from fine to garbage. Saves ~4 s per AI question.
+MOONSHINE_SURE_LOGPROB = -0.10
 MOONSHINE_MIN_LOGPROB = -1.0              # drop if the average token log-probability is below this
 MIC_GAIN = 1.0
 

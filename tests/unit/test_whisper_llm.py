@@ -253,12 +253,12 @@ def test_moonshine_first_whisper_only_when_not_actionable():
     from hardware.whisper_mic import WhisperMicrophone
 
     class T:
-        def __init__(self, text):
-            self.text, self.calls = text, 0
+        def __init__(self, text, lp=-0.2):
+            self.text, self.calls, self.lp = text, 0, lp
 
         def transcribe(self, pcm):
             self.calls += 1
-            return self.text, [{"no_speech_prob": 0.0, "avg_logprob": -0.2}]
+            return self.text, [{"no_speech_prob": 0.0, "avg_logprob": self.lp}]
     pcm = np.zeros(16000, np.int16)
 
     def mic(first, second):
@@ -273,3 +273,13 @@ def test_moonshine_first_whisper_only_when_not_actionable():
     assert m.handle_utterance(pcm) == "who was allama iqbal" and m.fallback.calls == 1
     m = mic("is there a chair", "unused")                       # object question is actionable
     assert m.handle_utterance(pcm) == "is there a chair" and m.fallback.calls == 0
+    m = WhisperMicrophone(debug=False, transcriber=T("What is the capital of Turkey?", lp=-0.03))
+    m.fallback, m.engine, m.min_logprob = T("unused"), "moonshine", -1.0
+    assert m.handle_utterance(pcm) == "what is the capital of turkey" and m.fallback.calls == 0   # sure
+
+
+def test_product_name_spellings():
+    from hardware.whisper_mic import clean
+    for s in ("Sitewise standby", "Cite wise, standby", "SightWise standby", "Side-wise standby"):
+        assert clean(s) == "sight wise standby"
+    assert clean("the site wise people") == "the site wise people"       # only at the start
