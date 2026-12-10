@@ -185,10 +185,16 @@ class NavigationModule:
     # CURRENT LOCATION
     # ==================================================
 
+    def _no_fix_message(self):
+        # The GPS says how many satellites it hears and what to do (2026-12-10: the flat "cannot get a
+        # fix" gave no clue whether the antenna was shielded or the module just needed more time).
+        msg = getattr(self.gps, "no_fix_message", None)
+        return msg() if msg else "I cannot get a GPS fix yet. Please move to an open area and try again."
+
     def get_current_location_info(self):
         coords = self.gps.get_location()
         if not coords:
-            return "I cannot get a GPS fix yet. Please move to an open area and try again."
+            return self._no_fix_message()
 
         lat, lon = coords
         sector = self._get_sector(lat, lon)
@@ -231,7 +237,7 @@ class NavigationModule:
 
         coords = self.gps.get_location()
         if not coords:
-            return "I cannot start navigation without a GPS fix. Please try again outside."
+            return "I cannot start navigation yet. " + self._no_fix_message()
 
         dest = self._find_destination(destination_query, near=coords)
         if dest is None:
