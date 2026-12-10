@@ -154,3 +154,20 @@ def test_low_confidence_detections_never_alert(geo):
     s = HazardScorer(geo, score_fn=lambda *a: 1.0, min_conf=0.5)
     assert feed_conf(s, Tracker(), 20, (600, 300, 700, 600), conf=0.45) == []
     assert len(feed_conf(s, Tracker(), 20, (600, 300, 700, 600), conf=0.6)) == 1
+
+
+def test_stairs_announced_on_sight_with_side_even_without_distance():
+    from modules.perception.hazard import Geometry, HazardScorer
+    from modules.perception.tracker import Tracker
+    from modules.perception.detector import Detection
+    geo = Geometry(1280, 720)
+    s = HazardScorer(geo, front_m_fn=lambda: None)       # no ultrasonic echo
+    tr, ev = Tracker(), []
+    for k in range(30):                                   # 6 s, box cut by the bottom edge, on the left
+        ev += s.update(tr.update([Detection("stairs", 0.8, (50, 300, 400, 720))], k * 0.2), k * 0.2)
+    assert [(e.cls, e.side, e.distance_m) for e in ev] == [("stairs", "left", None)]
+    # a chair in the same situation stays quiet (no distance, score 0.2): only stairs are on-sight
+    s2, tr2, ev2 = HazardScorer(geo, front_m_fn=lambda: None), Tracker(), []
+    for k in range(30):
+        ev2 += s2.update(tr2.update([Detection("chair", 0.8, (50, 300, 400, 720))], k * 0.2), k * 0.2)
+    assert ev2 == []

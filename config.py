@@ -42,6 +42,9 @@ HAZARD_ABSENT_RESET_S = 10.0      # announced once while in view; again after 10
 HAZARD_REPEAT_CLOSER_M = 0.7      # ...or if it got this much closer
 HAZARD_MIN_REPEAT_S = 60.0        # and never the same (class, side) twice within 60 s
 HAZARD_REPEAT_CLOSING_MPS = 0.5   # ...or approaches faster than this
+# Hazards announced as soon as they are seen (confidence >= HAZARD_MIN_CONF, TRACK_MIN_HITS frames),
+# with their side, even when no distance is known: "Stairs ahead." / "Stairs on your left."
+ANNOUNCE_ON_SIGHT = ("stairs",)
 HAZARD_MIN_CONF = 0.5             # detections below this confidence never alert
 TRACK_MIN_HITS = 2                # frames in a row before a track counts (warnings while walking)
 FRONT_SENSOR_MAX_AGE_S = 0.5      # front ultrasonic reading older than this is ignored

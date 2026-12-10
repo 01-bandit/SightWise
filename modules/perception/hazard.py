@@ -236,8 +236,12 @@ class HazardScorer:
             # walking up to a chair gave "Chair ahead." at 1.7 m and then silence).
             escalate = (last_t > -1e8 and d_med is not None and d_med < CLOSE_M
                         and (last_d is None or last_d >= CLOSE_M) and t - last_t >= self.cooldown)
-            # INFO classes: once per track, and (like hazards) once per repeat window per (class, side).
-            fire = (ci.role == classes.INFO and st["last_alert"] < 0 and kind_ok) or (
+            # INFO classes and ANNOUNCE_ON_SIGHT hazards (stairs): once per track as soon as seen, whatever
+            # the distance, and (like hazards) once per repeat window per (class, side). Stairs boxes almost
+            # always run off the bottom of the picture (no camera distance), and the ultrasonic only sees
+            # stairs that rise in front at chest/head height, not stairs going down (2026-12-10).
+            on_sight = ci.role == classes.INFO or ci.name in config.ANNOUNCE_ON_SIGHT
+            fire = (on_sight and st["last_alert"] < 0 and kind_ok) or (
                 score >= self.alert_on and (st["armed"] or got_closer or escalate)   # closer = news, even
                 and t - st["last_alert"] >= self.cooldown                 # if the score never dipped
                 and (kind_ok or escalate))
