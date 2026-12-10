@@ -104,6 +104,8 @@ class VisionManager:
             print(f"[VISION] Loading {model_name} model...")
             print(f"[VISION] Path: {model_path}")
 
+            from modules.perception.detector import cap_ncnn_threads
+            cap_ncnn_threads()
             self.model = YOLO(
                 str(model_path),
                 task="detect" if model_name != "currency" else "classify"

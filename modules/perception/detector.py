@@ -56,3 +56,26 @@ def is_self(det, frame_h) -> bool:
 def keep(dets, frame_h):
     """Drop silenced raw labels (config.SILENCED_RAW_LABELS) and the wearer's own body."""
     return [d for d in dets if d.raw not in config.SILENCED_RAW_LABELS and not is_self(d, frame_h)]
+
+
+def cap_ncnn_threads(n=None):
+    """Make every NCNN net created from now on use n threads (config.NCNN_THREADS).
+
+    ncnn picks its thread count when the model is LOADED (gemm/winograd layers keep the load-time
+    value), and ultralytics never sets it, so it must be set on the Net before load_param. Ultralytics
+    creates the Net as ncnn.Net(), so we swap in a subclass that sets opt.num_threads. Idempotent."""
+    import config
+    try:
+        import ncnn
+    except ImportError:
+        return
+    n = n or config.NCNN_THREADS
+    base = getattr(ncnn.Net, "_sw_base", ncnn.Net)
+
+    class _Net(base):
+        _sw_base = base
+
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            self.opt.num_threads = n
+    ncnn.Net = _Net

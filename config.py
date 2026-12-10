@@ -135,6 +135,10 @@ STT_ENGINE = "whisper"
 WHISPER_MODEL = "tiny.en"                 # tested 2026-12-09 on synthesised commands: tiny.en 11/12 clean,
                                           # 10/12 with fan noise; base.en 10/12 and 8/12 at twice the time
 WHISPER_MODEL_DIR = _Path(__file__).resolve().parent / "models" / f"faster-whisper-{WHISPER_MODEL}"
+# NCNN (YOLO) threads, fixed at model LOAD time. Default would be 4 (all Pi cores) while sw-main may use
+# only 3 (CPUAffinity=0-2; core 3 is sw-reflex). Measured on the Pi 2026-12-10, median of 40 frames:
+# indoor 194 ms with 3 threads vs 232 ms with 4 (216 with 2); outdoor 290 vs 338 (314).
+NCNN_THREADS = 3
 WHISPER_THREADS = 2                       # of sw-main's 3 cores; detection keeps running on the third
 WHISPER_MAX_NO_SPEECH = 0.6               # drop if every segment is probably not speech
 WHISPER_MIN_LOGPROB = -1.0                # drop if the average token log-probability is below this

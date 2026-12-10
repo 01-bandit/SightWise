@@ -51,6 +51,8 @@ def default_model_loader(mode):
     """Load the YOLO detection model for 'indoor' or 'outdoor' (paths from core/model_manager.py)."""
     from ultralytics import YOLO
     from core.model_manager import VisionManager
+    from modules.perception.detector import cap_ncnn_threads
+    cap_ncnn_threads()
     print(f"[PERCEPTION] Loading {mode} model: {VisionManager.MODELS[mode]}")
     return YOLO(VisionManager.MODELS[mode], task="detect")
 
