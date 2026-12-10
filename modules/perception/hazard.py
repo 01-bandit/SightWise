@@ -187,9 +187,13 @@ class HazardScorer:
             ci = classes.info(tr.cls)
             if ci.role == classes.IGNORE:
                 continue
-            if getattr(tr, "conf", 1.0) < self.min_conf:
+            need = min(self.min_conf, config.HAZARD_MIN_CONF_CRITICAL) \
+                if ci.name in config.SAFETY_CRITICAL else self.min_conf
+            if getattr(tr, "conf", 1.0) < need:
                 continue               # an unsure detection is never worth interrupting the user for
             if ci.role == classes.GENERAL:
+                if not config.GENERAL_AUTO_ANNOUNCE:
+                    continue           # everyday objects: only when asked (describe / find)
                 ev = self._general(tr, ci, t)
                 if ev is not None:
                     events.append(ev)

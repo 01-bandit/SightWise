@@ -45,6 +45,10 @@ HAZARD_REPEAT_CLOSING_MPS = 0.5   # ...or approaches faster than this
 # Hazards announced as soon as they are seen (confidence >= HAZARD_MIN_CONF, TRACK_MIN_HITS frames),
 # with their side, even when no distance is known: "Stairs ahead." / "Stairs on your left."
 ANNOUNCE_ON_SIGHT = ("stairs",)
+# Safety-critical classes warn from a lower confidence (user, 2026-12-10): a missed car or stairs costs
+# more than an occasional false "Car ahead.". Other hazards keep HAZARD_MIN_CONF.
+SAFETY_CRITICAL = ("stairs", "person", "car", "bus", "truck", "motorcycle", "bicycle", "pole")
+HAZARD_MIN_CONF_CRITICAL = 0.40
 HAZARD_MIN_CONF = 0.5             # detections below this confidence never alert
 TRACK_MIN_HITS = 2                # frames in a row before a track counts (warnings while walking)
 FRONT_SENSOR_MAX_AGE_S = 0.5      # front ultrasonic reading older than this is ignored
@@ -178,6 +182,9 @@ SAFETY_AT_START = False
 
 # Everyday objects (classes.GENERAL: bottle, laptop, phone, ...) are announced on their own too
 # (2026-12-10, user): "Bottle ahead." once per object, no distance.
+# Everyday objects (bottle, laptop, phone...) are named only when asked ("what is in front of me",
+# "is there a bottle"): user, 2026-12-10. True = also announce them on their own (the 9b0b752 behaviour).
+GENERAL_AUTO_ANNOUNCE = False
 GENERAL_MIN_CONF = 0.55       # a bit stricter than hazards (0.5): this is chat, not safety
 GENERAL_REPEAT_S = 60.0       # same class again only after 60 s ...
 GENERAL_ABSENT_S = 10.0       # ... and after 10 s out of view
