@@ -211,7 +211,7 @@ class WhisperMicrophone:
         # (3 loud frames to start, 300 ms voiced minimum) dropped 10 short commands as "too short"
         # ("safety off", "beeps on", "goodbye"); 2 frames + 200 ms caught 76/76 with no false starts.
         self.vad = EnergyVAD(start_frames=config.VAD_START_FRAMES, min_ms=config.VAD_MIN_MS,
-                             end_ms=config.VAD_END_MS)
+                             end_ms=config.VAD_END_MS, min_floor=config.VAD_MIN_FLOOR)
         print(f"[MIC] {engine} {os.path.basename(getattr(self.transcriber, 'model_dir', '?'))}, "
               f"{config.WHISPER_THREADS} threads")
 

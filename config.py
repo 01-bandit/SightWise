@@ -162,6 +162,10 @@ MOONSHINE_VARIANT = "tiny"                # real-mic test: tiny + Whisper fallba
 VAD_START_FRAMES = 2
 VAD_MIN_MS = 200
 VAD_END_MS = 600
+# The noise floor never goes below this (int16 RMS). Was 30: in a quiet room (real floor ~10) a short
+# "safety off" from the laptop speaker never reached 3 x 30 and was missed 3 times out of 3 live;
+# 20 caught it 3/3 and still gave no false start in 6 minutes of recording.
+VAD_MIN_FLOOR = 20.0
 MOONSHINE_WHISPER_FALLBACK = True        # Moonshine text not actionable -> Whisper re-transcribes the audio
 MOONSHINE_MIN_LOGPROB = -1.0              # drop if the average token log-probability is below this
 MIC_GAIN = 1.0
