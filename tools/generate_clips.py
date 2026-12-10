@@ -42,6 +42,29 @@ OUT_DIR = ROOT / "data" / "clips"
 DEFAULT_VOICE = ROOT / "models" / "piper" / "en_US-lessac-medium.onnx"
 TARGET_RMS_DBFS = -20.0
 PEAK_LIMIT_DBFS = -1.0
+# Warnings (hazard / info classes, floor) are made LOUDER than everything else (user, 2026-12-10):
+# -12 dBFS RMS instead of -20 (8 dB, about 1.7x as loud to the ear), peaks rounded off by a soft limiter
+# instead of turning the whole clip down. Live Piper speech is around -15 dBFS.
+WARNING_RMS_DBFS = -12.0
+
+
+def is_warning(pid):
+    """Phrase IDs that warn: '<hazard or info class>_<side>_<band>' and the floor phrases."""
+    from modules.perception import classes
+    if pid.startswith("floor_"):
+        return True
+    cls = pid.rsplit("_", 2)[0]
+    ci = classes.CLASSES.get(cls)
+    return ci is not None and ci.role in (classes.HAZARD, classes.INFO) and pid.count("_") >= 2
+
+
+def loud(audio):
+    """Scale to WARNING_RMS_DBFS, then soft-limit: y = L*tanh(x/L) is linear for small samples and
+    bends smoothly towards L (= PEAK_LIMIT_DBFS) for big ones, so peaks never clip hard."""
+    rms = float(np.sqrt(np.mean(audio ** 2))) or 1e-9
+    x = audio * (10 ** (WARNING_RMS_DBFS / 20) / rms)
+    lim = 10 ** (PEAK_LIMIT_DBFS / 20)
+    return lim * np.tanh(x / lim)
 SILENCE_THRESHOLD = 0.01                      # |sample| below 1 % of full scale counts as silence
 KEEP_SILENCE_S = 0.03                         # keep 30 ms on each side so the start isn't clipped
 
@@ -156,11 +179,25 @@ def main():
     ap.add_argument("--out", default=str(OUT_DIR))
     ap.add_argument("--missing", action="store_true", help="only render clips that don't exist")
     ap.add_argument("--check", action="store_true", help="verify the clips, render nothing")
+    ap.add_argument("--louden-warnings", action="store_true",
+                    help="re-level the existing warning clips to WARNING_RMS_DBFS, render nothing")
     args = ap.parse_args()
     out_dir = Path(args.out)
 
     if args.check:
         sys.exit(0 if check(out_dir) else 1)
+    if args.louden_warnings:
+        n = 0
+        for pid in PHRASES:
+            p = out_dir / f"{pid}.wav"
+            if is_warning(pid) and p.exists():
+                audio, rate = read_wav_float(p)
+                rms_db = 20 * np.log10(float(np.sqrt(np.mean(audio ** 2))) or 1e-9)
+                if rms_db < WARNING_RMS_DBFS - 2:   # already loud: leave it (no second limiter pass)
+                    write_wav(p, loud(audio))
+                    n += 1
+        print(f"re-levelled {n} warning clips to {WARNING_RMS_DBFS} dBFS RMS")
+        sys.exit(0)
 
     engine = None
     if args.engine in ("auto", "piper"):
@@ -182,7 +219,8 @@ def main():
         if args.missing and path.exists():
             continue
         audio, rate = engine.synth(text)
-        write_wav(path, normalise(trim(resample(audio, rate, RATE), RATE)))
+        clean = trim(resample(audio, rate, RATE), RATE)
+        write_wav(path, loud(clean) if is_warning(pid) else normalise(clean))
         done += 1
     dt = time.perf_counter() - t0
     print(f"rendered {done} clips in {dt:.1f} s ({1000 * dt / max(done, 1):.0f} ms per clip) -> {out_dir}")
