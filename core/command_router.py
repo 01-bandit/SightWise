@@ -302,8 +302,8 @@ class CommandRouter:
         if model is None:
             return "I could not load the currency model."
 
-        # full-resolution still (not the 720p stream): notes need the detail
-        print("[ROUTER] Capturing full-resolution still...")
+        # the stream frame unless config.STILL_FULL_RES (a 12 MP still costs 0.5-2.5 s)
+        print("[ROUTER] Capturing frame...")
         frame = self.camera.capture_still()
 
         if frame is None:
@@ -322,8 +322,8 @@ class CommandRouter:
         if not self.vision.prepare_ocr():
             return "I could not prepare the OCR system."
 
-        # full-resolution still (not the 720p stream): small print needs every pixel
-        print("[ROUTER] Capturing full-resolution still...")
+        # the stream frame unless config.STILL_FULL_RES (a 12 MP still costs 0.5-2.5 s)
+        print("[ROUTER] Capturing frame...")
         frame = self.camera.capture_still()
 
         if frame is None:

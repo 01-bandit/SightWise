@@ -1,8 +1,9 @@
 # SightWise — Claude Code project notes
 
-Smart glasses for visually impaired users (FYP, FAST-NUCES). Raspberry Pi 4 4GB runs YOLO (Ultralytics NCNN),
-Vosk ASR, TTS, Tesseract OCR, currency classifier, GPS/OSM navigation. v3 goal: proactive hazard alerts while
-walking. **Report due Dec 6, 2026. Final demo Dec 10, 2026 (freeze Dec 8).** Team (as in the FYP-1 report): Anhar Munir,
+Smart glasses for visually impaired users (FYP, FAST-NUCES). Raspberry Pi 4 4GB runs YOLO (NCNN), Moonshine +
+Whisper ASR (Vosk last fallback), Piper TTS, Tesseract OCR, currency classifier, GPS/OSM navigation and a local
+LLM (sw-llm, llama-server). **Final demo done Dec 10, 2026 (went well; the currency model called a blank A4
+sheet a 500 rupee note).** Team (as in the FYP-1 report): Anhar Munir,
 Muhammad Hammad ur Rehman, Ali Hamza. Hammad is the one working with you. Never write in the report that one member did the work (D50), and never mention the fitting shop in the report (user, 2026-12-05).
 
 **Read `HANDOFF.md` first** (current state, open questions, next action). Full plan + decision log D1–D51 (re-plan table dated 2026-12-04):
@@ -42,7 +43,7 @@ Muhammad Hammad ur Rehman, Ali Hamza. Hammad is the one working with you. Never 
 - Laptop: Fedora, user `Bandit`, this repo. Pi: hostname `SightWise`, user `bandit`, code `/home/bandit/sightwise`,
   venv `/home/bandit/sightwise/venv` (system site packages). Pi IP **10.42.0.254** (laptop Ethernet share), SSH key set up:
   `export SW_PI=bandit@10.42.0.254`. Power the Pi from a 5 V/3 A adapter, never a laptop port (under-voltage halved the speed).
-- `sightwise.service` is DISABLED on the Pi until the Dec 8 freeze (`sudo systemctl enable --now sightwise.service`).
+- Services `sw-reflex`, `sw-main`, `sw-llm` are enabled at boot (the old `sightwise.service` is retired).
 - Pi audio out `pipewire:NODE=sightwise_out` (jack + Bluetooth, D52; falls back to `plughw:Headphones` if PipeWire is down;
   pair the speaker in VNC: `vncviewer 10.42.0.254`, user bandit), mic `plughw:CARD=sph0645` (S32_LE, left channel). I2C today: 0x29 only.
 
@@ -60,7 +61,7 @@ Muhammad Hammad ur Rehman, Ali Hamza. Hammad is the one working with you. Never 
   Outputs in `cad/exports/` (gitignored). STEP opens in FreeCAD (`flatpak run org.freecad.FreeCAD file.step`).
 
 ## Repo map
-- `main.py`, `core/` (command_router, conversation, model_manager), `hardware/` (camera, speaker, microphone, gps),
+- `main.py`, `core/` (command_router, conversation, model_manager), `hardware/` (camera, microphone, whisper_mic, moonshine_stt, gps),
   `modules/` (indoor/outdoor detectors, ocr, currency, outdoor navigation/router, sensors/distance), `models/`, `data/`.
 - `cad/` (design history, not printed) parametric CadQuery: `parts.py` (part dimensions + sources), `anthro.py` (head models + sources), `frame.py`
   (glasses part, covers, shims, pods, glasses-frame model), `neck_unit.py`, `checks.py` + `checklib.py` (validation),
@@ -75,4 +76,4 @@ Muhammad Hammad ur Rehman, Ali Hamza. Hammad is the one working with you. Never 
   the print (hence the 45° wedges on the housings). Never let two solids only touch on a coplanar face (non-manifold
   STL): overlap them by 0.5 mm.
 - An onboarding hook may ask unrelated questions (framework/OS/app type); they don't apply to SightWise.
-- Camera owned by one process at a time: stop `sightwise.service` before probes.
+- Camera owned by one process at a time: `sudo systemctl stop sw-main` before probes.
