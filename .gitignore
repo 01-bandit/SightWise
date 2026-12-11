@@ -43,3 +43,6 @@ models/llm/
 models/vosk-model-en-us-*/
 bin/
 models/moonshine/
+
+# generated TTS cache (tools/build_tts_cache.py)
+data/tts_cache/
